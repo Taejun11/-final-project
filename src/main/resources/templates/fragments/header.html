@@ -195,11 +195,19 @@
                     </div>
                 </nav>
 
-                <!-- 로그인/회원가입 -->
-                <div class="text-end">
+                <!-- 로그인/회원가입 또는 환영 메시지 -->
+                <!-- 로그인 상태 -->
+                <div th:if="${#authorization.expression('isAuthenticated()')}">
+                    <span th:text="${#authentication.principal.name + '님 환영합니다!'}"></span>
+                    <a th:href="@{/logout}" class="text-dark ms-3">로그아웃</a>
+                </div>
+
+                <div th:unless="${#authorization.expression('isAuthenticated()')}">
                     <a th:href="@{/login}" class="text-dark me-3">로그인</a>
                     <a th:href="@{/signup}" class="text-dark">회원가입</a>
                 </div>
+
+
             </div>
         </div>
     </header>
