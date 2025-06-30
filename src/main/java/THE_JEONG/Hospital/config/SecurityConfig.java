@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.config;
 
+import THE_JEONG.Hospital.service.CustomUserDetailsService;
 import THE_JEONG.Hospital.service.PrincipalOauth2UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import java.util.HashMap;
 import java.util.Map;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -26,27 +28,36 @@ public class SecurityConfig {
     @Autowired
     private PrincipalOauth2UserService principalOauth2UserService;
 
+    @Autowired
+    private CustomUserDetailsService customUserDetailsService; // ✅ 일반 로그인 사용자 서비스
+
     @Bean
     public SecurityFilterChain config(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        // 일반 로그인 사용자
+                        // 로그인 필요
                         .requestMatchers(
-                                "/", "/index", "/css/**", "/js/**", "/images/**",
                                 "/user/**", "/pay/**", "/userEdit", "/myPage",
                                 "/qnas/create", "/qnas/edit", "/qnas/new"
-                        ).permitAll()
+                        ).authenticated()
 
-                        // 의사 전용
-                        .requestMatchers("/doctors/edit/**", "/doctors/schedule/**", "/doctors/profile/update")
-                        .hasRole("D")
+                        // 의사(D)
+                        .requestMatchers(
+                                "/doctors/edit/**", "/doctors/schedule/**", "/doctors/profile/update"
+                        ).hasRole("D")
 
-                        // 관리자 전용
+                        // 관리자
                         .requestMatchers("/admin/**").hasRole("A")
 
-                        // 나머지는 인증 필요
-                        .anyRequest().authenticated()
+                        // 나머지는 모두 허용
+                        .anyRequest().permitAll()
+                )
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .defaultSuccessUrl("/")
                 )
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login")
@@ -55,26 +66,16 @@ public class SecurityConfig {
                         )
                         .defaultSuccessUrl("/loginSuccess", true)
                 )
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .usernameParameter("email")
-                        .passwordParameter("password")
-                        .defaultSuccessUrl("/")
-                )
                 .logout(logout -> logout
                         .logoutSuccessUrl("/")
                         .invalidateHttpSession(true)
-                );
+                )
+                .userDetailsService(customUserDetailsService); // ✅ 필수 등록
 
         return http.build();
     }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-    // 선택사항: provider별 인증 요청 커스터마이즈가 필요할 경우 사용
+    // 소셜 로그인 요청 파라미터 추가용 (구글/카카오에만 필요할 경우)
     private OAuth2AuthorizationRequestResolver customAuthorizationRequestResolver(ClientRegistrationRepository repo) {
         DefaultOAuth2AuthorizationRequestResolver defaultResolver =
                 new DefaultOAuth2AuthorizationRequestResolver(repo, OAuth2AuthorizationRequestRedirectFilter.DEFAULT_AUTHORIZATION_REQUEST_BASE_URI);
@@ -112,5 +113,10 @@ public class SecurityConfig {
                 return originalRequest;
             }
         };
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
