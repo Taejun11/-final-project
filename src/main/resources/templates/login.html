@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>로그인 - 병원 예약 시스템</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f2f2f2;
+        }
+        .login-container {
+            width: 360px;
+            margin: 100px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .login-container h2 {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .login-container input[type="text"],
+        .login-container input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .login-container input[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #0066cc;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .login-container .links {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .login-container .links a {
+            text-decoration: none;
+            color: #0066cc;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <h2>로그인</h2>
+    <form method="post" action="/login">
+        <input type="text" name="email" placeholder="이메일" required>
+        <input type="password" name="password" placeholder="비밀번호" required>
+        <input type="submit" value="로그인">
+    </form>
+    <div class="links">
+        <a href="/signup">회원가입</a> |
+        <a href="/oauth2/authorization/google">Google 로그인</a> |
+        <a href="/oauth2/authorization/kakao">Kakao 로그인</a>
+    </div>
+</div>
+</body>
+</html>
