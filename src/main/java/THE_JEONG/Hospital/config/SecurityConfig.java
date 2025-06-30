@@ -19,7 +19,6 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import java.util.HashMap;
 import java.util.Map;
-
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -32,34 +31,33 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        // 일반 로그인 사용자(U, D, A)
+                        // 일반 로그인 사용자
                         .requestMatchers(
+                                "/", "/index", "/css/**", "/js/**", "/images/**",
                                 "/user/**", "/pay/**", "/userEdit", "/myPage",
                                 "/qnas/create", "/qnas/edit", "/qnas/new"
-                        ).authenticated()
+                        ).permitAll()
 
-                        // 의사(D) 전용 - 일정 관리, 프로필 편집
-                        .requestMatchers(
-                                "/doctors/edit/**", "/doctors/schedule/**", "/doctors/profile/update"
-                        ).hasRole("D") // "ROLE_D" 로 매핑됨
+                        // 의사 전용
+                        .requestMatchers("/doctors/edit/**", "/doctors/schedule/**", "/doctors/profile/update")
+                        .hasRole("D")
 
                         // 관리자 전용
                         .requestMatchers("/admin/**").hasRole("A")
 
-                        // 그 외는 모두 허용
-                        .anyRequest().permitAll()
+                        // 나머지는 인증 필요
+                        .anyRequest().authenticated()
                 )
-
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login")
                         .userInfoEndpoint(userInfo -> userInfo
                                 .userService(principalOauth2UserService)
                         )
-                        .defaultSuccessUrl("/loginSuccess",true)
+                        .defaultSuccessUrl("/loginSuccess", true)
                 )
                 .formLogin(form -> form
-                        .loginPage("/login")           // 로그인 폼 GET
-                        .usernameParameter("email")    // 사용자 입력 필드
+                        .loginPage("/login")
+                        .usernameParameter("email")
                         .passwordParameter("password")
                         .defaultSuccessUrl("/")
                 )
@@ -71,6 +69,12 @@ public class SecurityConfig {
         return http.build();
     }
 
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    // 선택사항: provider별 인증 요청 커스터마이즈가 필요할 경우 사용
     private OAuth2AuthorizationRequestResolver customAuthorizationRequestResolver(ClientRegistrationRepository repo) {
         DefaultOAuth2AuthorizationRequestResolver defaultResolver =
                 new DefaultOAuth2AuthorizationRequestResolver(repo, OAuth2AuthorizationRequestRedirectFilter.DEFAULT_AUTHORIZATION_REQUEST_BASE_URI);
@@ -95,7 +99,6 @@ public class SecurityConfig {
 
                     Map<String, Object> extraParams = new HashMap<>(originalRequest.getAdditionalParameters());
 
-                    // OAuth2 provider에 따라 파라미터 설정
                     if ("kakao".equals(registrationId)) {
                         extraParams.put("prompt", "login");
                     } else if ("google".equals(registrationId)) {
@@ -109,11 +112,5 @@ public class SecurityConfig {
                 return originalRequest;
             }
         };
-    }
-
-    // 비밀번호 암호화
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
     }
 }

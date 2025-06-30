@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>고려병원 메인페이지</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div th:replace="fragments/header :: header"></div>
+
+<!-- 메인 콘텐츠 -->
+<main class="container">
+  <div class="py-5 text-center">
+    <h1>더좋은에 오신 것을 환영합니다</h1>
+    <p class="lead">진료예약, 의료진 정보, 고객센터까지 한 번에 확인하세요.</p>
+    <a th:href="@{/reservation}" class="btn btn-primary btn-lg mt-3">진료 예약하기</a>
+  </div>
+
+  <!-- 진료과 카드 -->
+  <section class="row mt-5">
+    <h2 class="mb-4">주요 진료과</h2>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">내과</h5>
+          <p class="card-text">소화기, 호흡기, 순환기 질환 진료</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">정형외과</h5>
+          <p class="card-text">뼈, 관절, 척추 질환 치료 및 수술</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">소아청소년과</h5>
+          <p class="card-text">영유아 및 청소년 건강 진료</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 푸터 (항상 화면 하단) -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
