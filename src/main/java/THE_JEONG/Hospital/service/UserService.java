@@ -3,6 +3,7 @@ package THE_JEONG.Hospital.service;
 import THE_JEONG.Hospital.dto.UserDto;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.UserRepository;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,9 +24,20 @@ public class UserService {
                 .address(dto.getAddress())
                 .phone(dto.getPhone())
                 .password(passwordEncoder.encode(dto.getPassword()))
-                .role("U") // 기본 손님으로
+                .role("U")
                 .createdAt(LocalDateTime.now())
+                .gender(dto.getGender())
+                .birthDate(dto.getBirthDate())
                 .build();
+
         userRepository.save(user);
+    }
+
+    public User findByNameAndPhone(String name, String phone) {
+        return userRepository.findByNameAndPhone(name, phone);
+    }
+
+    public User findByEmailAndName(@NotBlank(message = "이메일은 필수 입력값입니다.") String email, @NotBlank(message = "이름은 필수 입력값입니다.") String name) {
+        return userRepository.findByEmailAndName(email,name);
     }
 }

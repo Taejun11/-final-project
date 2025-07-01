@@ -3,29 +3,30 @@ package THE_JEONG.Hospital.controller;
 import THE_JEONG.Hospital.dto.UserDto;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.UserRepository;
+import THE_JEONG.Hospital.service.EmailService;
 import THE_JEONG.Hospital.service.UserService;
 import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.Optional;
+import java.util.UUID;
 
 @Controller
+@RequiredArgsConstructor
 public class AuthController {
 
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private UserRepository userRepository;
+    private final UserService userService;
+    private final EmailService emailService;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @GetMapping("/login")
     public String loginPage() {
@@ -129,4 +130,41 @@ public class AuthController {
         return "redirect:/"; // 이미 모든 정보가 있으면 대시보드나 마이페이지로 이동
     }
 
+    @PostMapping("/find-id")
+    @ResponseBody
+    public String findId(@ModelAttribute UserDto dto) {
+        User user = userService.findByNameAndPhone(dto.getName(), dto.getPhone());
+        if (user == null) {
+            return "<span class='text-danger'>일치하는 정보가 없습니다.</span>";
+        }
+        return "<span class='text-success'>회원님의 아이디는 <strong>" + user.getEmail() + "</strong> 입니다.</span>";
+    }
+
+    @GetMapping("/check-email")
+    public ResponseEntity<String> checkEmail(@RequestParam String email) {
+        boolean exists = userRepository.existsByEmail(email);
+        if (exists) {
+            return ResponseEntity.ok("duplicate");
+        } else {
+            return ResponseEntity.ok("available");
+        }
+    }
+
+    @PostMapping("/find-password")
+    public String resetPassword(@ModelAttribute UserDto dto, Model model) {
+        User user = userService.findByEmailAndName(dto.getEmail(), dto.getName());
+        if (user == null) {
+            model.addAttribute("error", "일치하는 계정을 찾을 수 없습니다.");
+            return "redirect:/login"; // 또는 modal 처리용 json 응답
+        }
+
+        // 임시 비밀번호 생성
+        String tempPassword = UUID.randomUUID().toString().substring(0, 8);
+        user.setPassword(passwordEncoder.encode(tempPassword));
+        userRepository.save(user);
+
+        emailService.sendPasswordResetEmail(user.getEmail(), tempPassword);
+        model.addAttribute("message", "임시 비밀번호가 이메일로 발송되었습니다.");
+        return "redirect:/login";
+    }
 }
