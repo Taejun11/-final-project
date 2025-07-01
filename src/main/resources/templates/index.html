@@ -2,9 +2,9 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>고려병원 메인페이지</title>
+  <title>더좋은병원 메인페이지</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
   <style>
     html, body {
       height: 100%;
@@ -17,6 +17,25 @@
     main {
       flex: 1;
     }
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: 0.3s ease;
+    }
+    .carousel-caption {
+      background-color: rgba(0, 0, 0, 0.5);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .carousel-item img {
+  height: 500px;
+  object-fit: cover;
+}
   </style>
 </head>
 <body>
@@ -25,44 +44,85 @@
 <div th:replace="fragments/header :: header"></div>
 
 <!-- 메인 콘텐츠 -->
-<main class="container">
-  <div class="py-5 text-center">
-    <h1>더좋은에 오신 것을 환영합니다</h1>
+<main class="container-fluid px-0">
+
+  <!-- 배너 슬라이드 -->
+  <div id="mainBanner" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="/images/케이스1.jpg" class="d-block w-100" alt="병원 외관">
+        <div class="carousel-caption text-white">
+          <h2>환자를 위한 더좋은 병원</h2>
+          <p>첨단 진료와 따뜻한 진심으로 함께합니다.</p>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <img src="/images/케이스2.jpg" class="d-block w-100" alt="의료진 모습">
+        <div class="carousel-caption text-white">
+          <h2>전문 의료진과 함께하는 치료</h2>
+          <p>정확한 진단과 최적의 치료를 약속드립니다.</p>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <img src="/images/케이스3.jpg" class="d-block w-100" alt="첨단 장비">
+        <div class="carousel-caption text-white">
+          <h2>최신 장비와 쾌적한 환경</h2>
+          <p>더 나은 진료 경험을 위해 준비했습니다.</p>
+        </div>
+      </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainBanner" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#mainBanner" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+
+  <!-- 환영 메시지 -->
+  <div class="container py-5 text-center">
+    <h1 class="fw-bold">더좋은병원에 오신 것을 환영합니다</h1>
     <p class="lead">진료예약, 의료진 정보, 고객센터까지 한 번에 확인하세요.</p>
     <a th:href="@{/reservation}" class="btn btn-primary btn-lg mt-3">진료 예약하기</a>
   </div>
 
-  <!-- 진료과 카드 -->
-  <section class="row mt-5">
-    <h2 class="mb-4">주요 진료과</h2>
-    <div class="col-md-4">
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title">내과</h5>
-          <p class="card-text">소화기, 호흡기, 순환기 질환 진료</p>
+  <!-- 주요 진료과 -->
+  <div class="container mb-5">
+    <h2 class="section-title text-center">주요 진료과</h2>
+    <div class="row justify-content-center g-4">
+      <div class="col-md-3">
+        <div class="card text-center h-100">
+          <div class="card-body">
+            <i class="bi bi-heart-pulse fs-1 text-danger mb-3"></i>
+            <h5 class="card-title">내과</h5>
+            <p class="card-text">소화기, 호흡기, 순환기 질환 진료</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-center h-100">
+          <div class="card-body">
+            <i class="bi bi-bandaid fs-1 text-primary mb-3"></i>
+            <h5 class="card-title">정형외과</h5>
+            <p class="card-text">뼈, 관절, 척추 질환 치료 및 수술</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-center h-100">
+          <div class="card-body">
+            <i class="bi bi-emoji-smile fs-1 text-success mb-3"></i>
+            <h5 class="card-title">소아청소년과</h5>
+            <p class="card-text">영유아 및 청소년 건강 진료</p>
+          </div>
         </div>
       </div>
     </div>
-    <div class="col-md-4">
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title">정형외과</h5>
-          <p class="card-text">뼈, 관절, 척추 질환 치료 및 수술</p>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title">소아청소년과</h5>
-          <p class="card-text">영유아 및 청소년 건강 진료</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  </div>
+
 </main>
 
-<!-- 푸터 (항상 화면 하단) -->
+<!-- 푸터 -->
 <div th:replace="fragments/footer :: footer"></div>
 
 <!-- Bootstrap JS -->
