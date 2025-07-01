@@ -30,31 +30,31 @@ public class GoogleUserInfo extends OAuth2UserInfo {
 
     @Override
     public String getPhone() {
-        return (String) attributes.get("phone");  // 구글은 일반적으로 제공 안함
+        return null; // 구글은 기본적으로 전화번호를 제공하지 않음
     }
 
     @Override
     public String getPCode() {
-        return (String) attributes.get("p_code");
+        return null; // 구글에서 제공하지 않음
     }
 
     @Override
     public String getLoadAddr() {
-        return (String) attributes.get("loadAddr");
+        return null; // 구글에서 제공하지 않음
     }
 
     @Override
     public String getLotAddr() {
-        return (String) attributes.get("lotAddr");
+        return null; // 구글에서 제공하지 않음
     }
 
     @Override
     public String getDetailAddr() {
-        return (String) attributes.get("detailAddr");
+        return null; // 구글에서 제공하지 않음
     }
 
     @Override
     public String getExtraAddr() {
-        return (String) attributes.get("extraAddr");
+        return null; // 구글에서 제공하지 않음
     }
 }

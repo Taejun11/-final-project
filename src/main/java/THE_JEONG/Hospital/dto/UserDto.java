@@ -4,6 +4,7 @@ import THE_JEONG.Hospital.entity.User;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Getter
@@ -38,6 +39,12 @@ public class UserDto {
     private String providerId;
     private String socialId;
 
+    // 성별 (null 허용)
+    private String gender; // 'M' = 남성, 'F' = 여성
+
+    // 생년월일 (null 허용)
+    private LocalDate birthDate;
+
     public UserDto(User user) {
         this.userId = user.getUserId();
         this.name = user.getName();
@@ -50,5 +57,7 @@ public class UserDto {
         this.provider = user.getProvider();
         this.providerId = user.getProviderId();
         this.socialId = user.getSocialId();
+        this.gender = user.getGender();
+        this.birthDate = user.getBirthDate(); // 생년월일 매핑
     }
 }

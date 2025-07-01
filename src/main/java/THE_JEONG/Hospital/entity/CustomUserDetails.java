@@ -1,4 +1,4 @@
-package THE_JEONG.Hospital.security;
+package THE_JEONG.Hospital.entity;
 
 import THE_JEONG.Hospital.entity.User;
 import lombok.Getter;

@@ -2,6 +2,7 @@ package THE_JEONG.Hospital.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -39,7 +40,15 @@ public class User {
     private LocalDateTime createdAt;
 
     // 소셜 로그인 관련
-    private String provider;     // ex: google, kakao
-    private String providerId;   // ex: 1234567890
-    private String socialId;     // ex: google_1234567890
+    private String provider;
+    private String providerId;
+    private String socialId;
+
+    // 성별 (null 허용)
+    @Column(length = 1)
+    private String gender; // 'M' = 남성, 'F' = 여성
+
+    // 생년월일 (null 허용)
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
 }

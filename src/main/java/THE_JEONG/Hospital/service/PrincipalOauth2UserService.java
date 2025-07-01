@@ -17,6 +17,7 @@ import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -49,39 +50,43 @@ public class PrincipalOauth2UserService extends DefaultOAuth2UserService {
         String providerId = oAuth2UserInfo.getProviderId();
         String email = oAuth2UserInfo.getEmail();
         if (email == null || email.isEmpty()) {
-            email = provider + "_" + providerId + "@noemail.com";
+            email = provider + "_" + providerId + "@noemail.com"; // 기본값 설정
         }
         String socialId = provider + "_" + providerId;
 
-        Optional<User> optionalUser = userRepository.findByEmail(email);
-        User user;
+        // DB에서 해당 이메일로 사용자 조회
+        User user = userRepository.findByEmail(email);
 
-        if (optionalUser.isEmpty()) {
+        if (user == null) {
+            // 새 사용자일 경우: DB에 바로 저장
             user = new User();
             user.setEmail(email);
             user.setName(oAuth2UserInfo.getName());
             user.setProvider(provider);
             user.setProviderId(providerId);
             user.setSocialId(socialId);
-            user.setRole("U");
+            user.setRole("U"); // 기본 권한 'U' (손님)
+            user.setPassword("SOCIAL_LOGIN");
+            user.setCreatedAt(LocalDateTime.now());  // 생성일자 추가
 
-            // 세션에 저장, DB 저장은 하지 않음
-            request.getSession().setAttribute("oauthUser", user);
+            // DB에 새 사용자 저장
+            userRepository.save(user);
         } else {
-            user = optionalUser.get();
+            // 기존 사용자일 경우: 필요한 정보만 업데이트
             user.setProviderId(providerId);
             user.setSocialId(socialId);
-            userRepository.save(user);
+            userRepository.save(user); // DB에 정보 업데이트
         }
 
         Map<String, Object> attributes = new HashMap<>(oAuth2User.getAttributes());
-        attributes.put("email", email); // 확실하게 들어가도록
-        attributes.put("socialId", socialId); // 사용자 정의 ID
+        attributes.put("email", email); // 이메일을 추가
+        attributes.put("socialId", socialId); // 사용자 정의 ID 추가
 
+        // 최종적으로 사용자 정보를 DefaultOAuth2User에 담아서 리턴
         return new DefaultOAuth2User(
                 Collections.singleton(new SimpleGrantedAuthority("ROLE_USER")),
                 attributes,
-                "email" // 여기서 email은 반드시 들어가도록 해야 함
+                "email" // 이메일을 기준으로 로그인 처리
         );
     }
 }
