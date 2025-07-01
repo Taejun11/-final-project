@@ -128,4 +128,5 @@ public class AuthController {
 
         return "redirect:/"; // 이미 모든 정보가 있으면 대시보드나 마이페이지로 이동
     }
+
 }
