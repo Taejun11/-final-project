@@ -168,12 +168,31 @@
                 background-color: currentColor;
             }
 
-            .line-1 { color: #0d3692; }     /* 남색 */
-            .line-2 { color: #33a23d; }     /* 초록 */
-            .line-7 { color: #747f00; }     /* 카키 */
-            .line-9 { color: #aa9872; }     /* 연갈색 */
-            .line-s { color: #1c1c1c; }     /* 신림선 (회색) */
+            .line-1 {
+                color: #0d3692;
+            }
 
+            /* 남색 */
+            .line-2 {
+                color: #33a23d;
+            }
+
+            /* 초록 */
+            .line-7 {
+                color: #747f00;
+            }
+
+            /* 카키 */
+            .line-9 {
+                color: #aa9872;
+            }
+
+            /* 연갈색 */
+            .line-s {
+                color: #1c1c1c;
+            }
+
+            /* 신림선 (회색) */
             /* 지하철 안내 테이블 */
             .subway-table {
                 margin-top: 16px;
@@ -215,76 +234,77 @@
             }
 
 
-
         <style>
-         body {
-             margin: 0;
-             font-family: 'Noto Sans KR', sans-serif;
-             background-color: #fff;
-             color: #333;
-         }
-
-        .map-section {
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 40px 20px;
+        body {
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fff;
+            color: #333;
         }
 
-        .map-title {
-            font-size: 28px;
-            font-weight: bold;
-            color: #c62828;
-            margin-bottom: 20px;
+            .map-section {
+                max-width: 1080px;
+                margin: 0 auto;
+                padding: 40px 20px;
+            }
+
+            .map-title {
+                font-size: 28px;
+                font-weight: bold;
+                color: #c62828;
+                margin-bottom: 20px;
+            }
+
+            #map {
+                width: 100%;
+                height: 400px;
+                border-radius: 8px;
+                border: 1px solid #ccc;
+                margin-bottom: 30px;
+            }
+
+            .info-box {
+                background-color: #003366;
+                color: white;
+                padding: 30px 20px;
+                border-radius: 6px;
+                text-align: center;
+            }
+
+            .info-box h2 {
+                font-size: 20px;
+                margin-bottom: 8px;
+            }
+
+            .info-box .highlight {
+                font-size: 24px;
+                font-weight: bold;
+                margin: 5px 0;
+            }
+
+            .info-links {
+                display: flex;
+                justify-content: center;
+                gap: 16px;
+                flex-wrap: wrap;
+                margin-top: 20px;
+            }
+
+            .info-links a {
+                background-color: #e0e0e0;
+                padding: 8px 14px;
+                border-radius: 4px;
+                text-decoration: none;
+                color: #003366;
+                font-weight: 500;
+            }
+
+            .info-links a:hover {
+                background-color: #c62828;
+                color: white;
+            }
         }
 
-        #map {
-            width: 100%;
-            height: 400px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            margin-bottom: 30px;
-        }
-
-        .info-box {
-            background-color: #003366;
-            color: white;
-            padding: 30px 20px;
-            border-radius: 6px;
-            text-align: center;
-        }
-
-        .info-box h2 {
-            font-size: 20px;
-            margin-bottom: 8px;
-        }
-
-        .info-box .highlight {
-            font-size: 24px;
-            font-weight: bold;
-            margin: 5px 0;
-        }
-
-        .info-links {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin-top: 20px;
-        }
-
-        .info-links a {
-            background-color: #e0e0e0;
-            padding: 8px 14px;
-            border-radius: 4px;
-            text-decoration: none;
-            color: #003366;
-            font-weight: 500;
-        }
-
-        .info-links a:hover {
-            background-color: #c62828;
-            color: white;
-        }
     </style>
     </style>
 </head>
