@@ -100,6 +100,7 @@
         <a href="/login">이미 계정이 있으신가요? 로그인</a>
     </div>
 </div>
+<input type="hidden" id="emailChecked" value="false">
 
 <!-- Bootstrap -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -108,6 +109,14 @@
 <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 
 <script>
+    document.getElementById("email").addEventListener("input", function () {
+      document.getElementById("emailChecked").value = "false";
+      const resultDiv = document.getElementById("emailCheckResult");
+      resultDiv.textContent = "이메일 중복 확인이 필요합니다.";
+      resultDiv.classList.remove("text-success");
+      resultDiv.classList.add("text-danger");
+    });
+
     // 숫자만 입력되게
     document.querySelectorAll('.only-number').forEach(input => {
       input.addEventListener('input', function () {
@@ -140,17 +149,23 @@
     }
 
     function mergePhoneAndAddress() {
+      const emailChecked = document.getElementById("emailChecked").value;
+      if (emailChecked !== "true") {
+        alert("이메일 중복 확인을 해주세요.");
+        return false;
+      }
+
+      // 전화번호 병합
       const p1 = document.getElementById("phone1").value;
       const p2 = document.getElementById("phone2").value;
       const p3 = document.getElementById("phone3").value;
-      const fullPhone = `${p1}/${p2}/${p3}`;
-      document.getElementById("fullPhone").value = fullPhone;
+      document.getElementById("fullPhone").value = `${p1}/${p2}/${p3}`;
 
+      // 주소 병합
       const road = document.getElementById("roadAddress").value;
       const detail = document.getElementById("detailAddress").value;
       const extra = document.getElementById("extraAddress").value;
-      const fullAddress = `${road}/${detail}/${extra}`;
-      document.getElementById("fullAddress").value = fullAddress.trim();
+      document.getElementById("fullAddress").value = `${road}/${detail}/${extra}`.trim();
 
       return true;
     }
@@ -160,29 +175,45 @@
         const email = emailInput.value.trim();
         const resultDiv = document.getElementById("emailCheckResult");
 
+        // 이메일 입력 여부 확인
         if (!email) {
-          resultDiv.textContent = "이메일을 입력해주세요.";
-          return;
-        }
-
-        fetch(`/check-email?email=${encodeURIComponent(email)}`)
-          .then(res => res.text())
-          .then(status => {
-            if (status === "duplicate") {
-              resultDiv.textContent = "이미 사용 중인 이메일입니다.";
-              resultDiv.classList.remove("text-success");
-              resultDiv.classList.add("text-danger");
-            } else {
-              resultDiv.textContent = "사용 가능한 이메일입니다.";
-              resultDiv.classList.remove("text-danger");
-              resultDiv.classList.add("text-success");
-            }
-          })
-          .catch(() => {
-            resultDiv.textContent = "오류가 발생했습니다.";
+            resultDiv.textContent = "이메일을 입력해주세요.";
             resultDiv.classList.remove("text-success");
             resultDiv.classList.add("text-danger");
-          });
+            return;
+        }
+
+        // 이메일 형식 검사
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            resultDiv.textContent = "올바른 이메일 형식이 아닙니다.";
+            resultDiv.classList.remove("text-success");
+            resultDiv.classList.add("text-danger");
+            return;
+        }
+
+        // 서버에 중복확인 요청
+        fetch(`/check-email?email=${encodeURIComponent(email)}`)
+            .then(res => res.text())
+            .then(status => {
+                if (status === "duplicate") {
+                    resultDiv.textContent = "이미 사용 중인 이메일입니다.";
+                    resultDiv.classList.remove("text-success");
+                    resultDiv.classList.add("text-danger");
+                    document.getElementById("emailChecked").value = "false";
+                } else {
+                    resultDiv.textContent = "사용 가능한 이메일입니다.";
+                    resultDiv.classList.remove("text-danger");
+                    resultDiv.classList.add("text-success");
+                    document.getElementById("emailChecked").value = "true";
+                }
+            })
+            .catch(() => {
+                resultDiv.textContent = "오류가 발생했습니다.";
+                resultDiv.classList.remove("text-success");
+                resultDiv.classList.add("text-danger");
+                document.getElementById("emailChecked").value = "false";
+            });
     }
 </script>
 </body>
