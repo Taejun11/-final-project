@@ -1,0 +1,365 @@
+<!DOCTYPE HTML>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>찾아오시는 길 | 더조은병원</title>
+
+    <!-- 카카오지도 SDK -->
+    <!-- autoload=false 설정 + libraries=services 추가 -->
+    <!-- HEAD 안의 SDK 로드 -->
+    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=a75b3ebaf9ca88626fb36010800557aa&autoload=false&libraries=services"></script>
+
+
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h2.section-title {
+            font-size: 28px;
+            color: #c62828;
+            margin-bottom: 24px;
+            border-left: 5px solid #c62828;
+            padding-left: 12px;
+        }
+
+        #map {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .address-box {
+            background-color: #003366;
+            color: #fff;
+            padding: 20px;
+            margin-top: 24px;
+            border-radius: 4px;
+
+        }
+
+        .address-box strong {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .loca_link ul {
+            display: flex;
+            flex-wrap: wrap;
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            gap: 10px;
+        }
+
+        .loca_link ul li {
+            background-color: #eee;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .loca_link ul li a {
+            text-decoration: none;
+            color: #0077cc;
+        }
+
+        table {
+            margin-top: 16px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            h2.section-title {
+                font-size: 22px;
+            }
+
+            .address-box {
+                font-size: 14px;
+            }
+
+            .address-box strong {
+                font-size: 16px;
+            }
+
+            /* 탭 스타일 */
+            .transport-tab {
+                display: flex;
+                gap: 16px;
+                margin-top: 32px;
+                border-bottom: 2px solid #dee2e6;
+            }
+
+            .transport-tab a {
+                padding: 10px 20px;
+                color: #555;
+                font-weight: 600;
+                text-decoration: none;
+                border-bottom: 2px solid transparent;
+                transition: all 0.2s ease-in-out;
+            }
+
+            .transport-tab a.active,
+            .transport-tab a:hover {
+                color: #c62828;
+                border-bottom: 2px solid #c62828;
+            }
+
+            /* 안내 섹션 공통 */
+            .transport-section {
+                margin-top: 32px;
+                background-color: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                padding: 24px;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            }
+
+            /* 지하철 라인 표시 박스 */
+            .subway-lines {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 16px;
+                margin-bottom: 20px;
+            }
+
+            .subway-line {
+                display: flex;
+                align-items: center;
+                padding: 8px 16px;
+                background-color: #f1f3f5;
+                border-radius: 20px;
+                font-size: 15px;
+                font-weight: 500;
+                color: #333;
+            }
+
+            .subway-line::before {
+                content: '';
+                display: inline-block;
+                width: 14px;
+                height: 14px;
+                margin-right: 8px;
+                border-radius: 50%;
+                background-color: currentColor;
+            }
+
+            .line-1 { color: #0d3692; }     /* 남색 */
+            .line-2 { color: #33a23d; }     /* 초록 */
+            .line-7 { color: #747f00; }     /* 카키 */
+            .line-9 { color: #aa9872; }     /* 연갈색 */
+            .line-s { color: #1c1c1c; }     /* 신림선 (회색) */
+
+            /* 지하철 안내 테이블 */
+            .subway-table {
+                margin-top: 16px;
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 14px;
+                background-color: #fff;
+            }
+
+            .subway-table th,
+            .subway-table td {
+                border: 1px solid #ccc;
+                padding: 10px;
+                text-align: center;
+            }
+
+            .subway-table th {
+                background-color: #f8f9fa;
+                font-weight: bold;
+            }
+
+            .notice-text {
+                font-size: 13px;
+                color: #666;
+                margin-top: 10px;
+            }
+
+            /* 버스 이미지 아래 설명 */
+            .bus-img {
+                margin-top: 24px;
+                text-align: center;
+            }
+
+            .bus-img img {
+                max-width: 100%;
+                height: auto;
+                border-radius: 8px;
+                border: 1px solid #ddd;
+            }
+
+        }
+
+        <style>
+         body {
+             margin: 0;
+             font-family: 'Noto Sans KR', sans-serif;
+             background-color: #fff;
+             color: #333;
+         }
+
+        .map-section {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .map-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #c62828;
+            margin-bottom: 20px;
+        }
+
+        #map {
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background-color: #003366;
+            color: white;
+            padding: 30px 20px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .info-box h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .info-box .highlight {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .info-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .info-links a {
+            background-color: #e0e0e0;
+            padding: 8px 14px;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #003366;
+            font-weight: 500;
+        }
+
+        .info-links a:hover {
+            background-color: #c62828;
+            color: white;
+        }
+    </style>
+    </style>
+</head>
+<body>
+<div class="container">
+    <h3>찾아오시는 길</h3>
+    <h4 class="section-title">더조은병원 위치안내</h4>
+    <div id="map"></div>
+
+    <div class="info-box">
+        <h2>서울특별시 동작구 보라매로5길 20 (신대방동 425)</h2>
+        <div class="highlight">진료예약 : 1577-0075</div>
+        <div class="highlight">병원안내 : 02-870-2114</div>
+
+        <div class="info-links">
+            <a href="#">문병안내</a>
+            <a href="#">주차안내</a>
+            <a href="http://kko.to/CCPPIu2YT" target="_blank">카카오맵 길찾기</a>
+            <a href="https://map.naver.com/v5/directions/-/14129104.563149724,4508111.162563091,서울특별시보라매병원,11814778,PLACE_POI/-/car" target="_blank">네이버지도 길찾기</a>
+        </div>
+    </div>
+
+    <div class="transport-tab">
+        <a href="#" class="active">지하철 이용 시</a>
+        <a href="#">버스 이용 시</a>
+    </div>
+
+    <div class="transport-section">
+        <div class="subway-lines">
+            <div class="subway-line line-1">1호선 대방역</div>
+            <div class="subway-line line-2">2호선 신림역</div>
+            <div class="subway-line line-7">7호선 보라매역</div>
+            <div class="subway-line line-9">9호선 샛강역</div>
+            <div class="subway-line line-s">신림선 보라매병원역</div>
+        </div>
+
+        <table class="subway-table">
+            <thead>
+            <tr>
+                <th>구분</th>
+                <th>평일</th>
+                <th>토요일</th>
+                <th>일/공휴일</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>운영시간</td>
+                <td>오전 7시 ~ 오후 8시</td>
+                <td>오전 7시 ~ 오후 2시</td>
+                <td>이용 불가</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p class="notice-text">※ 이용 불가 시 1번 출구 이용 바랍니다.</p>
+    </div>
+</div>
+
+
+    <script>
+    kakao.maps.load(function () {
+        var mapContainer = document.getElementById('map');
+        var mapOption = {
+            center: new kakao.maps.LatLng(37.485912, 126.897336),
+            level: 3
+        };
+
+        var map = new kakao.maps.Map(mapContainer, mapOption);
+
+        var markerPosition = new kakao.maps.LatLng(37.485914, 126.897691);
+        var marker = new kakao.maps.Marker({ position: markerPosition });
+        marker.setMap(map);
+    });
+</script>
+
+</body>
+</html>
