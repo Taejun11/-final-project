@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <title>진료 예약</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 </head>
 <body class="container py-5">
 <h2 class="mb-4">진료 예약</h2>
@@ -41,7 +42,7 @@
   <!-- 날짜 선택 -->
   <div class="mb-3">
     <label class="form-label">예약 날짜</label>
-    <input type="date" class="form-control" id="datePicker">
+    <input type="text" class="form-control" id="datePicker" placeholder="날짜 선택">
   </div>
 
   <!-- 시간 선택 -->
@@ -51,15 +52,27 @@
   </div>
 </div>
 
+<!-- JS 라이브러리 -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+
 <script>
   const LIMIT = 5;
   const times = ["14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00"];
+
+  // Flatpickr 초기화
+  flatpickr("#datePicker", {
+    locale: "ko",
+    minDate: "today",
+    dateFormat: "Y-m-d",
+    disableMobile: true
+  });
 
   document.getElementById('departmentSelect').addEventListener('change', loadDoctors);
   document.getElementById('doctorSelect').addEventListener('change', updateSlots);
   document.getElementById('datePicker').addEventListener('change', updateSlots);
 
-  // 진료과 → 의사 목록 로드
   function loadDoctors() {
     const dept = document.getElementById('departmentSelect').value;
     const doctorSelect = document.getElementById('doctorSelect');
@@ -78,7 +91,6 @@
       });
   }
 
-  // 의사+날짜 → 시간 슬롯 표시
   function updateSlots() {
     const date = document.getElementById('datePicker').value;
     const doctorId = document.getElementById('doctorSelect').value;
