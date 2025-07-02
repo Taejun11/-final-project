@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>실시간 주차관리</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .legend-box {
+            width: 30%;
+            height: 100px;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            padding: 12px 20px;
+            background-color: #ffffff;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 500;
+            gap: 10px;
+        }
+
+        .floor-header{
+            max-width: 1100px;
+            margin: 20px auto;
+            margin-top:  60px;
+        }
+
+        .floor-section {
+            background-color: #e0e7f1;
+            padding: 30px;
+            margin: 40px auto;
+            max-width: 1100px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .floor-title {
+            font-size: 24px;
+            background-color: #dbefff;
+            border-radius: 12px;
+            font-weight: bold;
+            padding: 10px;
+            color: #333;
+            margin: 0;
+        }
+
+        .parking_square {
+            width: 180px;
+            height: 280px;
+            border: 3px solid #ffffff;
+            display: inline-block;
+            margin: 10px;
+            border-radius: 8px;
+            background-color: #ffffff;
+            position: relative;
+        }
+
+        .parking_check {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin: 20px auto;
+            background-color: gray;
+            border: 2px solid #333;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        .parking_check.occupied {
+            background-color: red;
+            box-shadow: 0 0 10px red;
+        }
+
+        .parking_check.available {
+            background-color: green;
+            box-shadow: 0 0 10px green;
+        }
+
+        .down_parking {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .available.car {
+            font-size: 16px;
+            color: #333;
+            background-color: #fff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            box-shadow: 0 0 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+
+<!-- 주차안내 설명 영역 -->
+<div class="container mt-5 mb-10">
+    <h1 class="text-center fw-bold">주차안내</h1>
+    <div class="border p-4 my-4" style="border-left: 5px solid #f57c00; background-color: #fff8e1;">
+        <p>
+            주차장은 고객님의 편의를 위해 24시간 운영됩니다.<br>
+            요금은 <strong>입차 후 30분 이내 2,000원</strong>, 이후 <strong>매 1~10분 초과 시마다 500원</strong>씩 가산됩니다.<br>
+            <small class="text-danger">※ 장애인은 50% 할인됩니다. (장애인증 소지자, 복지카드, 국가유공자 카드 소지자 본인에 한함)</small>
+        </p>
+        <p>
+            <strong class="text-danger">차량번호 인식시스템 변경</strong><br>
+            차량번호 자동인식 전체를 꼭 기억해 주세요!
+        </p>
+        <p>
+            <strong>📞 문의전화: <span class="text-danger">02-920-5038</span></strong>
+        </p>
+    </div>
+
+    <h5 class="mt-4"><span style="color: #d32f2f;">●</span> 주차요금 정산방법</h5>
+    <ul>
+        <li>신관 2층 로비 및 각 지하주차장 로비</li>
+        <li>예: 화물터치 → 차량번호입력 → 요금확인 → 진료번호 및 바코드 입력 → 2차선 이용 출차</li>
+        <li>신관 지하 2층 안내데스크 정산 가능</li>
+        <li>신관 지하 2층(주차관리소) 사전정산소 운영<br>
+            운영시간: 평일 09:00~17:00 / 토요일 09:00~13:00
+        </li>
+    </ul>
+
+    <h5 class="mt-4"><span style="color: #d32f2f;">●</span> 주차요금 할인</h5>
+    <ul>
+        <li>진료: 수납영수증, 진료카드, 채혈실확인표, 수술확인서, 입원환자유의사항 등 지참하여 정산</li>
+    </ul>
+</div>
+
+
+
+<div class="container text-center mt-5">
+    <h1 class="fw-bold mt-5">실시간 주차관리 시스템</h1>
+
+    <!-- 범례 영역 -->
+    <div class="legend-box d-flex justify-content-center align-items-center gap-4 mt-3">
+        <div class="legend-item d-flex align-items-center gap-2">
+            <div class="parking_check available"></div><span>주차가능</span>
+        </div>
+        <div class="legend-item d-flex align-items-center gap-2">
+            <div class="parking_check occupied"></div><span>주차중</span>
+        </div>
+        <div class="legend-item d-flex align-items-center gap-2">
+            <div class="parking_check"></div><span>구급차 전용</span>
+        </div>
+    </div>
+</div>
+
+<!-- 지상 1층 -->
+<div class="floor-header d-flex justify-content-between align-items-center">
+    <h3 class="floor-title">지상 1층</h3>
+    <div class="available car">주차 가능 : <span id="available_1"></span>대</div>
+</div>
+
+<div class="floor-section">
+    <div class="text-center">
+        <div class="parking_square"><div class="parking_check" id="check1_1"></div></div>
+        <div class="parking_square"><div class="parking_check available" id="check2_1"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check3_1"></div></div>
+        <div class="parking_square"><div class="parking_check available" id="check4_1"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check5_1"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check6_1"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking available" id="check7_1"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check8_1"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check9_1"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check10_1"></div></div>
+    </div>
+</div>
+
+<!-- 지하 1층 -->
+<div class="floor-header d-flex justify-content-between align-items-center">
+    <h3 class="floor-title">지하 1층</h3>
+    <div class="available car">주차 가능 : <span id="available_B1"></span>대</div>
+</div>
+
+<div class="floor-section">
+    <div class="text-center">
+        <div class="parking_square"><div class="parking_check available" id="check1"></div></div>
+        <div class="parking_square"><div class="parking_check available" id="check2"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check3"></div></div>
+        <div class="parking_square"><div class="parking_check available" id="check4"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check5"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check6"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking available" id="check7"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check8"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check9"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check10"></div></div>
+    </div>
+</div>
+
+
+<!-- 지하 2층 -->
+<div class="floor-header d-flex justify-content-between align-items-center">
+    <h3 class="floor-title">지하 2층</h3>
+    <div class="available car">주차 가능 : <span id="available_B2"></span>대</div>
+</div>
+
+<div class="floor-section">
+    <div class="text-center">
+        <div class="parking_square"><div class="parking_check occupied" id="check11"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check12"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check13"></div></div>
+        <div class="parking_square"><div class="parking_check available" id="check14"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check15"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check16"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking available" id="check17"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check18"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check19"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check20"></div></div>
+    </div>
+</div>
+
+<!-- 지하 3층 -->
+<div class="floor-header d-flex justify-content-between align-items-center">
+    <h3 class="floor-title">지하 3층</h3>
+    <div class="available car">주차 가능 : <span id="available_B3"></span>대</div>
+</div>
+
+<div class="floor-section">
+    <div class="text-center">
+        <div class="parking_square"><div class="parking_check occupied" id="check21"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check22"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check23"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check24"></div></div>
+        <div class="parking_square"><div class="parking_check occupied" id="check25"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check26"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check27"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check28"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check29"></div></div>
+        <div class="parking_square"><div class="parking_check down_parking occupied" id="check30"></div></div>
+    </div>
+</div>
+
+<script>
+
+        function countAvailableSpots() {
+        // 층별 영역 선택
+        const floor1_1 = document.querySelectorAll('#check1_1, #check2_1, #check3_1, #check4_1, #check5_1, #check6_1, #check7_1, #check8_1, #check9_1, #check10_1');
+        const floor1 = document.querySelectorAll('#check1, #check2, #check3, #check4, #check5, #check6, #check7, #check8, #check9, #check10');
+        const floor2 = document.querySelectorAll('#check11, #check12, #check13, #check14, #check15, #check16, #check17, #check18, #check19, #check20');
+        const floor3 = document.querySelectorAll('#check21, #check22, #check23, #check24, #check25, #check26, #check27, #check28, #check29, #check30');
+
+        // 함수: 주어진 노드리스트에서 available 클래스 수 세기
+        const countAvailable = nodeList => Array.from(nodeList).filter(el => el.classList.contains('available')).length;
+
+        // 결과 반영
+        document.getElementById('available_1').textContent = countAvailable(floor1_1);
+        document.getElementById('available_B1').textContent = countAvailable(floor1);
+        document.getElementById('available_B2').textContent = countAvailable(floor2);
+        document.getElementById('available_B3').textContent = countAvailable(floor3);
+    }
+
+        // 최초 실행
+        countAvailableSpots();
+        // 5초마다 갱신
+        setInterval(countAvailableSpots, 5000);
+
+<!--    API사용시 활성화 -->
+    // function fetchParkingStatus() {
+    //     fetch('/api/parking-status')
+    //         .then(response => response.json())
+    //         .then(data => {
+    //             // 층별 주차 가능 수 초기화
+    //             let availableCount1 = 0;
+    //             let availableCount2 = 0;
+    //             let availableCount3 = 0;
+    //
+    //             data.forEach(spot => {
+    //                 const el = document.getElementById('check' + spot.spotId);
+    //                 if (el) {
+    //                     // 클래스 초기화 후 상태 적용
+    //                     el.classList.remove('occupied', 'available');
+    //                     el.classList.add(spot.status === 'occupied' ? 'occupied' : 'available');
+    //
+    //                     // 층별 available 카운트
+    //                     if (spot.status === 'available') {
+    //                         if (spot.spotId >= 1 && spot.spotId <= 10) availableCount1++;
+    //                         else if (spot.spotId >= 11 && spot.spotId <= 20) availableCount2++;
+    //                         else if (spot.spotId >= 21 && spot.spotId <= 30) availableCount3++;
+    //                     }
+    //                 }
+    //             });
+    //
+    //             // HTML에 반영
+    //             document.getElementById('available_B1').textContent = availableCount1;
+    //             document.getElementById('available_B2').textContent = availableCount2;
+    //             document.getElementById('available_B3').textContent = availableCount3;
+    //         })
+    //         .catch(err => console.error('주차 상태 불러오기 실패:', err));
+    // }
+    //
+    // fetchParkingStatus();
+    // setInterval(fetchParkingStatus, 5000);
+
+</script>
+
+</body>
+</html>
