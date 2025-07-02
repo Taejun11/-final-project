@@ -143,6 +143,12 @@ public class AuthController {
         if (user == null) {
             return "<span class='text-danger'>일치하는 정보가 없습니다.</span>";
         }
+        // 소셜 로그인 여부 확인
+        if (user.getProvider() != null && !user.getProvider().isEmpty()) {
+            // 소셜 계정일 경우
+            return "<span class='text-warning'>소셜 로그인 계정입니다. 소셜 로그인으로 아이디를 찾을 수 있습니다. <br/>" +
+                    "아이디는 <strong>" + user.getEmail() + "</strong> 입니다.</span>";
+        }
         return "<span class='text-success'>회원님의 아이디는 <strong>" + user.getEmail() + "</strong> 입니다.</span>";
     }
 
@@ -168,6 +174,14 @@ public class AuthController {
             return result;
         }
 
+        // 소셜 로그인 계정 여부 확인
+        if (user.getProvider() != null && !user.getProvider().isEmpty()) {
+            // 소셜 로그인 계정일 경우
+            result.put("status", "fail");
+            result.put("message", "소셜 로그인 계정입니다. 소셜 로그인으로 로그인해주세요.");
+            return result;
+        }
+
         // 임시 비밀번호 생성 및 저장
         String tempPassword = UUID.randomUUID().toString().substring(0, 8);
         user.setPassword(passwordEncoder.encode(tempPassword));
@@ -188,6 +202,7 @@ public class AuthController {
 
     @GetMapping("/change_password")
     public String changePasswordPage() {
+
         return "change_password"; // 위 HTML 뷰
     }
 
@@ -278,7 +293,24 @@ public class AuthController {
         String email = authentication.getName();
         User user = userRepository.findByEmail(email);
 
+        // 주소 분리 (최대 4개 요소로 안전하게 초기화)
+        String[] addressRaw = (user.getAddress() != null) ? user.getAddress().split("/") : new String[0];
+        String[] addressParts = new String[4];
+
+        // addressRaw에서 최대 4개의 요소로 addressParts 초기화
+        for (int i = 0; i < 4; i++) {
+            addressParts[i] = (i < addressRaw.length) ? addressRaw[i] : "";  // 주소 정보가 없으면 빈 값
+        }
+
+        // 소셜 계정 여부를 확인
+        boolean isSocialAccount = user.getProvider() != null && !user.getProvider().isEmpty();
+
+        // 모델에 사용자와 주소 정보를 추가
         model.addAttribute("user", user);
-        return "mypage";
+        model.addAttribute("addressParts", addressParts);
+        model.addAttribute("isSocialAccount", isSocialAccount);
+        // 소셜 계정 여부
+
+        return "mypage";  // mypage.html로 이동
     }
 }
