@@ -30,13 +30,15 @@
       <table class="table table-hover table-bordered mb-0">
         <thead class="table-light">
         <tr>
-          <th>예약일</th>
           <th>진료과</th>
+          <th>담당 의사</th>
+          <th>예약일</th>
+          <th>시간</th>
           <th style="width: 100px;">취소</th>
         </tr>
         </thead>
         <tbody id="myReservations">
-        <!-- JS로 데이터 주입 -->
+        <!-- JS로 예약 정보 삽입 -->
         </tbody>
       </table>
     </div>
@@ -59,15 +61,17 @@
       tbody.innerHTML = '';
 
       if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">예약 내역이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">예약 내역이 없습니다.</td></tr>';
         return;
       }
 
       data.forEach(item => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>${item.date}</td>
-          <td>${item.department}</td>
+         <td>${item.department}</td>
+    <td>${item.doctorName || '-'}</td>
+    <td>${item.date}</td>
+    <td>${item.time || '-'}</td>
           <td><button class="btn btn-sm btn-danger" onclick="cancelReservation(${item.id})">취소</button></td>
         `;
         tbody.appendChild(tr);
@@ -75,27 +79,26 @@
     });
   }
 
-function cancelReservation(reservationId) {
-  if (confirm("예약을 취소하시겠습니까?")) {
-    fetch(`/reservation/cancel`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      body: `reservationId=${reservationId}`,
-      credentials: 'include'
-    }).then(res => res.json())
-      .then(result => {
-        if (result.status === "success") {
-          alert("예약이 취소되었습니다.");
-          loadMyReservations();
-        } else {
-          alert("취소 실패: " + (result.message || ""));
-        }
-      });
+  function cancelReservation(reservationId) {
+    if (confirm("예약을 취소하시겠습니까?")) {
+      fetch(`/reservation/cancel`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: `reservationId=${reservationId}`,
+        credentials: 'include'
+      }).then(res => res.json())
+        .then(result => {
+          if (result.status === "success") {
+            alert("예약이 취소되었습니다.");
+            loadMyReservations();
+          } else {
+            alert("취소 실패: " + (result.message || ""));
+          }
+        });
+    }
   }
-}
-
 
   window.onload = loadMyReservations;
 </script>
