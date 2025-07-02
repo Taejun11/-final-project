@@ -39,8 +39,12 @@ public class SecurityConfig {
                         // 로그인 필요
                         .requestMatchers(
                                 "/user/**", "/pay/**", "/userEdit", "/myPage",
-                                "/qnas/create", "/qnas/edit", "/qnas/new"
-                        ).authenticated()
+                                "/qnas/create", "/qnas/edit", "/qnas/new",
+                                "/reservation",              // 예약 페이지
+                                "/reservation/**"           // 예약 관련 API (예약, 조회, 취소 등)
+
+
+                ).authenticated()
 
                         // 의사(D)
                         .requestMatchers(
