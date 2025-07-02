@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class QnAService {
@@ -24,4 +26,9 @@ public class QnAService {
         qna.setUser(user);
         qnaRepository.save(qna);
     }
+
+//
+/*    public List<QnA> findAllByUserId(Integer userId) {
+         return qnaRepository.findByUserId(userId);
+    }*/
 }
