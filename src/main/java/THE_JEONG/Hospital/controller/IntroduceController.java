@@ -12,4 +12,7 @@ public class IntroduceController {
         return "guide/visit";
     }
 
+    @GetMapping(value = "/guide/parking")
+    public String parking() { return "guide/parking"; }
+
 }
