@@ -1,39 +1,116 @@
-<div id="map" style="width:100%;height:350px;"></div>
-<script>
-    var domain = 'https://i1.daumcdn.net';
-    var path = '/dmaps/apis/openapi/sampleimg/';
-    var plan = function( x, y, z ) {
-        y = -y - 1;
-        var limit = Math.ceil( 3 / Math.pow( 2, z ) );
-
-        if ( 0 <= y && y < limit && 0 <= x && x < limit ) {
-            return domain + path + 'planh' +
-                z + '_' + y + '_' + x + '.png';
-        } else {
-            return 'https://i1.daumcdn.net/dmaps/apis/white.png';
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>병원 층 안내</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f7f7f7;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
         }
+
+        .map-image {
+            width: 1024px;
+            height: 1024px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .card-container {
+            max-width: 600px;
+            min-width: 400px;
+            display: none;
+            flex-grow: 1;
+        }
+
+        area {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="map-wrapper">
+    <img src="/images/map.jpg" usemap="#hospitalMap" class="map-image" alt="병원 안내도">
+    <map name="hospitalMap">
+        <area shape="rect" coords="318,156,516,356" data-target="naegwa" alt="내과">
+        <area shape="rect" coords="632,369,893,600" data-target="oegwa" alt="외과">
+        <area shape="rect" coords="130,400,380,620" data-target="soa" alt="소아청소년과">
+        <area shape="rect" coords="470,650,710,880" data-target="jung" alt="정형외과">
+    </map>
+</div>
+
+<div class="card-container container" id="cardContainer"></div>
+
+<script>
+    const cardContainer = document.getElementById('cardContainer');
+
+    const cardTemplates = {
+        naegwa: `
+      <div class="row">
+        <div class="col-12 mb-3">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">101 내과</h5>
+              <p class="card-text">감기, 고혈압, 당뇨 등 다양한 내과 진료를 제공합니다.</p>
+              <a href="#" class="btn btn-primary">자세히 보기</a>
+            </div>
+          </div>
+        </div>
+      </div>`,
+        oegwa: `
+      <div class="row">
+        <div class="col-12 mb-3">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">102 외과</h5>
+              <p class="card-text">외상, 수술 전후 진료, 치질, 탈장 등 외과 진료</p>
+              <a href="#" class="btn btn-primary">자세히 보기</a>
+            </div>
+          </div>
+        </div>
+      </div>`,
+        soa: `
+      <div class="row">
+        <div class="col-12 mb-3">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">103 소아청소년과</h5>
+              <p class="card-text">영유아 검진, 예방접종, 성장발달 상담 등 전문 진료</p>
+              <a href="#" class="btn btn-primary">진료 안내</a>
+            </div>
+          </div>
+        </div>
+      </div>`,
+        jung: `
+      <div class="row">
+        <div class="col-12 mb-3">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">104 정형외과</h5>
+              <p class="card-text">골절, 관절염, 스포츠 손상 등 전문 치료를 제공합니다.</p>
+              <a href="#" class="btn btn-primary">진료 안내</a>
+            </div>
+          </div>
+        </div>
+      </div>`
     };
 
-    kakao.maps.Tileset.add( 'PLAN',
-        new kakao.maps.Tileset(
-            512, 512, plan, '', false, 0, 2 ) );
-
-    var node = document.getElementById( 'map' );
-    var map = new kakao.maps.Map( node, {
-        projectionId: null,
-        mapTypeId: kakao.maps.MapTypeId.PLAN,
-        $scale: false,
-        center: new kakao.maps.Coords( 650, -550 ),
-        level: 2
-    } );
-    var center = map.getCenter();
-    var marker = new kakao.maps.Marker({
-        position: center
+    document.querySelectorAll('area').forEach(area => {
+        area.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetKey = this.dataset.target;
+            cardContainer.innerHTML = cardTemplates[targetKey] || '';
+            cardContainer.style.display = 'block';
+        });
     });
-    marker.setMap(map);
-
-    var infowindow = new kakao.maps.InfoWindow({
-        content: '커스텀 타일셋을 올릴수 있습니다!'
-    });
-    infowindow.open(map, marker);
 </script>
+
+</body>
+</html>
