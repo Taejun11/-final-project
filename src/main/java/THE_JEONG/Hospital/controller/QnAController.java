@@ -1,10 +1,14 @@
 package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.dto.QnADto;
+import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.QnA;
+import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.QnAService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 @RequiredArgsConstructor
 public class QnAController {
     private final QnAService qnaService;
+    private final UserRepository userRepository;
 
 //    FaQ 페이지 이동
     @GetMapping("/guide/faq")
@@ -30,13 +35,26 @@ public class QnAController {
 
 //    QnA 문의작성 페이지 이동
     @GetMapping("/guide/qnaWrite")
-    public String qnA(Model model){
-        model.addAttribute("qnaForm", new QnADto(new QnA()));
+    public String qna(Model model){
+        QnADto qnaDto = new QnADto();
+        // 로그인 사용자 정보 가져오기
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication != null && authentication.isAuthenticated()) {
+            Object principal = authentication.getPrincipal(); //로그인한 사용자의 객체
+
+            if (principal instanceof CustomUserDetails){
+                CustomUserDetails userDetails = (CustomUserDetails) principal;
+                qnaDto.setUserId(userDetails.getUserId());
+            }
+        }
+
+        model.addAttribute("qnaForm", qnaDto);
         return "guide/qnaWrite";
     }
 //    QnA 문의 작성
     @PostMapping("/guide/qnaWrite")
-    public String qnAPost(@Valid @ModelAttribute QnADto qnaDto){
+    public String qnaPost(@Valid @ModelAttribute QnADto qnaDto){
         qnaService.save(qnaDto);
         return "redirect:/guide/faq";
     }

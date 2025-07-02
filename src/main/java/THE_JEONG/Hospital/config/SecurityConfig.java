@@ -39,7 +39,7 @@ public class SecurityConfig {
                         // 로그인 필요
                         .requestMatchers(
                                 "/user/**", "/pay/**", "/userEdit", "/myPage",
-                                "/qnas/create", "/qnas/edit", "/qnas/new"
+                                "/qnas/create", "/qnas/edit", "/qnas/new", "guide/qnaWrite"
                         ).authenticated()
 
                         // 의사(D)

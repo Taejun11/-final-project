@@ -2,7 +2,9 @@ package THE_JEONG.Hospital.service;
 
 import THE_JEONG.Hospital.dto.QnADto;
 import THE_JEONG.Hospital.entity.QnA;
+import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.QnARepository;
+import THE_JEONG.Hospital.repository.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -11,10 +13,15 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class QnAService {
     private final QnARepository qnaRepository;
+    private final UserRepository userRepository;
 
 //    DTO -> 엔티티 변환 후 db에 저장
     public void save(@Valid QnADto qnaDto) {
+        User user = userRepository.findById(qnaDto.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("유효하지 않은 사용자입니다."));
+
         QnA qna = qnaDto.createQnA();
+        qna.setUser(user);
         qnaRepository.save(qna);
     }
 }
