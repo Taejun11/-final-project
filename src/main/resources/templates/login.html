@@ -155,6 +155,7 @@
     if (window.location.search.includes('error=true')) {
       history.replaceState(null, '', window.location.pathname);
     }
+
     // 숫자만 입력되도록 필터링
     document.querySelectorAll('.only-number').forEach(input => {
       input.addEventListener('input', function () {
@@ -180,6 +181,30 @@
         .then(res => res.text())
         .then(result => {
           document.getElementById("findIdResult").innerHTML = result;
+        });
+    });
+
+    document.querySelector("#findPwModal form").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const email = document.getElementById("find-email").value.trim();
+      const name = document.getElementById("find-name2").value.trim();
+
+      fetch("/find-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`
+      })
+        .then(res => res.json())
+        .then(data => {
+          alert(data.message);  // 팝업으로 성공/실패 메시지 출력
+
+          if (data.status === "success") {
+            bootstrap.Modal.getInstance(document.getElementById("findPwModal")).hide(); // 모달 닫기
+          }
+        })
+        .catch(() => {
+          alert("요청 중 오류가 발생했습니다.");
         });
     });
 </script>

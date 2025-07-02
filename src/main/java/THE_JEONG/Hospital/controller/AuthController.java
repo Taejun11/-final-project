@@ -18,6 +18,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Controller
@@ -155,20 +157,32 @@ public class AuthController {
     }
 
     @PostMapping("/find-password")
-    public String resetPassword(@ModelAttribute UserDto dto, Model model) {
+    @ResponseBody
+    public Map<String, String> resetPassword(@ModelAttribute UserDto dto) {
+        Map<String, String> result = new HashMap<>();
         User user = userService.findByEmailAndName(dto.getEmail(), dto.getName());
+
         if (user == null) {
-            model.addAttribute("error", "일치하는 계정을 찾을 수 없습니다.");
-            return "redirect:/login"; // 또는 modal 처리용 json 응답
+            result.put("status", "fail");
+            result.put("message", "일치하는 계정을 찾을 수 없습니다.");
+            return result;
         }
 
-        // 임시 비밀번호 생성
+        // 임시 비밀번호 생성 및 저장
         String tempPassword = UUID.randomUUID().toString().substring(0, 8);
         user.setPassword(passwordEncoder.encode(tempPassword));
         userRepository.save(user);
 
-        emailService.sendPasswordResetEmail(user.getEmail(), tempPassword);
-        model.addAttribute("message", "임시 비밀번호가 이메일로 발송되었습니다.");
-        return "redirect:/login";
+        // 이메일 전송
+        try {
+            emailService.sendPasswordResetEmail(user.getEmail(), tempPassword);
+            result.put("status", "success");
+            result.put("message", "임시 비밀번호가 이메일로 발송되었습니다.");
+        } catch (Exception e) {
+            result.put("status", "fail");
+            result.put("message", "이메일 전송에 실패했습니다.");
+        }
+
+        return result;
     }
 }
