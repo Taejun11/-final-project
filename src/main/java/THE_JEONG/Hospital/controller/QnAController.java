@@ -3,7 +3,6 @@ package THE_JEONG.Hospital.controller;
 import THE_JEONG.Hospital.dto.QnADto;
 import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.QnA;
-import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.QnAService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,13 +12,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
 public class QnAController {
     private final QnAService qnaService;
-    private final UserRepository userRepository;
 
 //    FaQ 페이지 이동
     @GetMapping("/guide/faq")
@@ -29,7 +30,7 @@ public class QnAController {
 
 //    QnA 홈페이지 이동
     @GetMapping("/guide/consult")
-    public String qnAHome(){
+    public String qnAHome(Model model){
         return "guide/qna";
     }
 
@@ -60,8 +61,15 @@ public class QnAController {
     }
 
 //    내가 작성한 QnA 목록 페이지 이동
-    @GetMapping("/guide/qnaWrite/{}")
-    public String myQnA(){
+    @GetMapping("/guide/myQnA")
+    public String myQnA(@PathVariable Integer userId, Model model){
+//        List<QnA> qnaList = qnaService.findAllByUserId(userId);
+//        model.addAttribute("qnaList", qnaList);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        userId = userDetails.getUser().getUserId();
+        model.addAttribute("userId", userId); //  여기 꼭 추가
         return "guide/myQnA";
     }
 }
