@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -31,4 +32,16 @@ public class ReservationService {
     public List<Reservation> getReservationsByUser(User user) {
         return reservationRepository.findByUser(user);
     }
+    public boolean cancelReservation(Long reservationId, String email) {
+        Optional<Reservation> optional = reservationRepository.findById(reservationId);
+        if (optional.isPresent()) {
+            Reservation reservation = optional.get();
+            if (reservation.getUser().getEmail().equals(email)) {
+                reservationRepository.deleteById(reservationId);
+                return true;
+            }
+        }
+        return false;
+    }
+
 }

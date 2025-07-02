@@ -1,6 +1,7 @@
 package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.entity.CustomUserDetails;
+import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.ReservationService;
@@ -63,16 +64,60 @@ public class ReservationController {
         return Map.of("status", "success");
     }
 
-    // ✅ 이메일 추출을 공통 메서드로 분리 (CustomUserDetails 및 OAuth2User 모두 지원)
+    // ✅ 예약 확인 JSON API
+    @GetMapping("/reservation/my/json")
+    @ResponseBody
+    public List<Map<String, Object>> myReservations(Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return List.of();
+
+        User user = userRepository.findByEmail(email);
+        List<Reservation> reservations = reservationService.getReservationsByUser(user);
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Reservation r : reservations) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", r.getId());
+            map.put("date", r.getDate().toString());
+            map.put("department", r.getDepartment());
+            result.add(map);
+        }
+        return result;
+    }
+
+    // ✅ 예약 취소
+    @PostMapping("/reservation/cancel")
+    @ResponseBody
+    public Map<String, String> cancelReservation(@RequestParam Long reservationId, Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return Map.of("status", "fail", "message", "로그인이 필요합니다.");
+
+        boolean success = reservationService.cancelReservation(reservationId, email);
+        return success
+                ? Map.of("status", "success")
+                : Map.of("status", "fail", "message", "취소 실패 또는 권한 없음");
+    }
+
+    // ✅ 이메일 추출 메서드
     private String extractEmail(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) return null;
 
         Object principal = authentication.getPrincipal();
         if (principal instanceof CustomUserDetails customUser) {
-            return customUser.getUsername(); // 또는 customUser.getUser().getEmail()
+            return customUser.getUsername();
         } else if (principal instanceof OAuth2User oauth2User) {
             return oauth2User.getAttribute("email");
         }
         return null;
     }
+    @GetMapping("/reservation/my")
+    public String reservationConfirmPage(Model model, Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return "redirect:/login";
+
+        User user = userRepository.findByEmail(email);
+        model.addAttribute("currentUser", user);  // ✅ HTML에서 ${currentUser}로 사용함
+        return "my_reservations"; // ✅ reservation_confirm.html 이라는 템플릿으로 연결
+    }
+
 }
