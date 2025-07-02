@@ -1,56 +1,295 @@
-<!DOCTYPE html>
+<!DOCTYPE HTML>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>1:1 문의 작성</title>
+    <title>찾아오시는 길 | 더조은병원</title>
+
+    <!-- 카카오지도 SDK -->
+    <!-- autoload=false 설정 + libraries=services 추가 -->
+    <!-- HEAD 안의 SDK 로드 -->
+    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=a75b3ebaf9ca88626fb36010800557aa&autoload=false&libraries=services"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h4.section-title {
+            font-size: 28px;
+            color: #c62828;
+            margin-bottom: 24px;
+            border-left: 5px solid #c62828;
+            padding-left: 12px;
+        }
+
+        #map {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        table {
+            margin-top: 16px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        .info-box {
+            background-color: #003366;
+            color: white;
+            padding: 30px 20px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .info-box h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .info-box .highlight {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .info-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .info-links a {
+            background-color: #e0e0e0;
+            padding: 8px 14px;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #003366;
+            font-weight: 500;
+        }
+
+        .info-links a:hover {
+            background-color: #c62828;
+            color: white;
+        }
+        /* 탭 스타일 */
+        .transport-tab {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .transport-tab a {
+            padding: 10px 20px;
+            color: #555;
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .transport-tab a.active,
+        .transport-tab a:hover {
+            color: #c62828;
+            border-bottom: 2px solid #c62828;
+        }
+
+        /* 안내 섹션 공통 */
+        .transport-section {
+            margin-top: 32px;
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* 지하철 라인 표시 박스 */
+        .subway-lines {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .subway-line {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            background-color: #f1f3f5;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .subway-line::before {
+            content: '';
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            margin-right: 8px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+        .line-1 {
+            color: #0d3692;
+        }
+
+        /* 남색 */
+        .line-2 {
+            color: #33a23d;
+        }
+
+        /* 초록 */
+        .line-7 {
+            color: #747f00;
+        }
+
+        /* 카키 */
+        .line-9 {
+            color: #aa9872;
+        }
+
+        /* 연갈색 */
+        .line-s {
+            color: #1c1c1c;
+        }
+
+        /* 신림선 (회색) */
+        /* 지하철 안내 테이블 */
+        .subway-table {
+            margin-top: 16px;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            background-color: #fff;
+        }
+
+        .subway-table th,
+        .subway-table td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .subway-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+
+        .notice-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+
+    </style>
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
-<!-- 🔽 글쓰기 폼 시작 -->
-<div class="container mt-5 mb-5">
-    <h2 class="mb-4">1:1 문의 작성</h2>
-    <form th:action="@{/guide/qnaWrite}" th:object="${qnaForm}" method="post">
-        <!-- 제목 + 문의 분류 드롭다운 -->
-        <div class="row mb-3">
-            <!-- 제목 입력 -->
-            <div class="col-md-8">
-                <label for="title" class="form-label">제목</label>
-                <input type="text" th:field="*{title}" class="form-control" id="title" placeholder="제목을 입력하세요" required>
-            </div>
+<div class="container">
+    <h3>찾아오시는 길</h3>
+    <h4 class="section-title">더조은병원 위치안내</h4>
+    <div id="map"></div>
 
-            <!-- 문의 분류 드롭다운 -->
-            <div class="col-md-4">
-                <label for="category" class="form-label">문의 분류</label>
-                <select th:field="*{qnaCategory}" class="form-select" id="category" required>
-                    <option value="">선택하세요</option>
-                    <option value="병원이용안내">병원이용안내</option>
-                    <option value="증명서발급">증명서발급</option>
-                    <option value="홈페이지이용">홈페이지이용</option>
-                    <option value="기타">기타</option>
-                </select>
-            </div>
+    <div class="info-box">
+        <h2><strong>서울특별시 구로구 디지털로 306 대륭포스트타워 2차 203호</strong></h2>
+        <div class="highlight"><strong>진료예약</strong> : 1577-1577</div>
+        <div class="highlight"><strong>병원안내</strong> : 02-838-1680</div>
+
+        <div class="info-links">
+            <a href="#">문병안내</a>
+            <a href="#">주차안내</a>
+            <a href="https://kko.kakao.com/XObQZGQmfh" target="_blank">카카오맵 길찾기 (새창열기)</a>
+            <a href="https://naver.me/FafWy10G" target="_blank">네이버지도 길찾기 (새창열기)</a>
+        </div>
+    </div>
+
+    <div class="transport-tab">
+        <a href="#" class="active">지하철 이용 시</a>
+        <a href="#">버스 이용 시</a>
+    </div>
+
+    <div class="transport-section">
+        <div class="subway-lines">
+            <div class="subway-line line-1">1호선 대방역</div>
+            <div class="subway-line line-2">2호선 신림역</div>
+            <div class="subway-line line-7">7호선 보라매역</div>
+            <div class="subway-line line-9">9호선 샛강역</div>
+            <div class="subway-line line-s">신림선 보라매병원역</div>
         </div>
 
-        <!-- 내용 -->
-        <div class="mb-3">
-            <label for="content" class="form-label">내용</label>
-            <textarea th:field="*{content}" class="form-control" id="content" rows="6" placeholder="문의 내용을 입력하세요"
-                      required></textarea>
-        </div>
+        <table class="subway-table">
+            <thead>
+            <tr>
+                <th>구분</th>
+                <th>평일</th>
+                <th>토요일</th>
+                <th>일/공휴일</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>운영시간</td>
+                <td>오전 7시 ~ 오후 8시</td>
+                <td>오전 7시 ~ 오후 2시</td>
+                <td>이용 불가</td>
+            </tr>
+            </tbody>
+        </table>
 
-        <!-- 제출 버튼 -->
-        <div class="text-end">
-            <button type="submit" class="btn btn-primary">등록</button>
-        </div>
-    </form>
+        <p class="notice-text">※ 이용 불가 시 1번 출구 이용 바랍니다.</p>
+    </div>
 </div>
-<!-- 🔼 글쓰기 폼 끝 -->
-</body>
-<!-- 푸터 (항상 화면 하단) -->
+
 <div th:replace="fragments/footer :: footer"></div>
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    kakao.maps.load(function () {
+        var mapContainer = document.getElementById('map');
+        var mapOption = {
+            center: new kakao.maps.LatLng(37.485912, 126.897336),
+            level: 3
+        };
+
+        var map = new kakao.maps.Map(mapContainer, mapOption);
+
+        var markerPosition = new kakao.maps.LatLng(37.485914, 126.897691);
+        var marker = new kakao.maps.Marker({ position: markerPosition });
+        marker.setMap(map);
+    });
+</script>
+
+</body>
 </html>

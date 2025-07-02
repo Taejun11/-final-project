@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>실시간 주차관리</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .parking-lot {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 40px;
+            justify-content: center;
+        }
+
+        .parking-spot {
+            width: 120px;
+            height: 180px;
+            border: 2px solid #444;
+            position: relative;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+
+        .bulb {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 2px solid #333;
+            background-color: gray;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        .bulb.red {
+            background-color: red;
+            box-shadow: 0 0 10px red;
+        }
+
+        .bulb.green {
+            background-color: green;
+            box-shadow: 0 0 10px green;
+        }
+
+        .spot-number {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 class="text-center mt-4">실시간 주차관리</h2>
+    <div class="parking-lot" id="parkingLot">
+        <!-- 동적으로 채워짐 -->
+    </div>
+</div>
+
+<script>
+    function fetchParkingStatus() {
+        fetch('/api/parking-status') // Spring Boot에서 제공할 API
+            .then(response => response.json())
+            .then(data => {
+                const parkingLot = document.getElementById('parkingLot');
+                parkingLot.innerHTML = ''; // 초기화
+
+                data.forEach(spot => {
+                    const spotDiv = document.createElement('div');
+                    spotDiv.className = 'parking-spot';
+
+                    const bulb = document.createElement('div');
+                    bulb.className = 'bulb ' + (spot.status === 'occupied' ? 'red' : 'green');
+
+                    const number = document.createElement('div');
+                    number.className = 'spot-number';
+                    number.textContent = spot.spotId;
+
+                    spotDiv.appendChild(bulb);
+                    spotDiv.appendChild(number);
+                    parkingLot.appendChild(spotDiv);
+                });
+            });
+    }
+
+    // 최초 실행
+    fetchParkingStatus();
+    // 5초마다 새로고침
+    setInterval(fetchParkingStatus, 5000);
+</script>
+</body>
+</html>
