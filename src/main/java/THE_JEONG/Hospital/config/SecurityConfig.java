@@ -3,12 +3,14 @@ package THE_JEONG.Hospital.config;
 import THE_JEONG.Hospital.service.CustomUserDetailsService;
 import THE_JEONG.Hospital.service.PrincipalOauth2UserService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
@@ -17,7 +19,9 @@ import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequest
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -29,7 +33,7 @@ public class SecurityConfig {
     private PrincipalOauth2UserService principalOauth2UserService;
 
     @Autowired
-    private CustomUserDetailsService customUserDetailsService; // ✅ 일반 로그인 사용자 서비스
+    private CustomUserDetailsService customUserDetailsService; // 일반 로그인 사용자 서비스
 
     @Bean
     public SecurityFilterChain config(HttpSecurity http) throws Exception {
@@ -39,8 +43,12 @@ public class SecurityConfig {
                         // 로그인 필요
                         .requestMatchers(
                                 "/user/**", "/pay/**", "/userEdit", "/myPage",
-                                "/qnas/create", "/qnas/edit", "/qnas/new", "guide/qnaWrite"
-                        ).authenticated()
+                                "/qnas/create", "/qnas/edit", "/qnas/new", "guide/qnaWrite",
+                                "/reservation",              // 예약 페이지
+                                "/reservation/**"           // 예약 관련 API (예약, 조회, 취소 등)
+
+
+                ).authenticated()
 
                         // 의사(D)
                         .requestMatchers(
@@ -58,6 +66,8 @@ public class SecurityConfig {
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .defaultSuccessUrl("/")
+                        .failureHandler(loginFailureHandler())
+                        .permitAll()
                 )
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login")
@@ -70,7 +80,7 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/")
                         .invalidateHttpSession(true)
                 )
-                .userDetailsService(customUserDetailsService); // ✅ 필수 등록
+                .userDetailsService(customUserDetailsService); // 필수 등록
 
         return http.build();
     }
@@ -118,5 +128,20 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationFailureHandler loginFailureHandler() {
+        return new AuthenticationFailureHandler() {
+            @Override
+            public void onAuthenticationFailure(HttpServletRequest request,
+                                                HttpServletResponse response,
+                                                AuthenticationException exception) throws IOException {
+                request.getSession().setAttribute("loginError", "아이디 또는 비밀번호가 일치하지 않습니다.");
+
+                // 리디렉션
+                response.sendRedirect("/login?error=true");
+            }
+        };
     }
 }

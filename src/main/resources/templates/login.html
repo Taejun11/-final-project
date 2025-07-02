@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>로그인 - 병원 예약 시스템</title>
@@ -122,10 +122,40 @@
         </div>
     </div>
 </div>
+<!-- 로그인 에러 모달 -->
+<div class="modal fade" id="loginErrorModal" tabindex="-1" aria-labelledby="loginErrorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-body text-danger fw-bold">
+                아이디 또는 비밀번호가 일치하지 않습니다.
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const errorParam = /*[[${param.error}]]*/ false;
+    if (errorParam) {
+      const modal = new bootstrap.Modal(document.getElementById('loginErrorModal'));
+      modal.show();
+      setTimeout(() => modal.hide(), 2500); // 2.5초 후 자동 닫기
+    }
+    /*]]>*/
+</script>
 <script>
+    // 뒤로가기 감지 시 새로고침
+    if (performance.navigation.type === 2) {
+      location.reload();
+    }
+
+    // 에러 파라미터 제거
+    if (window.location.search.includes('error=true')) {
+      history.replaceState(null, '', window.location.pathname);
+    }
+
     // 숫자만 입력되도록 필터링
     document.querySelectorAll('.only-number').forEach(input => {
       input.addEventListener('input', function () {
@@ -151,6 +181,30 @@
         .then(res => res.text())
         .then(result => {
           document.getElementById("findIdResult").innerHTML = result;
+        });
+    });
+
+    document.querySelector("#findPwModal form").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const email = document.getElementById("find-email").value.trim();
+      const name = document.getElementById("find-name2").value.trim();
+
+      fetch("/find-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`
+      })
+        .then(res => res.json())
+        .then(data => {
+          alert(data.message);  // 팝업으로 성공/실패 메시지 출력
+
+          if (data.status === "success") {
+            bootstrap.Modal.getInstance(document.getElementById("findPwModal")).hide(); // 모달 닫기
+          }
+        })
+        .catch(() => {
+          alert("요청 중 오류가 발생했습니다.");
         });
     });
 </script>

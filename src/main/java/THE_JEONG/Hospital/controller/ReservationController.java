@@ -1,14 +1,20 @@
 package THE_JEONG.Hospital.controller;
 
+import THE_JEONG.Hospital.dto.ReservationDto;
+import THE_JEONG.Hospital.entity.CustomUserDetails;
+import THE_JEONG.Hospital.entity.Doctor;
+import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.ReservationService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -19,37 +25,101 @@ public class ReservationController {
 
     private final ReservationService reservationService;
     private final UserRepository userRepository;
+    private final DoctorRepository doctorRepository;
 
     @GetMapping("/reservation")
-    public String reservationPage(Model model, @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userRepository.findByEmail(userDetails.getUsername());
+    public String reservationPage(Model model, Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return "redirect:/login";
+
+        User user = userRepository.findByEmail(email);
         model.addAttribute("user", user);
         return "reservation";
     }
 
-    @GetMapping("/reservation/availability")
+    @PostMapping("/reservation")
     @ResponseBody
-    public List<Map<String, Object>> getAvailability(@RequestParam String department) {
+    public Map<String, String> reserve(@RequestBody ReservationDto dto, Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return Map.of("status", "fail", "message", "로그인이 필요합니다.");
+
+        User user = userRepository.findByEmail(email);
+        if (user == null) return Map.of("status", "fail", "message", "사용자 정보를 찾을 수 없습니다.");
+
+        Doctor doctor = doctorRepository.findById(dto.getDoctorId()).orElse(null);
+        if (doctor == null) return Map.of("status", "fail", "message", "의사를 찾을 수 없습니다.");
+
+        reservationService.reserveWithDoctorAndTime(
+                LocalDate.parse(dto.getDate()),
+                dto.getTime(),
+                doctor,
+                user
+        );
+
+        return Map.of("status", "success");
+    }
+
+    @GetMapping("/reservation/my/json")
+    @ResponseBody
+    public List<Map<String, Object>> myReservations(Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return List.of();
+
+        User user = userRepository.findByEmail(email);
+        List<Reservation> reservations = reservationService.getReservationsByUser(user);
+
         List<Map<String, Object>> result = new ArrayList<>();
-        for (int i = 0; i < 5; i++) {
-            LocalDate date = LocalDate.now().plusDays(i);
-            int count = reservationService.getReservationCount(date, department);
+        for (Reservation r : reservations) {
             Map<String, Object> map = new HashMap<>();
-            map.put("date", date);
-            map.put("reserved", count);
-            map.put("limit", 5);
+            map.put("id", r.getId());
+            map.put("date", r.getDate().toString());
+            map.put("time", r.getTime());
+            map.put("doctor", r.getDoctor().getName());
+            map.put("department", r.getDepartment());
             result.add(map);
         }
         return result;
     }
 
-    @PostMapping("/reservation")
+    @PostMapping("/reservation/cancel")
     @ResponseBody
-    public Map<String, String> reserve(@RequestBody Map<String, String> req, @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userRepository.findByEmail(userDetails.getUsername());
-        LocalDate date = LocalDate.parse(req.get("date"));
-        String dept = req.get("department");
-        reservationService.reserve(date, dept, user);
-        return Collections.singletonMap("status", "success");
+    public Map<String, String> cancelReservation(@RequestParam Long reservationId, Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return Map.of("status", "fail", "message", "로그인이 필요합니다.");
+
+        boolean success = reservationService.cancelReservation(reservationId, email);
+        return success
+                ? Map.of("status", "success")
+                : Map.of("status", "fail", "message", "취소 실패 또는 권한 없음");
+    }
+
+    @GetMapping("/reservation/my")
+    public String reservationConfirmPage(Model model, Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return "redirect:/login";
+
+        User user = userRepository.findByEmail(email);
+        model.addAttribute("currentUser", user);
+        return "my_reservations";
+    }
+
+    private String extractEmail(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) return null;
+
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof CustomUserDetails customUser) {
+            return customUser.getUsername();
+        } else if (principal instanceof OAuth2User oauth2User) {
+            return oauth2User.getAttribute("email");
+        }
+        return null;
+    }
+    @GetMapping("/reservation/doctor-availability")
+    @ResponseBody
+    public Map<String, Integer> getDoctorAvailability(
+            @RequestParam Long doctorId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+
+        return reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
     }
 }

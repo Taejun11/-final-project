@@ -6,74 +6,125 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="container py-5">
-
 <h2 class="mb-4">진료 예약</h2>
 
-<!-- 회원 정보 -->
-<div class="mb-3">
-  <label class="form-label">이름</label>
-  <input type="text" class="form-control" th:value="${user.name}" readonly>
-</div>
-<div class="mb-3">
-  <label class="form-label">이메일</label>
-  <input type="text" class="form-control" th:value="${user.email}" readonly>
-</div>
-<div class="mb-3">
-  <label class="form-label">전화번호</label>
-  <input type="text" class="form-control" th:value="${user.phone}" readonly>
+<div th:if="${user == null}" class="alert alert-warning">
+  로그인이 필요합니다. <a href="/login" class="btn btn-primary btn-sm ms-2">로그인</a>
 </div>
 
-<!-- 진료과 선택 -->
-<div class="mb-3">
-  <label class="form-label">진료과</label>
-  <select class="form-select" id="departmentSelect" onchange="loadAvailability()">
-    <option selected disabled>선택하세요</option>
-    <option>내과</option>
-    <option>정형외과</option>
-    <option>소아청소년과</option>
-  </select>
-</div>
+<div th:if="${user != null}">
+  <!-- 사용자 정보 -->
+  <div class="mb-3">
+    <label class="form-label">이름</label>
+    <input type="text" class="form-control" th:value="${user.name}" readonly>
+  </div>
 
-<!-- 예약 가능한 날짜 -->
-<div class="mb-4">
-  <label class="form-label">예약 날짜</label>
-  <div id="dateOptions" class="row row-cols-2 g-3"></div>
+  <!-- 진료과 선택 -->
+  <div class="mb-3">
+    <label class="form-label">진료과</label>
+    <select id="departmentSelect" class="form-select">
+      <option selected disabled>선택</option>
+      <option>내과</option>
+      <option>정형외과</option>
+      <option>소아청소년과</option>
+    </select>
+  </div>
+
+  <!-- 의사 선택 -->
+  <div class="mb-3">
+    <label class="form-label">의사 선택</label>
+    <select id="doctorSelect" class="form-select">
+      <option selected disabled>진료과를 먼저 선택하세요</option>
+    </select>
+  </div>
+
+  <!-- 날짜 선택 -->
+  <div class="mb-3">
+    <label class="form-label">예약 날짜</label>
+    <input type="date" class="form-control" id="datePicker">
+  </div>
+
+  <!-- 시간 선택 -->
+  <div class="mb-3">
+    <label class="form-label">시간 선택</label>
+    <div id="timeSlots" class="row row-cols-3 g-3"></div>
+  </div>
 </div>
 
 <script>
-  function loadAvailability() {
+  const LIMIT = 5;
+  const times = ["14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00"];
+
+  document.getElementById('departmentSelect').addEventListener('change', loadDoctors);
+  document.getElementById('doctorSelect').addEventListener('change', updateSlots);
+  document.getElementById('datePicker').addEventListener('change', updateSlots);
+
+  // 진료과 → 의사 목록 로드
+  function loadDoctors() {
     const dept = document.getElementById('departmentSelect').value;
-    fetch(`/reservation/availability?department=${dept}`)
+    const doctorSelect = document.getElementById('doctorSelect');
+    doctorSelect.innerHTML = '<option disabled selected>불러오는 중...</option>';
+
+    fetch(`/doctors/by-department?department=${dept}`)
       .then(res => res.json())
       .then(data => {
-        const container = document.getElementById('dateOptions');
-        container.innerHTML = '';
-        data.forEach(item => {
-          const btn = document.createElement('button');
-          btn.className = 'btn btn-' + (item.reserved >= item.limit ? 'secondary' : 'primary') + ' w-100';
-          btn.disabled = item.reserved >= item.limit;
-          btn.innerText = `${item.date} (${item.reserved}/${item.limit})`;
-          btn.onclick = () => reserve(item.date, dept);
+        doctorSelect.innerHTML = '<option selected disabled>선택하세요</option>';
+        data.forEach(doc => {
+          const option = document.createElement('option');
+          option.value = doc.id;
+          option.text = doc.name;
+          doctorSelect.appendChild(option);
+        });
+      });
+  }
+
+  // 의사+날짜 → 시간 슬롯 표시
+  function updateSlots() {
+    const date = document.getElementById('datePicker').value;
+    const doctorId = document.getElementById('doctorSelect').value;
+    const container = document.getElementById('timeSlots');
+    container.innerHTML = '';
+
+    if (!date || !doctorId) return;
+
+    fetch(`/reservation/doctor-availability?doctorId=${doctorId}&date=${date}`)
+      .then(res => res.json())
+      .then(data => {
+        times.forEach(time => {
+          const reserved = data[time] || 0;
+
           const col = document.createElement('div');
-          col.className = 'col';
+          col.className = 'col text-center';
+
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-' + (reserved >= LIMIT ? 'secondary' : 'primary') + ' w-100';
+          btn.disabled = reserved >= LIMIT;
+          btn.innerText = time;
+          btn.onclick = () => reserve(date, time, doctorId);
+
+          const info = document.createElement('div');
+          info.className = 'small mt-1 text-muted';
+          info.innerText = `${reserved} / ${LIMIT}`;
+
           col.appendChild(btn);
+          col.appendChild(info);
           container.appendChild(col);
         });
       });
   }
 
-  function reserve(date, department) {
-    if (confirm(`${date}에 예약하시겠습니까?`)) {
+  function reserve(date, time, doctorId) {
+    if (confirm(`${date} ${time} 에 예약하시겠습니까?`)) {
       fetch('/reservation', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ date, department })
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ date, time, doctorId })
       }).then(res => {
         if (res.ok) {
           alert("예약 완료!");
-          loadAvailability();
+          updateSlots();
         } else {
-          alert("예약 실패 또는 마감됨");
+          alert("예약 실패");
         }
       });
     }

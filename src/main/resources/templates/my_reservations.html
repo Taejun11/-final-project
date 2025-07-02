@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>진료 예약 확인서</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-5">
+
+<h2 class="mb-4 text-center">진료 예약 확인서</h2>
+
+<!-- 로그인 상태 -->
+<div th:if="${currentUser != null}">
+  <!-- 사용자 정보 카드 -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">환자 정보</h5>
+      <p class="card-text mb-1"><strong>이름:</strong> <span th:text="${currentUser.name}"></span></p>
+      <p class="card-text mb-1"><strong>이메일:</strong> <span th:text="${currentUser.email}"></span></p>
+      <p class="card-text"><strong>전화번호:</strong> <span th:text="${currentUser.phone}"></span></p>
+    </div>
+  </div>
+
+  <!-- 예약 내역 -->
+  <div class="card">
+    <div class="card-header bg-primary text-white">
+      나의 예약 내역
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-hover table-bordered mb-0">
+        <thead class="table-light">
+        <tr>
+          <th>예약일</th>
+          <th>진료과</th>
+          <th style="width: 100px;">취소</th>
+        </tr>
+        </thead>
+        <tbody id="myReservations">
+        <!-- JS로 데이터 주입 -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 비로그인 상태 -->
+<div th:unless="${currentUser != null}" class="alert alert-warning mt-4">
+  예약 확인을 위해 <a th:href="@{/login}" class="alert-link">로그인</a>이 필요합니다.
+</div>
+
+<script>
+  function loadMyReservations() {
+    fetch('/reservation/my/json', {
+      credentials: 'include'  // 로그인 세션 유지
+    })
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.getElementById('myReservations');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">예약 내역이 없습니다.</td></tr>';
+        return;
+      }
+
+      data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td>${item.department}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="cancelReservation(${item.id})">취소</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+  }
+
+function cancelReservation(reservationId) {
+  if (confirm("예약을 취소하시겠습니까?")) {
+    fetch(`/reservation/cancel`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: `reservationId=${reservationId}`,
+      credentials: 'include'
+    }).then(res => res.json())
+      .then(result => {
+        if (result.status === "success") {
+          alert("예약이 취소되었습니다.");
+          loadMyReservations();
+        } else {
+          alert("취소 실패: " + (result.message || ""));
+        }
+      });
+  }
+}
+
+
+  window.onload = loadMyReservations;
+</script>
+
+</body>
+</html>
