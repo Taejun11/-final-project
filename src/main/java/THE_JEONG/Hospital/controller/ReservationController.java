@@ -125,4 +125,22 @@ public class ReservationController {
 
         return reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
     }
+
+    @GetMapping("/reservation/complete")
+    public String reservationCompletePage(
+            @RequestParam String name,
+            @RequestParam String date,
+            @RequestParam String time,
+            @RequestParam String department,
+            @RequestParam String doctorName,
+            Model model
+    ) {
+        model.addAttribute("name", name);
+        model.addAttribute("date", date);
+        model.addAttribute("time", time);
+        model.addAttribute("department", department);
+        model.addAttribute("doctorName", doctorName);
+        return "reservationComplete"; // templates/reservationComplete.html
+    }
+
 }
