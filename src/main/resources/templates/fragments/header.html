@@ -125,10 +125,10 @@
                                 <div class="row justify-content-center">
                                     <div class="col-md-3">
                                         <div class="col-title">진료과</div>
-                                        <a class="dropdown-item" th:href="@{/departments/internal}">내과</a>
-                                        <a class="dropdown-item" th:href="@{/departments/surgery}">외과</a>
-                                        <a class="dropdown-item" th:href="@{/departments/pediatrics}">소아청소년과</a>
-                                        <a class="dropdown-item" th:href="@{/departments/orthopedics}">정형외과</a>
+                                        <a class="dropdown-item" th:href="@{/doctors(department='내과')}">내과</a>
+                                        <a class="dropdown-item" th:href="@{/doctors(department='외과')}">외과</a>
+                                        <a class="dropdown-item" th:href="@{/doctors(department='소아청소년과')}">소아청소년과</a>
+                                        <a class="dropdown-item" th:href="@{/doctors(department='정형외과')}">정형외과</a>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="col-title">의료진</div>
