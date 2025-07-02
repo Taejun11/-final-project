@@ -22,6 +22,11 @@ public class CustomUserDetails implements UserDetails {
         return user.getName();
     }
 
+    // QnA에서 hidden으로 받아올 메서드 작성자: 곽태준
+    public Integer getUserId(){
+        return user.getUserId();
+    }
+
     @Override
     public String getUsername() {
         return user.getEmail();
