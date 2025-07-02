@@ -9,35 +9,47 @@
 
 <h2 class="mb-4">진료 예약</h2>
 
-<!-- 회원 정보 -->
-<div class="mb-3">
-  <label class="form-label">이름</label>
-  <input type="text" class="form-control" th:value="${user.name}" readonly>
-</div>
-<div class="mb-3">
-  <label class="form-label">이메일</label>
-  <input type="text" class="form-control" th:value="${user.email}" readonly>
-</div>
-<div class="mb-3">
-  <label class="form-label">전화번호</label>
-  <input type="text" class="form-control" th:value="${user.phone}" readonly>
+<!-- 로그인하지 않은 경우 -->
+<div th:if="${user == null}">
+  <div class="alert alert-warning">
+    <strong>로그인이 필요합니다.</strong><br>
+    예약 기능은 로그인 후 이용하실 수 있습니다.<br>
+    <a href="/login" class="btn btn-primary mt-2">로그인하러 가기</a>
+  </div>
 </div>
 
-<!-- 진료과 선택 -->
-<div class="mb-3">
-  <label class="form-label">진료과</label>
-  <select class="form-select" id="departmentSelect" onchange="loadAvailability()">
-    <option selected disabled>선택하세요</option>
-    <option>내과</option>
-    <option>정형외과</option>
-    <option>소아청소년과</option>
-  </select>
-</div>
+<!-- 로그인한 경우 예약 폼 -->
+<div th:if="${user != null}">
+  <!-- 회원 정보 -->
+  <div class="mb-3">
+    <label class="form-label">이름</label>
+    <input type="text" class="form-control" th:value="${user.name}" readonly>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">이메일</label>
+    <input type="text" class="form-control" th:value="${user.email}" readonly>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">전화번호</label>
+    <input type="text" class="form-control" th:value="${user.phone}" readonly>
+  </div>
 
-<!-- 예약 가능한 날짜 -->
-<div class="mb-4">
-  <label class="form-label">예약 날짜</label>
-  <div id="dateOptions" class="row row-cols-2 g-3"></div>
+  <!-- 진료과 선택 -->
+  <div class="mb-3">
+    <label class="form-label">진료과</label>
+    <select class="form-select" id="departmentSelect" onchange="loadAvailability()">
+      <option selected disabled>선택하세요</option>
+      <option>내과</option>
+      <option>정형외과</option>
+      <option>소아청소년과</option>
+    </select>
+  </div>
+
+  <!-- 예약 가능한 날짜 -->
+  <div class="mb-4">
+    <label class="form-label">예약 날짜</label>
+    <div id="dateOptions" class="row row-cols-2 g-3"></div>
+  </div>
 </div>
 
 <script>

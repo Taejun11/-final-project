@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -14,22 +15,20 @@ public class ReservationService {
 
     private final ReservationRepository reservationRepository;
 
-    public int getReservationCount(LocalDate date, String dept) {
-        return reservationRepository.countByDateAndDepartment(date, dept);
-    }
-
-    public void reserve(LocalDate date, String dept, User user) {
-        int limit = 10; // 예약인원수 제한
-        if (getReservationCount(date, dept) >= limit) {
-            throw new IllegalStateException("해당 날짜 예약이 마감되었습니다.");
-        }
-
+    public void reserve(LocalDate date, String department, User user) {
         Reservation reservation = Reservation.builder()
                 .date(date)
-                .department(dept)
+                .department(department)
                 .user(user)
                 .build();
-
         reservationRepository.save(reservation);
+    }
+
+    public int getReservationCount(LocalDate date, String department) {
+        return reservationRepository.countByDateAndDepartment(date, department);
+    }
+
+    public List<Reservation> getReservationsByUser(User user) {
+        return reservationRepository.findByUser(user);
     }
 }
