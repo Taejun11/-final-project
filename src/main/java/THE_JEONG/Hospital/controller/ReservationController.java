@@ -4,8 +4,10 @@ import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.ReservationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
@@ -21,11 +23,29 @@ public class ReservationController {
     private final UserRepository userRepository;
 
     @GetMapping("/reservation")
-    public String reservationPage(Model model, @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userRepository.findByEmail(userDetails.getUsername());
+    public String reservationPage(Model model, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+
+        String email = null;
+
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof org.springframework.security.core.userdetails.User) {
+            email = ((org.springframework.security.core.userdetails.User) principal).getUsername();
+        } else if (principal instanceof OAuth2User) {
+            email = ((OAuth2User) principal).getAttribute("email");
+        }
+
+        if (email == null) {
+            return "redirect:/login";
+        }
+
+        User user = userRepository.findByEmail(email);
         model.addAttribute("user", user);
         return "reservation";
     }
+
 
     @GetMapping("/reservation/availability")
     @ResponseBody
@@ -45,11 +65,30 @@ public class ReservationController {
 
     @PostMapping("/reservation")
     @ResponseBody
-    public Map<String, String> reserve(@RequestBody Map<String, String> req, @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userRepository.findByEmail(userDetails.getUsername());
+    public Map<String, String> reserve(@RequestBody Map<String, String> req, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return Map.of("status", "fail", "message", "로그인이 필요합니다.");
+        }
+
+        String email = null;
+
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof org.springframework.security.core.userdetails.User) {
+            email = ((org.springframework.security.core.userdetails.User) principal).getUsername();
+        } else if (principal instanceof OAuth2User) {
+            email = ((OAuth2User) principal).getAttribute("email");
+        }
+
+        if (email == null) {
+            return Map.of("status", "fail", "message", "이메일 정보를 찾을 수 없습니다.");
+        }
+
+        User user = userRepository.findByEmail(email);
         LocalDate date = LocalDate.parse(req.get("date"));
         String dept = req.get("department");
+
         reservationService.reserve(date, dept, user);
-        return Collections.singletonMap("status", "success");
+        return Map.of("status", "success");
     }
+
 }
