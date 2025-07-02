@@ -1,16 +1,20 @@
 package THE_JEONG.Hospital.controller;
 
+import THE_JEONG.Hospital.dto.ReservationDto;
 import THE_JEONG.Hospital.entity.CustomUserDetails;
+import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.ReservationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -21,6 +25,7 @@ public class ReservationController {
 
     private final ReservationService reservationService;
     private final UserRepository userRepository;
+    private final DoctorRepository doctorRepository;
 
     @GetMapping("/reservation")
     public String reservationPage(Model model, Authentication authentication) {
@@ -32,39 +37,28 @@ public class ReservationController {
         return "reservation";
     }
 
-    @GetMapping("/reservation/availability")
-    @ResponseBody
-    public List<Map<String, Object>> getAvailability(@RequestParam String department) {
-        List<Map<String, Object>> result = new ArrayList<>();
-        for (int i = 0; i < 5; i++) {
-            LocalDate date = LocalDate.now().plusDays(i);
-            int count = reservationService.getReservationCount(date, department);
-            Map<String, Object> map = new HashMap<>();
-            map.put("date", date);
-            map.put("reserved", count);
-            map.put("limit", 5);
-            result.add(map);
-        }
-        return result;
-    }
-
     @PostMapping("/reservation")
     @ResponseBody
-    public Map<String, String> reserve(@RequestBody Map<String, String> req, Authentication authentication) {
+    public Map<String, String> reserve(@RequestBody ReservationDto dto, Authentication authentication) {
         String email = extractEmail(authentication);
         if (email == null) return Map.of("status", "fail", "message", "로그인이 필요합니다.");
 
         User user = userRepository.findByEmail(email);
         if (user == null) return Map.of("status", "fail", "message", "사용자 정보를 찾을 수 없습니다.");
 
-        LocalDate date = LocalDate.parse(req.get("date"));
-        String dept = req.get("department");
+        Doctor doctor = doctorRepository.findById(dto.getDoctorId()).orElse(null);
+        if (doctor == null) return Map.of("status", "fail", "message", "의사를 찾을 수 없습니다.");
 
-        reservationService.reserve(date, dept, user);
+        reservationService.reserveWithDoctorAndTime(
+                LocalDate.parse(dto.getDate()),
+                dto.getTime(),
+                doctor,
+                user
+        );
+
         return Map.of("status", "success");
     }
 
-    // ✅ 예약 확인 JSON API
     @GetMapping("/reservation/my/json")
     @ResponseBody
     public List<Map<String, Object>> myReservations(Authentication authentication) {
@@ -78,14 +72,18 @@ public class ReservationController {
         for (Reservation r : reservations) {
             Map<String, Object> map = new HashMap<>();
             map.put("id", r.getId());
-            map.put("date", r.getDate().toString());
             map.put("department", r.getDepartment());
+            map.put("doctorName", r.getDoctor() != null ? r.getDoctor().getName() : null);
+            map.put("date", r.getDate().toString());
+            map.put("time", r.getTime());
+
+
             result.add(map);
         }
         return result;
     }
 
-    // ✅ 예약 취소
+
     @PostMapping("/reservation/cancel")
     @ResponseBody
     public Map<String, String> cancelReservation(@RequestParam Long reservationId, Authentication authentication) {
@@ -98,7 +96,16 @@ public class ReservationController {
                 : Map.of("status", "fail", "message", "취소 실패 또는 권한 없음");
     }
 
-    // ✅ 이메일 추출 메서드
+    @GetMapping("/reservation/my")
+    public String reservationConfirmPage(Model model, Authentication authentication) {
+        String email = extractEmail(authentication);
+        if (email == null) return "redirect:/login";
+
+        User user = userRepository.findByEmail(email);
+        model.addAttribute("currentUser", user);
+        return "my_reservations";
+    }
+
     private String extractEmail(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) return null;
 
@@ -110,14 +117,12 @@ public class ReservationController {
         }
         return null;
     }
-    @GetMapping("/reservation/my")
-    public String reservationConfirmPage(Model model, Authentication authentication) {
-        String email = extractEmail(authentication);
-        if (email == null) return "redirect:/login";
+    @GetMapping("/reservation/doctor-availability")
+    @ResponseBody
+    public Map<String, Integer> getDoctorAvailability(
+            @RequestParam Long doctorId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
 
-        User user = userRepository.findByEmail(email);
-        model.addAttribute("currentUser", user);  // ✅ HTML에서 ${currentUser}로 사용함
-        return "my_reservations"; // ✅ reservation_confirm.html 이라는 템플릿으로 연결
+        return reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
     }
-
 }

@@ -30,7 +30,7 @@
 <div class="container">
   <div class="form-container">
     <h2 class="text-center mb-4">추가 정보 입력</h2>
-    <form method="post" action="/social-signup" onsubmit="return mergePhoneAndAddress()">
+    <form method="post" action="/social_signup" onsubmit="return mergePhoneAndAddress()">
 
       <!-- 이름 -->
       <div class="mb-3">
@@ -141,10 +141,11 @@
     const phone3 = document.getElementById("phone3").value;
     const phone = `${phone1}/${phone2}/${phone3}`;
 
+    const postCode = document.getElementById("postcode").value;
     const road = document.getElementById("roadAddress").value;
     const detail = document.getElementById("detailAddress").value;
     const extra = document.getElementById("extraAddress").value;
-    const address = `${road}/${detail}/${extra}`;
+    const address = `${postCode}/${road}/${detail}/${extra}`;
 
     document.getElementById("hiddenPhone").value = phone;
     document.getElementById("hiddenAddress").value = address.trim();

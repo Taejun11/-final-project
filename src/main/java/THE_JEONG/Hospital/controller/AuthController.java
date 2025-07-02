@@ -7,7 +7,6 @@ import THE_JEONG.Hospital.service.EmailService;
 import THE_JEONG.Hospital.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,6 +15,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -52,7 +52,7 @@ public class AuthController {
         return "redirect:/login";
     }
 
-    @GetMapping("/social-signup")
+    @GetMapping("/social_signup")
     public String socialSignupForm(HttpSession session, Model model) {
         User oauthUser = (User) session.getAttribute("oauthUser"); // User로 캐스팅
         if (oauthUser == null) return "redirect:/login"; // oauthUser가 없다면 로그인 페이지로 리디렉션
@@ -65,10 +65,10 @@ public class AuthController {
         dto.setProviderId(oauthUser.getProviderId()); // providerId 추가
 
         model.addAttribute("userDto", dto); // userDto를 모델에 추가하여 Thymeleaf에서 사용
-        return "social-signup"; // social-signup.html 페이지로 리디렉션
+        return "social_signup"; // social_signup.html 페이지로 리디렉션
     }
 
-    @PostMapping("/social-signup")
+    @PostMapping("/social_signup")
     public String completeSocialSignup(@ModelAttribute UserDto dto, HttpSession session) {
         // 세션에서 oauthUser 객체 가져오기
         User oauthUser = (User) session.getAttribute("oauthUser");
@@ -122,7 +122,7 @@ public class AuthController {
             user.setName(oAuth2User.getAttribute("name"));
             user.setRole("U"); // 기본 역할은 'U' (손님)
             session.setAttribute("oauthUser", user); // 세션에 저장
-            return "redirect:/social-signup"; // 추가 정보 입력 페이지로 리디렉션
+            return "redirect:/social_signup"; // 추가 정보 입력 페이지로 리디렉션
         }
 
         // 유저 정보가 DB에 존재하면, 추가 정보가 없다면 리디렉션
@@ -130,23 +130,29 @@ public class AuthController {
         String address = user.getAddress();
         if (phone == null || phone.isBlank() || address == null || address.isBlank()) {
             session.setAttribute("oauthUser", user);
-            return "redirect:/social-signup"; // 전화번호 및 주소 입력 페이지로 리디렉션
+            return "redirect:/social_signup"; // 전화번호 및 주소 입력 페이지로 리디렉션
         }
 
         return "redirect:/"; // 이미 모든 정보가 있으면 대시보드나 마이페이지로 이동
     }
 
-    @PostMapping("/find-id")
+    @PostMapping("/find_id")
     @ResponseBody
     public String findId(@ModelAttribute UserDto dto) {
         User user = userService.findByNameAndPhone(dto.getName(), dto.getPhone());
         if (user == null) {
             return "<span class='text-danger'>일치하는 정보가 없습니다.</span>";
         }
+        // 소셜 로그인 여부 확인
+        if (user.getProvider() != null && !user.getProvider().isEmpty()) {
+            // 소셜 계정일 경우
+            return "<span class='text-warning'>소셜 로그인 계정입니다. 소셜 로그인으로 아이디를 찾을 수 있습니다. <br/>" +
+                    "아이디는 <strong>" + user.getEmail() + "</strong> 입니다.</span>";
+        }
         return "<span class='text-success'>회원님의 아이디는 <strong>" + user.getEmail() + "</strong> 입니다.</span>";
     }
 
-    @GetMapping("/check-email")
+    @GetMapping("/check_email")
     public ResponseEntity<String> checkEmail(@RequestParam String email) {
         boolean exists = userRepository.existsByEmail(email);
         if (exists) {
@@ -156,7 +162,7 @@ public class AuthController {
         }
     }
 
-    @PostMapping("/find-password")
+    @PostMapping("/find_password")
     @ResponseBody
     public Map<String, String> resetPassword(@ModelAttribute UserDto dto) {
         Map<String, String> result = new HashMap<>();
@@ -165,6 +171,14 @@ public class AuthController {
         if (user == null) {
             result.put("status", "fail");
             result.put("message", "일치하는 계정을 찾을 수 없습니다.");
+            return result;
+        }
+
+        // 소셜 로그인 계정 여부 확인
+        if (user.getProvider() != null && !user.getProvider().isEmpty()) {
+            // 소셜 로그인 계정일 경우
+            result.put("status", "fail");
+            result.put("message", "소셜 로그인 계정입니다. 소셜 로그인으로 로그인해주세요.");
             return result;
         }
 
@@ -184,5 +198,119 @@ public class AuthController {
         }
 
         return result;
+    }
+
+    @GetMapping("/change_password")
+    public String changePasswordPage() {
+
+        return "change_password"; // 위 HTML 뷰
+    }
+
+    @PostMapping("/change_password")
+    public String changePassword(@RequestParam String currentPassword,
+                                 @RequestParam String newPassword,
+                                 @RequestParam String confirmPassword,
+                                 Authentication authentication,
+                                 Model model,
+                                 RedirectAttributes redirectAttributes) {
+
+        if (authentication == null) {
+            return "redirect:/login";
+        }
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email);
+
+        // 현재 비밀번호 검증
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            model.addAttribute("error", "현재 비밀번호가 일치하지 않습니다.");
+            return "change_password";
+        }
+
+        // 새 비밀번호 확인
+        if (!newPassword.equals(confirmPassword)) {
+            model.addAttribute("error", "새 비밀번호가 서로 일치하지 않습니다.");
+            return "change_password";
+        }
+
+        // 비밀번호 저장
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        // 성공 메시지 flash로 전달
+        redirectAttributes.addFlashAttribute("message", "비밀번호가 성공적으로 변경되었습니다. 다시 로그인해주세요.");
+        return "redirect:/myPage";
+    }
+    @GetMapping("/edit_profile")
+    public String editProfilePage(Authentication authentication, Model model) {
+        if (authentication == null) return "redirect:/login";
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email);
+
+        // 전화번호 분리
+        String[] phoneParts = (user.getPhone() != null) ? user.getPhone().split("/") : new String[]{"", "", ""};
+
+        // 주소 분리 (최대 4개 요소로 안전하게 초기화)
+        String[] addressRaw = (user.getAddress() != null) ? user.getAddress().split("/") : new String[0];
+        String[] addressParts = new String[4];
+        for (int i = 0; i < 4; i++) {
+            addressParts[i] = (i < addressRaw.length) ? addressRaw[i] : "";
+        }
+
+        model.addAttribute("user", user);
+        model.addAttribute("phoneParts", phoneParts);
+        model.addAttribute("addressParts", addressParts);
+
+        return "edit_profile";
+    }
+
+    @PostMapping("/edit_profile")
+    public String editProfile(@ModelAttribute UserDto userDto,
+                              Authentication authentication, Model model) {
+
+        if (authentication == null) {
+            return "redirect:/login"; // 로그인 안되어있으면 로그인 페이지로 리디렉션
+        }
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email);
+
+        // 프로필 정보 업데이트 (전화번호, 주소)
+        user.setPhone(userDto.getPhone());
+        user.setAddress(userDto.getAddress());
+
+        userRepository.save(user);
+
+        model.addAttribute("message", "프로필이 성공적으로 수정되었습니다.");
+
+        return "redirect:/myPage"; // 수정 완료 후 마이페이지로 리디렉션
+    }
+    @GetMapping("/myPage")
+    public String myPage(Authentication authentication, Model model) {
+        if (authentication == null) return "redirect:/login";
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email);
+
+        // 주소 분리 (최대 4개 요소로 안전하게 초기화)
+        String[] addressRaw = (user.getAddress() != null) ? user.getAddress().split("/") : new String[0];
+        String[] addressParts = new String[4];
+
+        // addressRaw에서 최대 4개의 요소로 addressParts 초기화
+        for (int i = 0; i < 4; i++) {
+            addressParts[i] = (i < addressRaw.length) ? addressRaw[i] : "";  // 주소 정보가 없으면 빈 값
+        }
+
+        // 소셜 계정 여부를 확인
+        boolean isSocialAccount = user.getProvider() != null && !user.getProvider().isEmpty();
+
+        // 모델에 사용자와 주소 정보를 추가
+        model.addAttribute("user", user);
+        model.addAttribute("addressParts", addressParts);
+        model.addAttribute("isSocialAccount", isSocialAccount);
+        // 소셜 계정 여부
+
+        return "mypage";  // mypage.html로 이동
     }
 }
