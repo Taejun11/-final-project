@@ -76,6 +76,7 @@ public class QnAController {
         model.addAttribute("qnaForm", qnaDto);
         return "guide/qnaWrite";
     }
+
 //    QnA 문의 작성
     @PostMapping("/guide/qnaWrite")
     public String qnaPost(@Valid @ModelAttribute QnADto qnaDto){
@@ -91,5 +92,13 @@ public class QnAController {
 
         model.addAttribute("qnaList", qnaList);
         return "guide/myQnA";
+    }
+
+//    내가 작성한 QnA 상세 페이지 이동
+    @GetMapping("/guide/myQnA/{qnaId}")
+    public String myQnADetail(@PathVariable Integer qnaId, Model model){
+        QnA qna = qnaService.findById(qnaId);
+        model.addAttribute("qna", qna);
+        return "guide/myQnADetail";
     }
 }
