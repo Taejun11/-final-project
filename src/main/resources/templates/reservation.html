@@ -55,6 +55,9 @@
 </head>
 <body class="bg-light">
 <div th:replace="fragments/header :: header"></div>
+
+<input type="hidden" id="sessionUserName" th:value="${user.name}">
+
 <div class="container py-4">
 
   <!-- Step Header -->
@@ -179,17 +182,19 @@
       });
   }
 
-  function renderConfirm() {
-    content.innerHTML = `
-      <div class="text-center">
-        <img src="/images/stethoscope.png" width="60" class="mb-3"/>
-        <h5><strong>김진혁님</strong><br>
-        <span class="text-primary">${selected.date} ${selected.time} ${selected.dept} ${selected.doctorName} 교수</span><br>
-        진료예약 하시겠습니까?</h5>
-        <button class="btn btn-danger mt-3" onclick="submitReservation()">예약하기</button>
-      </div>
-    `;
-  }
+function renderConfirm() {
+  const name = document.getElementById('sessionUserName')?.value || '고객';
+  content.innerHTML = `
+    <div class="text-center">
+      <img src="/images/stethoscope.png" width="60" class="mb-3"/>
+      <h5><strong>${name}님</strong><br>
+      <span class="text-primary">${selected.date} ${selected.time} ${selected.dept} ${selected.doctorName} 교수</span><br>
+      진료예약 하시겠습니까?</h5>
+      <button class="btn btn-danger mt-3" onclick="submitReservation()">예약하기</button>
+    </div>
+  `;
+}
+
 
 function submitReservation() {
   fetch('/reservation', {

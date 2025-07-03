@@ -27,8 +27,8 @@ public class QnAService {
         qnaRepository.save(qna);
     }
 
-//
-/*    public List<QnA> findAllByUserId(Integer userId) {
-         return qnaRepository.findByUserId(userId);
-    }*/
+//    내 qna를 리스트 형식으로 받아오기
+    public List<QnA> findAllByUserId(Integer userId) {
+        return qnaRepository.findAllByUserUserId(userId);
+    }
 }
