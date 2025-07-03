@@ -24,4 +24,7 @@ public class IntroduceController {
     @GetMapping(value = "/about/org")
     public String organization() { return "/about/org"; }
 
+    @GetMapping(value = "/about/history")
+    public String history() { return "/about/history"; }
+
 }
