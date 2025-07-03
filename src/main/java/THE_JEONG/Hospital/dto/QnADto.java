@@ -15,8 +15,7 @@ public class QnADto {
 
     private Integer qnaId; //문의 등록 번호
 
-//    private User user; //문의한 유저
-    private Integer userId;
+    private Integer userId; //문의한 유저 고유번호
 
     private String title; //문의 제목
     
@@ -42,7 +41,6 @@ public class QnADto {
     public QnA createQnA() {
         return QnA.builder()
                 .qnaId(this.qnaId)
-//                .user(this.user)
                 .title(this.title)
                 .qnaCategory(this.qnaCategory)
                 .content(this.content)

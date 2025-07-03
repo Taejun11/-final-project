@@ -1,8 +1,11 @@
 package THE_JEONG.Hospital.controller;
 
+import THE_JEONG.Hospital.dto.FaQDto;
 import THE_JEONG.Hospital.dto.QnADto;
 import THE_JEONG.Hospital.entity.CustomUserDetails;
+import THE_JEONG.Hospital.entity.FaQ;
 import THE_JEONG.Hospital.entity.QnA;
+import THE_JEONG.Hospital.service.FaQService;
 import THE_JEONG.Hospital.service.QnAService;
 import THE_JEONG.Hospital.service.UserService;
 import jakarta.validation.Valid;
@@ -24,12 +27,28 @@ import java.util.List;
 @RequiredArgsConstructor
 public class QnAController {
     private final QnAService qnaService;
-    private final UserService userService;
+    private final FaQService faQService;
+//    private final UserService userService;
 
 //    FaQ 페이지 이동
     @GetMapping("/guide/faq")
-    public String faqHome(){
+    public String faqHome(Model model){
+        List<FaQ> faqList = faQService.findAll();
+        model.addAttribute("faqList", faqList);
         return "guide/faq";
+    }
+//    FaQ 작성 페이지 이동
+    @GetMapping("/guide/faqWrite")
+    public String faqWrite(Model model){
+        FaQDto faqDto = new FaQDto();
+        model.addAttribute("faqForm", faqDto);
+        return "guide/faqWrite";
+    }
+//    FaQ 작성
+    @PostMapping("/guide/faqWrite")
+    public String faqPost(@Valid @ModelAttribute FaQDto faqDto){
+        faQService.save(faqDto);
+        return "redirect:/guide/faq";
     }
 
 //    QnA 홈페이지 이동
