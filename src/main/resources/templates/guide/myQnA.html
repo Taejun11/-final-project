@@ -9,35 +9,19 @@
 <body>
 <div th:replace="fragments/header :: header"></div>
 
-<div class="container my-3">
-    <!-- ① 분류 탭 -->
-    <ul class="nav nav-tabs mb-3" id="faqTabs">
-        <li class="nav-item"><button class="nav-link active" data-filter="all">전체</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="all">병원이용안내</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="billing">증명서발급</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="reservation">홈페이지이용</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="insurance">기타</button></li>
-    </ul>
+<h2>문의 목록</h2>
 
-    <!-- ② FAQ 리스트 -->
-    <ul class="list-group" id="faqList">
-        <li class="list-group-item"
-            th:each="qna, iterStat : ${qnaList}"
-            th:attr="data-category=${qna.qnaCategory}">
-            <div class="d-flex justify-content-between align-items-center">
-            <span th:text="${qna.title}"
-                  th:attr="data-bs-toggle='collapse', data-bs-target='#faq__' + ${iterStat.index}"
-                  class="cursor-pointer fw-bold">
-            </span>
-                <i class="bi bi-chevron-down toggle-icon"></i>
-            </div>
-            <div th:id="'faq__' + ${iterStat.index}" class="collapse mt-2">
-                <p th:text="${qna.content}">내용</p>
-            </div>
-        </li>
-    </ul>
-</div>
-
+<ul>
+    <li th:each="qna : ${qnaList}">
+        <p>제목: <span th:text="${qna.title}">제목</span></p>
+        <p>카테고리: <span th:text="${qna.qnaCategory}">카테고리</span></p>
+        <p>작성일: <span th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span></p>
+        <p>답변 상태:
+            <span th:text="${qna.isAnswered ? '답변 완료' : '미답변'}">답변 상태</span>
+        </p>
+        <hr>
+    </li>
+</ul>
 </body>
 <!-- 푸터 (항상 화면 하단) -->
 <div th:replace="fragments/footer :: footer"></div>
