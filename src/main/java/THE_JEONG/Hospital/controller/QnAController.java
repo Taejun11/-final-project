@@ -4,9 +4,11 @@ import THE_JEONG.Hospital.dto.QnADto;
 import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.QnA;
 import THE_JEONG.Hospital.service.QnAService;
+import THE_JEONG.Hospital.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,12 +17,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.security.Principal;
 import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
 public class QnAController {
     private final QnAService qnaService;
+    private final UserService userService;
 
 //    FaQ 페이지 이동
     @GetMapping("/guide/faq")
@@ -57,19 +61,16 @@ public class QnAController {
     @PostMapping("/guide/qnaWrite")
     public String qnaPost(@Valid @ModelAttribute QnADto qnaDto){
         qnaService.save(qnaDto);
-        return "redirect:/guide/faq";
+        return "redirect:/guide/myQnA";
     }
 
 //    내가 작성한 QnA 목록 페이지 이동
     @GetMapping("/guide/myQnA")
-    public String myQnA(@PathVariable Integer userId, Model model){
-//        List<QnA> qnaList = qnaService.findAllByUserId(userId);
-//        model.addAttribute("qnaList", qnaList);
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    public String myQnA(@AuthenticationPrincipal CustomUserDetails customUserDetails, Model model){
+        Integer userId = customUserDetails.getUser().getUserId();
+        List<QnA> qnaList = qnaService.findAllByUserId(userId);
 
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        userId = userDetails.getUser().getUserId();
-        model.addAttribute("userId", userId); //  여기 꼭 추가
+        model.addAttribute("qnaList", qnaList);
         return "guide/myQnA";
     }
 }
