@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.entity;
 
+import THE_JEONG.Hospital.constant.Role;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -33,8 +34,9 @@ public class User {
     @Column(length = 20)
     private String phone;
 
-    @Column(nullable = false, columnDefinition = "ENUM('U', 'D', 'A')")
-    private String role;  // 손님(U), 의사(D), 관리자(A)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

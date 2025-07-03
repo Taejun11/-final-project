@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.service;
 
+import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.oauth.GoogleUserInfo;
 import THE_JEONG.Hospital.oauth.KakaoUserInfo;
@@ -65,7 +66,7 @@ public class PrincipalOauth2UserService extends DefaultOAuth2UserService {
             user.setProvider(provider);
             user.setProviderId(providerId);
             user.setSocialId(socialId);
-            user.setRole("U"); // 기본 권한 'U' (손님)
+            user.setRole(Role.U); // 기본 권한 'U' (손님)
             user.setPassword("SOCIAL_LOGIN");
             user.setCreatedAt(LocalDateTime.now());  // 생성일자 추가
 
