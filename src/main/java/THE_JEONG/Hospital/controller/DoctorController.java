@@ -2,8 +2,10 @@ package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.dto.DoctorDto;
+import THE_JEONG.Hospital.entity.Department;
 import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.repository.DepartmentRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +13,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -30,39 +31,24 @@ public class DoctorController {
 
     private final DoctorRepository doctorRepository;
     private final UserRepository userRepository;
+    private final DepartmentRepository departmentRepository;
 
-    // 저장 경로 상수 정의 (Controller에 선언)
     private static final String UPLOAD_DIR = "src/main/resources/static/images/profile/";
     private static final String ACCESS_PATH = "/images/profile/";
-
-    // ✅ 전문의 검색 페이지
-    @GetMapping("/Search")
-    public String searchSpecialists(
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String department,
-            Model model
-    ) {
-        // 빈 문자열이면 null 처리
-        name = (name != null && !name.trim().isEmpty()) ? name : null;
-        department = (department != null && !department.trim().isEmpty()) ? department : null;
-
-        List<Doctor> doctors = doctorRepository.searchByCriteria(name, department);
-        model.addAttribute("doctors", doctors);
-        return "doctors/Search"; // templates/doctors/search.html
-    }
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
     public String listDoctors(@RequestParam(required = false) String department, Model model) {
         List<Doctor> doctors = (department != null)
-                ? doctorRepository.findByDepartment(department)
+                ? doctorRepository.findByDepartment_NameContaining(department)
                 : doctorRepository.findAll();
         model.addAttribute("doctors", doctors);
         model.addAttribute("selectedDept", department);
+        model.addAttribute("departmentList", departmentRepository.findAll()); // 선택 필터용
         return "doctors/list";
     }
 
-    // ✅ 개별 프로필 보기 페이지 - 숫자 id만 매핑
+    // ✅ 개별 프로필 보기
     @GetMapping("/{id:\\d+}")
     public String viewDoctor(@PathVariable Long id, Model model) {
         Doctor doctor = doctorRepository.findById(id).orElse(null);
@@ -80,31 +66,34 @@ public class DoctorController {
                 .collect(Collectors.toList());
     }
 
-    // ✅ JSON 필터
+    // ✅ JSON by department
     @GetMapping("/by-department")
     @ResponseBody
     public List<DoctorDto> getDoctorsByDepartmentJson(@RequestParam String department) {
-        return doctorRepository.findByDepartment(department).stream()
+        return doctorRepository.findByDepartment_NameContaining(department).stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
 
+    // ✅ DTO 변환
     private DoctorDto convertToDto(Doctor doctor) {
         DoctorDto dto = new DoctorDto();
         dto.setId(doctor.getId());
         dto.setName(doctor.getName());
-        dto.setDepartment(doctor.getDepartment());
+        dto.setDepartment(doctor.getDepartment().getName()); // ✅ name만
         dto.setProfileImage(doctor.getProfileImage());
         dto.setDescription(doctor.getDescription());
         return dto;
     }
 
-    // 의료진 등록 페이지 이동
+    // ✅ 등록 폼 이동
     @GetMapping("/new")
-    public String showAddDoctorForm() {
+    public String showAddDoctorForm(Model model) {
+        model.addAttribute("departmentList", departmentRepository.findAll()); // select 박스용
         return "doctors/new";
     }
 
+    // ✅ 등록 처리
     @PostMapping("/add")
     public String registerDoctor(
             @ModelAttribute DoctorDto dto,
@@ -113,7 +102,6 @@ public class DoctorController {
     ) {
         String profileImagePath = null;
 
-        // 1개만 받도록 검사
         if (file != null && !file.isEmpty()) {
             try {
                 String originalFilename = file.getOriginalFilename();
@@ -123,23 +111,30 @@ public class DoctorController {
                 profileImagePath = ACCESS_PATH + savedFileName;
             } catch (IOException e) {
                 model.addAttribute("error", "이미지 업로드 실패");
+                model.addAttribute("departmentList", departmentRepository.findAll());
                 return "doctors/new";
             }
         }
 
-        // Doctor 엔티티 저장
+        // 🔍 진료과 엔티티 조회
+        Department dept = departmentRepository.findByName(dto.getDepartment());
+        if (dept == null) {
+            model.addAttribute("error", "존재하지 않는 진료과입니다.");
+            model.addAttribute("departmentList", departmentRepository.findAll());
+            return "doctors/new";
+        }
+
         Doctor doctor = Doctor.builder()
                 .name(dto.getName())
                 .email(dto.getEmail())
                 .phone(dto.getPhone())
-                .department(dto.getDepartment())
+                .department(dept)
                 .position(dto.getPosition())
                 .description(dto.getDescription())
                 .profileImage(profileImagePath)
                 .build();
         doctorRepository.save(doctor);
 
-        // User도 함께 저장
         User user = User.builder()
                 .name(dto.getName())
                 .email(dto.getEmail())
@@ -149,10 +144,26 @@ public class DoctorController {
                 .birthDate(LocalDate.parse(dto.getBirthDate()))
                 .role(Role.D)
                 .createdAt(LocalDateTime.now())
-                .password("doctor1234")
+                .password("doctor1234") // 🔒 암호화 권장
                 .build();
         userRepository.save(user);
 
         return "redirect:/doctors";
+    }
+
+    // ✅ 검색
+    @GetMapping("/Search")
+    public String searchDoctors(@RequestParam(required = false) String name,
+                                @RequestParam(required = false) String department,
+                                Model model) {
+        List<Doctor> doctors = doctorRepository.findByNameContainingAndDepartment_NameContaining(
+                name != null ? name : "",
+                department != null ? department : ""
+        );
+        List<Department> departmentList = departmentRepository.findAll();
+
+        model.addAttribute("doctors", doctors);
+        model.addAttribute("departmentList", departmentList);
+        return "doctors/Search";
     }
 }

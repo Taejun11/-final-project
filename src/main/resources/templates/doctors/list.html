@@ -22,25 +22,26 @@
 <div class="container py-5">
   <h2 class="mb-4">의료진 목록</h2>
 
-  <!-- 진료과 필터링 표시 -->
-  <div th:if="${department != null}" class="mb-3">
-    <h5 th:text="'[ ' + ${department} + ' ] 진료과 의사 목록'"></h5>
+  <!-- ✅ 진료과 필터링 표시 -->
+  <div th:if="${selectedDept != null}" class="mb-3">
+    <h5 th:text="'[ ' + ${selectedDept} + ' ] 진료과 의사 목록'"></h5>
     <a th:href="@{/doctors}" class="btn btn-sm btn-outline-secondary">전체 보기</a>
   </div>
 
-  <!-- 의료진 카드 목록 -->
+  <!-- ✅ 의료진 카드 목록 -->
   <div class="row row-cols-1 row-cols-md-3 g-4">
     <div class="col" th:each="doctor : ${doctors}">
       <div class="card h-100 shadow-sm">
-        <img th:src="@{${doctor.profileImage}}" class="card-img-top" alt="프로필 이미지" onerror="this.src='/img/default-doctor.jpg'">
+        <img th:src="@{${doctor.profileImage}}" class="card-img-top" alt="프로필 이미지"
+             onerror="this.src='/images/default-doctor.jpg'">
         <div class="card-body">
           <h5 class="card-title" th:text="${doctor.name}">이름</h5>
           <p class="card-text mb-1" th:text="${doctor.position}">직책</p>
-          <p class="text-muted" th:text="${doctor.department}">진료과</p>
+          <p class="text-muted" th:text="${doctor.department != null ? doctor.department.name : '미지정'}">진료과</p>
           <a th:href="@{'/doctors/' + ${doctor.id}}" class="btn btn-primary btn-sm">프로필 보기</a>
         </div>
       </div>
-    </div>
+
   </div>
 </div>
 

@@ -50,9 +50,9 @@ public class ReservationService {
                 .date(date)
                 .time(time)
                 .doctor(doctor)
-                .department(doctor.getDepartment())
                 .user(user)
                 .build();
+
 
         reservationRepository.save(reservation);
     }

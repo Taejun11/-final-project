@@ -2,20 +2,16 @@ package THE_JEONG.Hospital.repository;
 
 import THE_JEONG.Hospital.entity.Doctor;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
-    List<Doctor> findByDepartment(String department);
 
-    @Query("SELECT d FROM Doctor d WHERE " +
-            "(:name IS NULL OR d.name LIKE CONCAT('%', :name, '%')) AND " +
-            "(:department IS NULL OR d.department LIKE CONCAT('%', :department, '%'))")
-    List<Doctor> searchByCriteria(@Param("name") String name,
-                                  @Param("department") String department);
+    // 진료과 이름으로 검색
+    List<Doctor> findByDepartment_Name(String departmentName);
 
+    // 이름, 진료과 이름 포함 조건으로 검색
+    List<Doctor> findByNameContainingAndDepartment_NameContaining(String name, String departmentName);
 
-
+    List<Doctor> findByDepartment_NameContaining(String department);
 }

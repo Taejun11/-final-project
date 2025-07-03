@@ -18,7 +18,14 @@
       <input type="text" name="name" class="form-control" placeholder="이름 검색" th:value="${param.name}">
     </div>
     <div class="col-md-4">
-      <input type="text" name="department" class="form-control" placeholder="진료과 검색" th:value="${param.department}">
+      <select name="department" class="form-select">
+        <option value="">진료과 전체</option>
+        <option th:each="dept : ${departmentList}"
+                th:value="${dept.name}"
+                th:text="${dept.name}"
+                th:selected="${param.department == dept.name}">
+        </option>
+      </select>
     </div>
     <div class="col-12">
       <button type="submit" class="btn btn-primary">검색</button>
@@ -38,7 +45,7 @@
             <div class="col-8">
               <div class="card-body">
                 <h5 class="card-title" th:text="${doctor.name}">이름</h5>
-                <p class="card-text mb-1"><strong>진료과:</strong> <span th:text="${doctor.department}">내과</span></p>
+                <p class="card-text mb-1"><strong>진료과:</strong> <span th:text="${doctor.department.name}">내과</span></p>
                 <a th:href="@{/doctors/{id}(id=${doctor.id})}" class="btn btn-sm btn-outline-primary mt-2">프로필 보기</a>
               </div>
             </div>
