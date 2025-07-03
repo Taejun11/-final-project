@@ -1,6 +1,8 @@
 package THE_JEONG.Hospital.service;
 
+import THE_JEONG.Hospital.dto.FaQDto;
 import THE_JEONG.Hospital.dto.QnADto;
+import THE_JEONG.Hospital.entity.FaQ;
 import THE_JEONG.Hospital.entity.QnA;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.QnARepository;
@@ -31,4 +33,5 @@ public class QnAService {
     public List<QnA> findAllByUserId(Integer userId) {
         return qnaRepository.findAllByUserUserId(userId);
     }
+
 }
