@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>병원 층 안내</title>
@@ -9,10 +9,17 @@
             background-color: #f7f7f7;
             margin: 0;
             padding: 40px;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+        }
+
+        .main-content {
             display: flex;
             justify-content: center;
             align-items: flex-start;
             gap: 40px;
+            padding: 40px;
         }
 
         .map-image {
@@ -36,17 +43,21 @@
 </head>
 <body>
 
-<div class="map-wrapper">
-    <img src="/images/map.jpg" usemap="#hospitalMap" class="map-image" alt="병원 안내도">
-    <map name="hospitalMap">
-        <area shape="rect" coords="318,156,516,356" data-target="naegwa" alt="내과">
-        <area shape="rect" coords="632,369,893,600" data-target="oegwa" alt="외과">
-        <area shape="rect" coords="130,400,380,620" data-target="soa" alt="소아청소년과">
-        <area shape="rect" coords="470,650,710,880" data-target="jung" alt="정형외과">
-    </map>
-</div>
+<div th:replace="fragments/header :: header"></div>
 
-<div class="card-container container" id="cardContainer"></div>
+<div class="main-content" style="display: flex; justify-content: center; align-items: flex-start; gap: 40px; padding: 40px;">
+    <div class="map-wrapper">
+        <img src="/images/map.jpg" usemap="#hospitalMap" class="map-image" alt="병원 안내도">
+        <map name="hospitalMap">
+            <area shape="rect" coords="318,156,516,356" data-target="naegwa" alt="내과">
+            <area shape="rect" coords="632,369,893,600" data-target="oegwa" alt="외과">
+            <area shape="rect" coords="130,400,380,620" data-target="soa" alt="소아청소년과">
+            <area shape="rect" coords="470,650,710,880" data-target="jung" alt="정형외과">
+        </map>
+    </div>
+
+    <div class="card-container container" id="cardContainer"></div>
+</div>
 
 <script>
     const cardContainer = document.getElementById('cardContainer');
@@ -111,6 +122,8 @@
         });
     });
 </script>
+
+<div th:replace="fragments/footer :: footer"></div>
 
 </body>
 </html>

@@ -18,4 +18,10 @@ public class IntroduceController {
     @GetMapping(value = "/guide/room")
     public String hospitalMap() { return "/guide/room"; }
 
+    @GetMapping(value = "/about/greeting")
+    public String doctorKingIntro() { return "/about/greeting"; }
+
+    @GetMapping(value = "/about/org")
+    public String organization() { return "/about/org"; }
+
 }
