@@ -21,41 +21,22 @@
     <!-- ① 분류 탭 -->
     <ul class="nav nav-tabs mb-3" id="faqTabs">
         <li class="nav-item"><button class="nav-link active" data-filter="all">전체</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="all">병원이용안내</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="billing">증명서발급</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="reservation">홈페이지이용</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="insurance">기타</button></li>
+        <li class="nav-item"><button class="nav-link" data-filter="병원이용안내">병원이용안내</button></li>
+        <li class="nav-item"><button class="nav-link" data-filter="증명서발급">증명서발급</button></li>
+        <li class="nav-item"><button class="nav-link" data-filter="홈페이지이용">홈페이지이용</button></li>
+        <li class="nav-item"><button class="nav-link" data-filter="기타">기타</button></li>
     </ul>
-
+    <a th:href="@{/guide/faqWrite}">FaQ 추가하기</a> <!-- 관리자 권한을 가진 계정에만 보이게 할 것 -->
     <!-- ② FAQ 리스트 -->
-    <ul class="list-group" id="faqList">
-        <!-- 예시 항목 ① -->
-        <li class="list-group-item" data-category="billing">
-            <div class="d-flex justify-content-between align-items-center">
-          <span data-bs-toggle="collapse" data-bs-target="#faq1" class="cursor-pointer fw-bold">
-            진료비 하이패스 관련 질문입니다.
-          </span>
-                <i class="bi bi-chevron-down toggle-icon"></i>
-            </div>
-            <div id="faq1" class="collapse mt-2">
-                <p>하이패스는 카드 등록 후 자동 결제됩니다. 등록 방법은 앱 또는 창구 방문입니다.</p>
-            </div>
+    <ul>
+        <li th:each="faq : ${faqList}">
+            <p>제목: <span th:text="${faq.title}">제목</span></p>
+            <p>카테고리: <span th:text="${faq.faqCategory}">카테고리</span></p>
+            <p>답변 내용:
+                <span th:text="${faq.content}">답변 내용</span> <!-- 평소엔 감춰져있다가 클릭하면 밑으로 내려오면서 내용이 보이고 다시 클릭하면 위로 올라가면서 원래대로 돌아가게 할 것 -->
+            </p>
+            <hr>
         </li>
-
-        <!-- 예시 항목 ② -->
-        <li class="list-group-item" data-category="reservation">
-            <div class="d-flex justify-content-between align-items-center">
-          <span data-bs-toggle="collapse" data-bs-target="#faq2" class="cursor-pointer fw-bold">
-            예약 시 진료의뢰서가 꼭 필요한가요?
-          </span>
-                <i class="bi bi-chevron-down toggle-icon"></i>
-            </div>
-            <div id="faq2" class="collapse mt-2">
-                <p>요양급여의뢰서 없이는 일반 진료는 가능하지만 보험 혜택은 불가합니다.</p>
-            </div>
-        </li>
-
-        <!-- 추가 항목 필요 시 반복 구조로 삽입 -->
     </ul>
 </div>
 

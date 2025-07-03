@@ -8,7 +8,7 @@
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
-<!-- 🔽 글쓰기 폼 시작 -->
+<!-- qnaWrite 폼 시작 -->
 <div class="container mt-5 mb-5">
     <h2 class="mb-4">1:1 문의 작성</h2>
     <form th:action="@{/guide/qnaWrite}" th:object="${qnaForm}" method="post">
@@ -48,7 +48,7 @@
         <input type="hidden" th:field="*{userId}" value="${qnaForm.userId}" />
     </form>
 </div>
-<!-- 🔼 글쓰기 폼 끝 -->
+<!-- qnaWrite 폼 끝 -->
 </body>
 <!-- 푸터 (항상 화면 하단) -->
 <div th:replace="fragments/footer :: footer"></div>

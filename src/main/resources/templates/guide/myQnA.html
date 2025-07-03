@@ -13,7 +13,7 @@
 
 <ul>
     <li th:each="qna : ${qnaList}">
-        <p>제목: <span th:text="${qna.title}">제목</span></p>
+        <p>제목: <a href="#"><span th:text="${qna.title}">제목</span></a></p> <!-- 클릭하면 qna 상세 페이지로 가서 내용을 확인할 수 있게 할 것 -->
         <p>카테고리: <span th:text="${qna.qnaCategory}">카테고리</span></p>
         <p>작성일: <span th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span></p>
         <p>답변 상태:
