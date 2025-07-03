@@ -106,66 +106,53 @@ public class DoctorController {
     }
 
     @PostMapping("/add")
-    public String registerDoctor(MultipartHttpServletRequest request, @ModelAttribute DoctorDto dto,
-                                 Model model) {
-        // 업로드된 파일 확인
-        int fileCount = request.getFileMap().size();
-
-        // 파일 수 제한 (예: 1개 파일만 허용)
-        if (fileCount > 1) {
-            model.addAttribute("error", "파일은 1개만 업로드 가능합니다.");
-            return "doctors/new"; // 다시 폼으로 돌아가기
-        }
-
-        // 파일 처리 로직
-        MultipartFile file = request.getFile("profileImageFile");
-
-        // 프로필 이미지 저장
+    public String registerDoctor(
+            @ModelAttribute DoctorDto dto,
+            @RequestParam("profileImageFile") MultipartFile file,
+            Model model
+    ) {
         String profileImagePath = null;
+
+        // 1개만 받도록 검사
         if (file != null && !file.isEmpty()) {
             try {
-                String originalFilename = file.getOriginalFilename(); // 파일 이름 가져오기
-                String savedFileName = UUID.randomUUID() + "_" + originalFilename; // 고유 이름 생성
-                Path filePath = Paths.get(UPLOAD_DIR + savedFileName); // 저장할 경로 설정
-                Files.copy(file.getInputStream(), filePath); // 파일 저장
-
-                profileImagePath = ACCESS_PATH + savedFileName; // 파일 경로 설정
+                String originalFilename = file.getOriginalFilename();
+                String savedFileName = UUID.randomUUID() + "_" + originalFilename;
+                Path filePath = Paths.get(UPLOAD_DIR + savedFileName);
+                Files.copy(file.getInputStream(), filePath);
+                profileImagePath = ACCESS_PATH + savedFileName;
             } catch (IOException e) {
-                e.printStackTrace();
                 model.addAttribute("error", "이미지 업로드 실패");
-                return "doctors/new"; // 파일 업로드 실패시 다시 폼으로 돌아가기
+                return "doctors/new";
             }
         }
 
-        // doctor 테이블 저장
+        // Doctor 엔티티 저장
         Doctor doctor = Doctor.builder()
                 .name(dto.getName())
-                .department(dto.getDepartment())
-                .phone(dto.getPhone())
                 .email(dto.getEmail())
+                .phone(dto.getPhone())
+                .department(dto.getDepartment())
                 .position(dto.getPosition())
-                .profileImage(profileImagePath)
                 .description(dto.getDescription())
+                .profileImage(profileImagePath)
                 .build();
         doctorRepository.save(doctor);
 
-        // users 테이블 저장
+        // User도 함께 저장
         User user = User.builder()
                 .name(dto.getName())
                 .email(dto.getEmail())
                 .phone(dto.getPhone())
                 .address(dto.getAddress())
                 .gender(dto.getGender())
-                .birthDate(LocalDate.parse(dto.getBirthdate()))
-                .role(Role.D) // 'D' = Doctor
+                .birthDate(LocalDate.parse(dto.getBirthDate()))
+                .role(Role.D)
                 .createdAt(LocalDateTime.now())
-                .password("doctor1234") // 기본값 or random 생성 → 이후 변경 유도
-                .provider(null)
-                .providerId(null)
-                .socialId(null)
+                .password("doctor1234")
                 .build();
         userRepository.save(user);
 
-        return "redirect:/doctors"; // 등록 후 목록으로 이동
+        return "redirect:/doctors";
     }
 }

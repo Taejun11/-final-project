@@ -16,7 +16,7 @@ public class DoctorDto {
 
     // 추가 필드들
     private String gender;
-    private String birthdate;
+    private String birthDate;
     private String address;
 
     //이미지

@@ -32,8 +32,8 @@
                 <h4 class="mb-0">의료진 등록</h4>
             </div>
             <div class="card-body">
-                <form id="doctorForm" enctype="multipart/form-data" method="post" action="/doctors/add" onsubmit="return mergePhoneAndAddress()">
-                    <div class="form-section-title">기본 정보</div>
+                <form id="doctorForm" method="post" action="/doctors/add" onsubmit="return mergePhoneAndAddress()" enctype="multipart/form-data">
+                <div class="form-section-title">기본 정보</div>
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="name" class="form-label">이름</label>
