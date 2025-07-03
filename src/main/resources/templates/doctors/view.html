@@ -34,7 +34,9 @@
     <h2 class="fw-bold mb-3" th:text="${doctor.name} + ' 교수 프로필'">의사 이름</h2>
 
     <ul class="list-group list-group-flush text-start mb-3">
-      <li class="list-group-item"><strong>진료과:</strong> <span th:text="${doctor.department}">내과</span></li>
+      <li class="list-group-item">
+        <strong>진료과:</strong> <span th:text="${doctor.department.name}">내과</span>
+      </li>
       <li class="list-group-item"><strong>직책:</strong> <span th:text="${doctor.position}">교수</span></li>
       <li class="list-group-item"><strong>이메일:</strong> <span th:text="${doctor.email}">email@example.com</span></li>
       <li class="list-group-item"><strong>소개:</strong> <span th:text="${doctor.description}">의사 소개글</span></li>
