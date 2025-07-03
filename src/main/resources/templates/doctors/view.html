@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>의료진 프로필</title>
+</head>
+<body>
+<h2 th:text="${doctor.name} + ' 프로필'">의사 이름</h2>
+<p><strong>진료과:</strong> <span th:text="${doctor.department}"></span></p>
+<p><strong>직책:</strong> <span th:text="${doctor.position}"></span></p>
+<p><strong>이메일:</strong> <span th:text="${doctor.email}"></span></p>
+<p><strong>소개:</strong> <span th:text="${doctor.description}"></span></p>
+<img th:if="${doctor.profileImage}" th:src="@{${doctor.profileImage}}" alt="프로필 사진" width="150" />
+
+<a href="/doctors">← 목록으로 돌아가기</a>
+</body>
+</html>

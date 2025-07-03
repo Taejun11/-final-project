@@ -15,7 +15,8 @@ public class QnADto {
 
     private Integer qnaId; //문의 등록 번호
 
-    private User user; //문의한 유저
+//    private User user; //문의한 유저
+    private Integer userId;
 
     private String title; //문의 제목
     
@@ -29,7 +30,7 @@ public class QnADto {
 
     public QnADto(QnA qnA) {
         this.qnaId = qnA.getQnaId();
-        this.user = qnA.getUser();
+        this.userId = qnA.getUser().getUserId();
         this.title = qnA.getTitle();
         this.qnaCategory = qnA.getQnaCategory();
         this.content = qnA.getContent();
@@ -41,11 +42,11 @@ public class QnADto {
     public QnA createQnA() {
         return QnA.builder()
                 .qnaId(this.qnaId)
-                .user(this.user)
+//                .user(this.user)
                 .title(this.title)
                 .qnaCategory(this.qnaCategory)
                 .content(this.content)
-                .createdAt(this.createdAt)
+                .createdAt(this.createdAt != null ? this.createdAt : LocalDateTime.now())
                 .isAnswered(this.isAnswered)
                 .build();
     }

@@ -33,7 +33,7 @@ public class SecurityConfig {
     private PrincipalOauth2UserService principalOauth2UserService;
 
     @Autowired
-    private CustomUserDetailsService customUserDetailsService; // ✅ 일반 로그인 사용자 서비스
+    private CustomUserDetailsService customUserDetailsService; // 일반 로그인 사용자 서비스
 
     @Bean
     public SecurityFilterChain config(HttpSecurity http) throws Exception {
@@ -43,7 +43,7 @@ public class SecurityConfig {
                         // 로그인 필요
                         .requestMatchers(
                                 "/user/**", "/pay/**", "/userEdit", "/myPage",
-                                "/qnas/create", "/qnas/edit", "/qnas/new",
+                                "/qnas/create", "/qnas/edit", "/qnas/new", "guide/qnaWrite",
                                 "/reservation",              // 예약 페이지
                                 "/reservation/**"           // 예약 관련 API (예약, 조회, 취소 등)
 
@@ -80,7 +80,7 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/")
                         .invalidateHttpSession(true)
                 )
-                .userDetailsService(customUserDetailsService); // ✅ 필수 등록
+                .userDetailsService(customUserDetailsService); // 필수 등록
 
         return http.build();
     }

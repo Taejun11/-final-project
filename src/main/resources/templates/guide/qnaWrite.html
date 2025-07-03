@@ -44,6 +44,8 @@
         <div class="text-end">
             <button type="submit" class="btn btn-primary">등록</button>
         </div>
+        <!-- 로그인한 사용자 정보 hidden으로 보내기 -->
+        <input type="hidden" th:field="*{userId}" value="${qnaForm.userId}" />
     </form>
 </div>
 <!-- 🔼 글쓰기 폼 끝 -->

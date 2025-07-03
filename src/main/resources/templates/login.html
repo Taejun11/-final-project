@@ -73,8 +73,8 @@
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="find-name" class="form-label">이름</label>
-                        <input type="text" class="form-control" id="find-name" name="name" required>
+                        <label for="find_name" class="form-label">이름</label>
+                        <input type="text" class="form-control" id="find_name" name="name" required>
                     </div>
                     <!-- 전화번호 (세 칸 분할) -->
                     <div class="mb-3">
@@ -100,19 +100,19 @@
 <div class="modal fade" id="findPwModal" tabindex="-1" aria-labelledby="findPwLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="post" action="/find-password">
+            <form method="post" action="/find_password">
                 <div class="modal-header">
                     <h5 class="modal-title" id="findPwLabel">비밀번호 찾기</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="find-email" class="form-label">이메일</label>
-                        <input type="email" class="form-control" id="find-email" name="email" required>
+                        <label for="find_email" class="form-label">이메일</label>
+                        <input type="email" class="form-control" id="find_email" name="email" required>
                     </div>
                     <div class="mb-3">
-                        <label for="find-name2" class="form-label">이름</label>
-                        <input type="text" class="form-control" id="find-name2" name="name" required>
+                        <label for="find_name2" class="form-label">이름</label>
+                        <input type="text" class="form-control" id="find_name2" name="name" required>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -166,14 +166,14 @@
     document.getElementById("findIdForm").addEventListener("submit", function (e) {
       e.preventDefault();
 
-      const name = document.getElementById("find-name").value;
+      const name = document.getElementById("find_name").value;
       const phone1 = document.getElementById("phone1").value;
       const phone2 = document.getElementById("phone2").value;
       const phone3 = document.getElementById("phone3").value;
 
       const phone = `${phone1}/${phone2}/${phone3}`; // 슬래시로 붙이기
 
-      fetch("/find-id", {
+      fetch("/find_id", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: `name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}`
@@ -187,10 +187,10 @@
     document.querySelector("#findPwModal form").addEventListener("submit", function (e) {
       e.preventDefault();
 
-      const email = document.getElementById("find-email").value.trim();
-      const name = document.getElementById("find-name2").value.trim();
+      const email = document.getElementById("find_email").value.trim();
+      const name = document.getElementById("find_name2").value.trim();
 
-      fetch("/find-password", {
+      fetch("/find_password", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: `email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`
