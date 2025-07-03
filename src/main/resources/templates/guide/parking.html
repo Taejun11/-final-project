@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>실시간 주차관리</title>
@@ -109,6 +109,8 @@
 <body>
 
 <div th:replace="fragments/header :: header"></div>
+
+
 <!-- 주차안내 설명 영역 -->
 <div class="container mt-5 mb-10">
     <h1 class="text-center fw-bold">주차안내</h1>
@@ -246,7 +248,9 @@
         <div class="parking_square"><div class="parking_check down_parking occupied" id="check30"></div></div>
     </div>
 </div>
+
 <div th:replace="fragments/footer :: footer"></div>
+
 <script>
 
         function countAvailableSpots() {

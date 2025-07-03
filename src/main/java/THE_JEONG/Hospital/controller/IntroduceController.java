@@ -15,7 +15,7 @@ public class IntroduceController {
     @GetMapping(value = "/guide/parking")
     public String parking() { return "guide/parking"; }
 
-    @GetMapping(value = "/guide/hospitalMap")
-    public String hospitalMap() { return "guide/hospitalMap"; }
+    @GetMapping(value = "/guide/room")
+    public String hospitalMap() { return "/guide/room"; }
 
 }
