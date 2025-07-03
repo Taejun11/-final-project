@@ -1,17 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
   <meta charset="UTF-8">
   <title>의료진 프로필</title>
-</head>
-<body>
-<h2 th:text="${doctor.name} + ' 프로필'">의사 이름</h2>
-<p><strong>진료과:</strong> <span th:text="${doctor.department}"></span></p>
-<p><strong>직책:</strong> <span th:text="${doctor.position}"></span></p>
-<p><strong>이메일:</strong> <span th:text="${doctor.email}"></span></p>
-<p><strong>소개:</strong> <span th:text="${doctor.description}"></span></p>
-<img th:if="${doctor.profileImage}" th:src="@{${doctor.profileImage}}" alt="프로필 사진" width="150" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .profile-card {
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background-color: #ffffff;
+      border-radius: 1rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+    .profile-img {
+  width: 200px;          /* 가로 */
+  height: 260px;         /* 세로 */
+  object-fit: cover;     /* 비율 맞게 자르기 */
+  border-radius: 0.5rem; /* 모서리 약간 둥글게 (또는 0으로 완전 네모) */
+  border: 3px solid #000000;
+  margin-bottom: 1rem;
+}
 
-<a href="/doctors">← 목록으로 돌아가기</a>
+  </style>
+</head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container">
+  <div class="profile-card text-center">
+    <img th:if="${doctor.profileImage}" th:src="@{${doctor.profileImage}}" alt="프로필 사진" class="profile-img">
+    <h2 class="fw-bold mb-3" th:text="${doctor.name} + ' 교수 프로필'">의사 이름</h2>
+
+    <ul class="list-group list-group-flush text-start mb-3">
+      <li class="list-group-item"><strong>진료과:</strong> <span th:text="${doctor.department}">내과</span></li>
+      <li class="list-group-item"><strong>직책:</strong> <span th:text="${doctor.position}">교수</span></li>
+      <li class="list-group-item"><strong>이메일:</strong> <span th:text="${doctor.email}">email@example.com</span></li>
+      <li class="list-group-item"><strong>소개:</strong> <span th:text="${doctor.description}">의사 소개글</span></li>
+    </ul>
+
+    <a href="/doctors" class="btn btn-outline-primary">← 목록으로 돌아가기</a>
+  </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
