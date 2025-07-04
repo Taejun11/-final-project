@@ -32,6 +32,20 @@
     <span th:text="${qna.content}">내용</span>
 </p>
 
+<!-- 답변 내용 불러 올 예정 -->
+<div th:if="${qnaAnswer != null}">
+    <hr>
+    <h4>답변</h4>
+    <p>
+        <strong>답변일:</strong>
+        <span th:text="${#temporals.format(qnaAnswer.answeredAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+    </p>
+    <p>
+        <strong>답변 내용:</strong><br>
+        <span th:text="${qnaAnswer.content}">답변 내용</span>
+    </p>
+</div>
+
 </body>
 <!-- 푸터 (항상 화면 하단) -->
 <div th:replace="fragments/footer :: footer"></div>

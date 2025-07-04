@@ -8,7 +8,14 @@
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
-테스트
+    <form th:action="@{/guide/qnaAnswer/{qnaId}(qnaId=${qna.qnaId})}" th:object="${qnaAnswerForm}" method="post">
+        <div class="mb-3">
+            <label for="content" class="form-label">답변 내용</label>
+            <textarea th:field="*{content}" class="form-control" id="content" rows="5" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">등록</button>
+    </form>
 </body>
 <!-- 푸터 (항상 화면 하단) -->
 <div th:replace="fragments/footer :: footer"></div>
