@@ -26,6 +26,7 @@
     </style>
 </head>
 <body class="bg-light">
+<div th:replace="fragments/header :: header"></div>
 <div class="container mt-5 mb-5">
     <div class="card shadow">
         <div class="card-header bg-primary text-white">
@@ -117,7 +118,7 @@
         </div>
     </div>
 </div>
-
+<div th:replace="fragments/footer :: footer"></div>
 <script>
     // 이미지 미리보기
     document.getElementById("profileImageFile").addEventListener("change", function(event) {
