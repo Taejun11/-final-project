@@ -56,7 +56,14 @@ public class SecurityConfig {
                         ).hasRole("D")
 
                         // 관리자
-                        .requestMatchers("/admin/**").hasRole("A")
+                        .requestMatchers(
+                                "/admin/**",
+                                "/departments/add",
+                                "/departments/edit/**",
+                                "/departments/delete/**",
+                                "/departments/list"
+                        ).hasRole("A")
+
 
                         // 나머지는 모두 허용
                         .anyRequest().permitAll()
