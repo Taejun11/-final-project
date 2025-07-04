@@ -2,6 +2,7 @@ package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.dto.DoctorDto;
+import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.Department;
 import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.User;
@@ -10,6 +11,7 @@ import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.DoctorService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -79,7 +81,14 @@ public class DoctorController {
 
     // ✅ 등록 폼 이동
     @GetMapping("/new")
-    public String showAddDoctorForm(Model model) {
+    public String showAddDoctorForm(Authentication authentication, Model model) {
+        if (authentication == null) return "redirect:/login";
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        User user = customUserDetails.getUser();
+
+        if (!user.getRole().equals(Role.A)) return "redirect:/doctors";
+
         model.addAttribute("departmentList", departmentRepository.findAll()); // select 박스용
         return "doctors/new";
     }

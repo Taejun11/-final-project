@@ -47,6 +47,17 @@
         <span th:if="${isSocialAccount}" th:text="'소셜 로그인 계정은 비밀번호 변경이 불가능합니다.'"></span>
         <a th:unless="${isSocialAccount}" href="/change_password" class="btn btn-outline-secondary w-100">비밀번호 변경</a>
       </div>
+
+      <!-- 의사만 볼 수 있는 버튼 -->
+      <div th:if="${user.role.toString() eq 'D'}">
+        <a class="btn btn-info" th:href="@{/doctors/new}">진료 예약 확인</a>
+      </div>
+
+<!--      관리자만 볼 수 있는 버튼-->
+      <div th:if="${user.role.toString() eq 'A'}">
+        <a class="btn btn-info" th:href="@{/doctors/new}">의사 등록</a>
+      </div>
+
       <!-- 목록으로 돌아가기 버튼 -->
       <div class="d-flex gap-2 mt-3">
         <a href="/" class="btn btn-outline-secondary w-100">목록으로 돌아가기</a>
