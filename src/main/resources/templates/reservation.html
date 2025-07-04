@@ -104,15 +104,24 @@
     renderConfirm();
   }
 
-  function renderDepartments() {
-    content.innerHTML = `
-      <h5>진료과를 선택하세요</h5>
-      <div class="row row-cols-2 g-2">
-        ${['가정의학과','내과','정형외과','소아청소년과','산부인과'].map(dept => `
-          <div class="col"><button class="btn btn-outline-primary w-100" onclick="selectDept('${dept}')">${dept}</button></div>
-        `).join('')}
-      </div>`;
-  }
+function renderDepartments() {
+  content.innerHTML = `<h5>진료과를 선택하세요</h5><div class="row row-cols-2 g-2" id="deptContainer"></div>`;
+
+  fetch('/departments/all')
+    .then(res => res.json())
+    .then(data => {
+      const container = document.getElementById('deptContainer');
+      container.innerHTML = data.map(dept => `
+        <div class="col">
+          <button class="btn btn-outline-primary w-100" onclick="selectDept('${dept}')">${dept}</button>
+        </div>
+      `).join('');
+    })
+    .catch(() => {
+      content.innerHTML += `<div class="text-danger mt-3">진료과 목록을 불러오지 못했습니다.</div>`;
+    });
+}
+
 
   function selectDept(dept) {
     selected.dept = dept;
