@@ -30,7 +30,12 @@
 
 <div class="container">
   <div class="profile-card text-center">
-    <img th:if="${doctor.profileImage}" th:src="@{${doctor.profileImage}}" alt="프로필 사진" class="profile-img">
+    <img th:if="${doctor.profileImage}"
+         th:src="@{${doctor.profileImage}}"
+         alt="프로필 사진"
+         class="profile-img"
+         onerror="this.src='/images/default-doctor.jpg'">
+
     <h2 class="fw-bold mb-3" th:text="${doctor.name} + ' 교수 프로필'">의사 이름</h2>
 
     <ul class="list-group list-group-flush text-start mb-3">
