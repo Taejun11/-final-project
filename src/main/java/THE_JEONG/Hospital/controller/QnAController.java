@@ -1,11 +1,14 @@
 package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.dto.FaQDto;
+import THE_JEONG.Hospital.dto.QnAAnswerDto;
 import THE_JEONG.Hospital.dto.QnADto;
 import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.FaQ;
 import THE_JEONG.Hospital.entity.QnA;
+import THE_JEONG.Hospital.entity.QnAAnswer;
 import THE_JEONG.Hospital.service.FaQService;
+import THE_JEONG.Hospital.service.QnAAnswerService;
 import THE_JEONG.Hospital.service.QnAService;
 import THE_JEONG.Hospital.service.UserService;
 import jakarta.validation.Valid;
@@ -28,6 +31,7 @@ import java.util.List;
 public class QnAController {
     private final QnAService qnaService;
     private final FaQService faQService;
+    private final QnAAnswerService qnaAnswerService;
 //    private final UserService userService;
 
 //    FaQ 페이지 이동
@@ -99,6 +103,32 @@ public class QnAController {
     public String myQnADetail(@PathVariable Integer qnaId, Model model){
         QnA qna = qnaService.findById(qnaId);
         model.addAttribute("qna", qna);
+
+        QnAAnswer qnaAnswer = qnaAnswerService.findByQnAId(qnaId);
+        if (qnaAnswer != null){
+            model.addAttribute("qnaAnswer", qnaAnswer);
+        }
+
         return "guide/myQnADetail";
+    }
+    
+//    QnA 답변 작성 페이지 이동
+    @GetMapping("/guide/qnaAnswer/{qnaId}")
+    public String qnaAnswer(@PathVariable Integer qnaId, Model model){
+        QnA qna = qnaService.findById(qnaId);
+        QnAAnswerDto qnaAnswerDto = new QnAAnswerDto();
+        qnaAnswerDto.setQnaId(qnaId);
+
+        model.addAttribute("qna", qna);
+        model.addAttribute("qnaAnswerForm", qnaAnswerDto);
+        return "guide/qnaAnswer";
+    }
+    
+//    QnA 답변 작성
+    @PostMapping("/guide/qnaAnswer/{qnaId}")
+    public String qnaAnswerPost(@PathVariable Integer qnaId, @ModelAttribute QnAAnswerDto qnaAnswerDto){
+        QnA qna = qnaService.findById(qnaId);
+        qnaAnswerService.save(qnaAnswerDto, qna);
+        return "redirect:/guide/myQnA/" + qnaId;
     }
 }

@@ -14,6 +14,8 @@ import java.time.LocalDateTime;
 @Builder
 public class QnAAnswer {
     @Id
+    private Integer qnaId;
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "qnaId")
     @MapsId
