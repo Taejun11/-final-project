@@ -11,14 +11,12 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AvailableSchedule {
+public class DisableSchedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private LocalDate date;
-
-    private String timeSlot;
 
     @ManyToOne
     @JoinColumn(name = "doctor_id")

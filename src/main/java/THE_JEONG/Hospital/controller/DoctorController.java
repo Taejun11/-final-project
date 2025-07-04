@@ -25,7 +25,7 @@ public class DoctorController {
     private final DoctorService doctorService;
     private final DepartmentRepository departmentRepository;
     private final ReservationRepository reservationRepository;
-    private final AvailableScheduleRepository availableScheduleRepository;
+    private final DisableScheduleRepository disableScheduleRepository;
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
@@ -149,17 +149,21 @@ public class DoctorController {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         Doctor doctor = doctorRepository.findByEmail(userDetails.getUsername());
 
-        List<AvailableSchedule> schedules = availableScheduleRepository.findByDoctorId(doctor.getId());
+        List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(doctor.getId());
 
+        // 휴가 날짜만 추출 (yyyy-MM-dd 형식 문자열 리스트로)
+        List<String> disableDates = schedules.stream()
+                .map(s -> s.getDate().toString())
+                .toList();
+
+        model.addAttribute("disableDates", disableDates);
         model.addAttribute("doctor", doctor);
-        model.addAttribute("schedules", schedules);
-        return "doctors/reservation_availability";
+        return "doctors/reservation_disability";
     }
 
     @PostMapping("/reservationAvailability")
     public String handleAvailability(
-            @RequestParam List<String> dates,           // "2025-07-05", "2025-07-08" ...
-            @RequestParam(name = "timeSlots") List<String> timeSlots,
+            @RequestParam List<String> dates,
             @RequestParam String doctorEmail,
             Model model
     ) {
@@ -167,15 +171,15 @@ public class DoctorController {
 
         for (String dateStr : dates) {
             LocalDate date = LocalDate.parse(dateStr);
-            for (String time : timeSlots) {
-                AvailableSchedule available = AvailableSchedule.builder()
+            // 이미 등록된 휴가일이면 건너뜀
+            boolean exists = disableScheduleRepository.existsByDoctorAndDate(doctor, date);
+            if (!exists) {
+                DisableSchedule schedule = DisableSchedule.builder()
                         .date(date)
-                        .timeSlot(time)
                         .doctor(doctor)
                         .build();
-                availableScheduleRepository.save(available);
+                disableScheduleRepository.save(schedule);
             }
-
         }
 
         return "redirect:/myPage";
