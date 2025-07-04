@@ -72,16 +72,17 @@ public class ReservationController {
         for (Reservation r : reservations) {
             Map<String, Object> map = new HashMap<>();
             map.put("id", r.getId());
-            map.put("department", r.getDepartment());
             map.put("doctorName", r.getDoctor() != null ? r.getDoctor().getName() : null);
+            map.put("department", r.getDoctor() != null && r.getDoctor().getDepartment() != null
+                    ? r.getDoctor().getDepartment().getName()
+                    : null);
             map.put("date", r.getDate().toString());
             map.put("time", r.getTime());
-
-
             result.add(map);
         }
         return result;
     }
+
 
 
     @PostMapping("/reservation/cancel")
