@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>진료 가능 일정 설정</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container mt-5 py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">진료 가능 일정 설정</h5>
+        </div>
+        <div class="card-body">
+          <form method="post" th:action="@{/doctors/reservationAvailability}" onsubmit="return validateForm()">
+            <!-- 날짜 선택 -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">진료 날짜</label>
+              <input type="text" id="datePicker" name="dates" class="form-control" placeholder="날짜를 선택하세요" required>
+            </div>
+
+            <!-- 시간 선택 -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">가능 시간</label>
+              <div class="row row-cols-2 row-cols-md-3 g-2">
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="09:00" id="slot_09">
+                    <label class="form-check-label" for="slot_09">09:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="10:00" id="slot_10">
+                    <label class="form-check-label" for="slot_10">10:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="11:00" id="slot_11">
+                    <label class="form-check-label" for="slot_11">11:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="13:00" id="slot_13">
+                    <label class="form-check-label" for="slot_13">13:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="14:00" id="slot_14">
+                    <label class="form-check-label" for="slot_14">14:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="15:00" id="slot_15">
+                    <label class="form-check-label" for="slot_15">15:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="16:00" id="slot_16">
+                    <label class="form-check-label" for="slot_16">16:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="17:00" id="slot_17">
+                    <label class="form-check-label" for="slot_17">17:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="18:00" id="slot_18">
+                    <label class="form-check-label" for="slot_18">18:00</label>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="timeSlots" value="19:00" id="slot_19">
+                    <label class="form-check-label" for="slot_19">19:00</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 제출 -->
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">저장하기</button>
+            </div>
+            <input type="hidden" name="doctorEmail" th:value="${doctor.email}">
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- 스크립트 -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    flatpickr("#datePicker", {
+      locale: "ko",
+      dateFormat: "Y-m-d",
+      minDate: "today",
+      disableMobile: true,
+      mode: "multiple", // 💡 복수 선택 모드
+      disable: [
+        function(date) {
+          return (date.getDay() === 0 || date.getDay() === 6); // 주말 비활성화
+        }
+      ]
+    });
+  });
+
+  function validateForm() {
+    const checkboxes = document.querySelectorAll("input[name='timeSlots']:checked");
+    const dateInput = document.getElementById("datePicker").value;
+
+    if (!dateInput) {
+      alert("날짜를 선택해주세요.");
+      return false;
+    }
+
+    if (checkboxes.length === 0) {
+      alert("최소 하나 이상의 시간을 선택해주세요.");
+      return false;
+    }
+
+    return true;
+  }
+</script>
+
+</body>
+</html>

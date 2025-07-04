@@ -3,10 +3,7 @@ package THE_JEONG.Hospital.controller;
 import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.dto.DoctorDto;
 import THE_JEONG.Hospital.entity.*;
-import THE_JEONG.Hospital.repository.DepartmentRepository;
-import THE_JEONG.Hospital.repository.DoctorRepository;
-import THE_JEONG.Hospital.repository.ReservationRepository;
-import THE_JEONG.Hospital.repository.UserRepository;
+import THE_JEONG.Hospital.repository.*;
 import THE_JEONG.Hospital.service.DoctorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -15,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,6 +25,7 @@ public class DoctorController {
     private final DoctorService doctorService;
     private final DepartmentRepository departmentRepository;
     private final ReservationRepository reservationRepository;
+    private final AvailableScheduleRepository availableScheduleRepository;
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
@@ -141,5 +140,44 @@ public class DoctorController {
         model.addAttribute("reservations", reservations);
 
         return "doctors/reservation_List";
+    }
+
+    @GetMapping("/reservationAvailability")
+    public String showAvailabilityForm(Authentication authentication, Model model) {
+        if (authentication == null) return "redirect:/login";
+
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        Doctor doctor = doctorRepository.findByEmail(userDetails.getUsername());
+
+        List<AvailableSchedule> schedules = availableScheduleRepository.findByDoctorId(doctor.getId());
+
+        model.addAttribute("doctor", doctor);
+        model.addAttribute("schedules", schedules);
+        return "doctors/reservation_availability";
+    }
+
+    @PostMapping("/reservationAvailability")
+    public String handleAvailability(
+            @RequestParam List<String> dates,           // "2025-07-05", "2025-07-08" ...
+            @RequestParam(name = "timeSlots") List<String> timeSlots,
+            @RequestParam String doctorEmail,
+            Model model
+    ) {
+        Doctor doctor = doctorRepository.findByEmail(doctorEmail);
+
+        for (String dateStr : dates) {
+            LocalDate date = LocalDate.parse(dateStr);
+            for (String time : timeSlots) {
+                AvailableSchedule available = AvailableSchedule.builder()
+                        .date(date)
+                        .timeSlot(time)
+                        .doctor(doctor)
+                        .build();
+                availableScheduleRepository.save(available);
+            }
+
+        }
+
+        return "redirect:/myPage";
     }
 }
