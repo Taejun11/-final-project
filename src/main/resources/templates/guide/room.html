@@ -2,128 +2,199 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>병원 층 안내</title>
+    <title>층별 병원 안내</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
-            background-color: #f7f7f7;
-            margin: 0;
+            background-color: #f8f9fa;
             padding: 40px;
-            justify-content: center;
-            align-items: flex-start;
-            gap: 40px;
         }
-
         .main-content {
             display: flex;
             justify-content: center;
             align-items: flex-start;
             gap: 40px;
-            padding: 40px;
         }
-
         .map-image {
-            width: 1024px;
-            height: 1024px;
+            width: 600px;
+            height: auto;
             border-radius: 12px;
             box-shadow: 0 0 10px rgba(0,0,0,0.2);
         }
-
-        .card-container {
-            max-width: 600px;
-            min-width: 400px;
+        .map-wrapper {
             display: none;
-            flex-grow: 1;
         }
-
-        area {
-            cursor: pointer;
+        .card-container {
+            min-width: 400px;
+            max-width: 500px;
         }
     </style>
 </head>
 <body>
 
-<div th:replace="fragments/header :: header"></div>
-
-<div class="main-content" style="display: flex; justify-content: center; align-items: flex-start; gap: 40px; padding: 40px;">
-    <div class="map-wrapper">
-        <img src="/images/map.jpg" usemap="#hospitalMap" class="map-image" alt="병원 안내도">
-        <map name="hospitalMap">
-            <area shape="rect" coords="318,156,516,356" data-target="naegwa" alt="내과">
-            <area shape="rect" coords="632,369,893,600" data-target="oegwa" alt="외과">
-            <area shape="rect" coords="130,400,380,620" data-target="soa" alt="소아청소년과">
-            <area shape="rect" coords="470,650,710,880" data-target="jung" alt="정형외과">
-        </map>
-    </div>
-
-    <div class="card-container container" id="cardContainer"></div>
+<!-- 2단 메뉴 -->
+<div class="container mt-4">
+    <ul class="nav nav-pills justify-content-center mb-4">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false" onclick="showFloor(1)">1층</a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#" onclick="selectDept('내과')">내과</a></li>
+                <li><a class="dropdown-item" href="#" onclick="selectDept('외과')">외과</a></li>
+                <li><a class="dropdown-item" href="#" onclick="selectDept('소아청소년과')">소아청소년과</a></li>
+                <li><a class="dropdown-item" href="#" onclick="selectDept('정형외과')">정형외과</a></li>
+                <li><a class="dropdown-item" href="#" onclick="selectDept('재활의학과')">재활의학과</a></li>
+                <li><a class="dropdown-item" href="#" onclick="selectDept('산부인과')">산부인과</a></li>
+                <li><a class="dropdown-item" href="#" onclick="selectDept('신경과')">신경과</a></li>
+                <li><a class="dropdown-item" href="#" onclick="selectDept('이비인후과')">이비인후과</a></li>
+            </ul>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showFloor(2)">2층</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showFloor(3)">3층</a>
+        </li>
+    </ul>
 </div>
 
-<script>
-    const cardContainer = document.getElementById('cardContainer');
+<div class="main-content">
+    <!-- 지도 영역 -->
+    <div>
+        <div class="map-wrapper" id="floor1MapWrapper">
+            <img src="/images/floor1.jpg" usemap="#hospitalMap_1" class="map-image" alt="1층 안내도">
+            <map name="hospitalMap_1">
+                <area shape="rect" coords="318,156,516,356" alt="내과" onclick="selectDept('내과')">
+                <area shape="rect" coords="632,369,893,600" alt="외과" onclick="selectDept('외과')">
+                <area shape="rect" coords="130,400,380,620" alt="소아청소년과" onclick="selectDept('소아청소년과')">
+                <area shape="rect" coords="470,650,710,880" alt="정형외과" onclick="selectDept('정형외과')">
+            </map>
+        </div>
 
-    const cardTemplates = {
-        naegwa: `
-      <div class="row">
-        <div class="col-12 mb-3">
-          <div class="card">
-            <div class="card-body">
-              <h5 class="card-title">101 내과</h5>
-              <p class="card-text">감기, 고혈압, 당뇨 등 다양한 내과 진료를 제공합니다.</p>
-              <a href="#" class="btn btn-primary">자세히 보기</a>
-            </div>
-          </div>
+        <div class="map-wrapper" id="floor2MapWrapper">
+            <img src="/images/floor2.jpg" usemap="#hospitalMap_2" class="map-image" alt="2층 안내도">
+            <map name="hospitalMap_2">
+                <area shape="rect" coords="300,150,500,350" alt="재활의학과" onclick="selectDept('재활의학과')">
+                <area shape="rect" coords="550,400,750,600" alt="산부인과" onclick="selectDept('산부인과')">
+            </map>
         </div>
-      </div>`,
-        oegwa: `
-      <div class="row">
-        <div class="col-12 mb-3">
-          <div class="card">
-            <div class="card-body">
-              <h5 class="card-title">102 외과</h5>
-              <p class="card-text">외상, 수술 전후 진료, 치질, 탈장 등 외과 진료</p>
-              <a href="#" class="btn btn-primary">자세히 보기</a>
-            </div>
-          </div>
+
+        <div class="map-wrapper" id="floor3MapWrapper">
+            <img src="/images/floor3.jpg" usemap="#hospitalMap_3" class="map-image" alt="3층 안내도">
+            <map name="hospitalMap_3">
+                <area shape="rect" coords="350,200,550,400" alt="신경과" onclick="selectDept('신경과')">
+                <area shape="rect" coords="600,300,800,500" alt="이비인후과" onclick="selectDept('이비인후과')">
+            </map>
         </div>
-      </div>`,
-        soa: `
-      <div class="row">
-        <div class="col-12 mb-3">
-          <div class="card">
-            <div class="card-body">
-              <h5 class="card-title">103 소아청소년과</h5>
-              <p class="card-text">영유아 검진, 예방접종, 성장발달 상담 등 전문 진료</p>
-              <a href="#" class="btn btn-primary">진료 안내</a>
-            </div>
-          </div>
+    </div>
+
+    <!-- 오른쪽 카드 정보 -->
+    <div class="card-container" id="deptCardBox" style="display: none;">
+        <div class="mb-3">
+            <h5 id="selectedDeptTitle">[ 진료과 ] 의사 목록</h5>
         </div>
-      </div>`,
-        jung: `
-      <div class="row">
-        <div class="col-12 mb-3">
-          <div class="card">
-            <div class="card-body">
-              <h5 class="card-title">104 정형외과</h5>
-              <p class="card-text">골절, 관절염, 스포츠 손상 등 전문 치료를 제공합니다.</p>
-              <a href="#" class="btn btn-primary">진료 안내</a>
-            </div>
-          </div>
+        <div class="mb-3">
+            <p id="deptDescription" class="text-muted">진료과 설명이 여기에 표시됩니다.</p>
         </div>
-      </div>`
+        <div class="row row-cols-1 row-cols-md-2 g-4" id="doctorListBox"></div>
+    </div>
+</div>
+
+<!-- 스크립트 -->
+<script>
+    const deptData = {
+        "내과": {
+            desc: "내과는 소화기, 호흡기, 순환기 등 내과적 질환을 다룹니다.",
+            doctors: [
+                { name: "홍길동", position: "내과 전문의", img: "/images/doctor1.jpg", id: 1 },
+                { name: "김민지", position: "순환기 내과", img: "/images/doctor2.jpg", id: 2 }
+            ]
+        },
+        "외과": {
+            desc: "외과는 외상 및 장기 수술 등 외과적 치료를 수행합니다.",
+            doctors: [
+                { name: "이철수", position: "외과 전문의", img: "/images/doctor3.jpg", id: 3 }
+            ]
+        },
+        "소아청소년과": {
+            desc: "소아청소년의 질병 진료 및 예방접종을 담당합니다.",
+            doctors: []
+        },
+        "정형외과": {
+            desc: "뼈와 관절, 척추 질환을 다루는 진료과입니다.",
+            doctors: [
+                { name: "박하늘", position: "정형외과 전문의", img: "/images/doctor4.jpg", id: 4 }
+            ]
+        },
+        "재활의학과": {
+            desc: "재활치료 및 물리치료를 통해 기능 회복을 돕는 진료과입니다.",
+            doctors: []
+        },
+        "산부인과": {
+            desc: "산부인과는 여성 건강과 임신, 출산 관련 진료를 담당합니다.",
+            doctors: []
+        },
+        "신경과": {
+            desc: "신경계 질환(뇌졸중, 두통 등)을 진단하고 치료합니다.",
+            doctors: []
+        },
+        "이비인후과": {
+            desc: "귀, 코, 목의 질환을 진단하고 치료하는 진료과입니다.",
+            doctors: []
+        }
     };
 
-    document.querySelectorAll('area').forEach(area => {
-        area.addEventListener('click', function (e) {
-            e.preventDefault();
-            const targetKey = this.dataset.target;
-            cardContainer.innerHTML = cardTemplates[targetKey] || '';
-            cardContainer.style.display = 'block';
+    function showFloor(floor) {
+        const totalFloors = [1, 2, 3];
+        totalFloors.forEach(f => {
+            const el = document.getElementById(`floor${f}MapWrapper`);
+            if (el) el.style.display = (f === floor) ? "block" : "none";
         });
-    });
+        document.querySelectorAll('.nav-link').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.nav-link')[floor - 1].classList.add('active');
+        resetDept();
+    }
+
+    function selectDept(deptName) {
+        const data = deptData[deptName];
+        if (!data) return;
+
+        document.getElementById("selectedDeptTitle").textContent = `[ ${deptName} ] 진료과 의사 목록`;
+        document.getElementById("deptDescription").textContent = data.desc;
+
+        const listBox = document.getElementById("doctorListBox");
+        listBox.innerHTML = "";
+
+        if (data.doctors.length === 0) {
+            listBox.innerHTML = `<p class="text-muted">등록된 의료진이 없습니다.</p>`;
+        } else {
+            data.doctors.forEach(doc => {
+                const col = document.createElement("div");
+                col.className = "col";
+                col.innerHTML = `
+          <div class="card h-100 shadow-sm">
+            <img src="${doc.img}" class="card-img-top" alt="${doc.name}" onerror="this.src='/images/default-doctor.jpg'">
+            <div class="card-body">
+              <h5 class="card-title">${doc.name}</h5>
+              <p class="card-text mb-1">${doc.position}</p>
+              <p class="text-muted">${deptName}</p>
+              <a href="/doctors/${doc.id}" class="btn btn-primary btn-sm">프로필 보기</a>
+            </div>
+          </div>
+        `;
+                listBox.appendChild(col);
+            });
+        }
+
+        document.getElementById("deptCardBox").style.display = "block";
+    }
+
+    function resetDept() {
+        document.getElementById("deptCardBox").style.display = "none";
+    }
+
+    window.onload = () => showFloor(1);
 </script>
 
-<div th:replace="fragments/footer :: footer"></div>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
