@@ -14,4 +14,6 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     List<Doctor> findByNameContainingAndDepartment_NameContaining(String name, String departmentName);
 
     List<Doctor> findByDepartment_NameContaining(String department);
+
+    Doctor findByEmail(String email);
 }

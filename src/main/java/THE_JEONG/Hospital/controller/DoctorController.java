@@ -2,12 +2,10 @@ package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.dto.DoctorDto;
-import THE_JEONG.Hospital.entity.CustomUserDetails;
-import THE_JEONG.Hospital.entity.Department;
-import THE_JEONG.Hospital.entity.Doctor;
-import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.repository.DepartmentRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
+import THE_JEONG.Hospital.repository.ReservationRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.DoctorService;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +26,7 @@ public class DoctorController {
     private final DoctorRepository doctorRepository;
     private final DoctorService doctorService;
     private final DepartmentRepository departmentRepository;
+    private final ReservationRepository reservationRepository;
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
@@ -120,5 +119,27 @@ public class DoctorController {
         model.addAttribute("doctors", doctors);
         model.addAttribute("departmentList", departmentList);
         return "doctors/Search";
+    }
+
+    @GetMapping("/reservationList")
+    public String reservationList(Authentication authentication, Model model) {
+        if (authentication == null) return "redirect:/login";
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        User user = customUserDetails.getUser();
+
+        if (!user.getRole().equals(Role.D)) return "redirect:/doctors";
+
+        Doctor doctor = doctorRepository.findByEmail(user.getEmail());
+
+        if(doctor == null){
+            return "redirect:/";
+        }
+
+        List<Reservation> reservations = reservationRepository.findByDoctorId(doctor.getId());
+
+        model.addAttribute("reservations", reservations);
+
+        return "doctors/reservation_List";
     }
 }

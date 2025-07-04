@@ -18,25 +18,25 @@
     <div class="card-body">
       <h5 class="card-title">내 정보</h5>
 
-      <p class="card-text"><strong>이메일:</strong> <span th:text="${user.email}">user@email.com</span></p>
+      <p class="card-text"><strong>이메일:</strong> <span th:text="${user.email}"></span></p>
 
       <!-- 전화번호 (변경: "/"에서 "-"로) -->
       <p class="card-text"><strong>전화번호:</strong>
-        <span th:text="${user.phone}" >010-1234-5678</span>
+        <span th:text="${user.phone}" ></span>
       </p>
 
       <!-- 주소 (줄바꿈 처리) -->
       <p class="card-text"><strong>우편번호:</strong>
-        <span th:text="${addressParts[0]}">12345</span>
+        <span th:text="${addressParts[0]}"></span>
       </p>
       <p class="card-text"><strong>도로명주소:</strong>
-        <span th:text="${addressParts[1]}">서울시 강남구 1번지</span>
+        <span th:text="${addressParts[1]}"></span>
       </p>
       <p class="card-text"><strong>상세주소:</strong>
-        <span th:text="${addressParts[2]}">3층</span>
+        <span th:text="${addressParts[2]}"></span>
       </p>
       <p class="card-text"><strong>참고항목:</strong>
-        <span th:text="${addressParts[3]}">빌딩 A</span>
+        <span th:text="${addressParts[3]}"></span>
       </p>
 
       <div class="d-flex gap-2 mt-4">
@@ -48,9 +48,10 @@
         <a th:unless="${isSocialAccount}" href="/change_password" class="btn btn-outline-secondary w-100">비밀번호 변경</a>
       </div>
 
-      <!-- 의사만 볼 수 있는 버튼 -->
-      <div th:if="${user.role.toString() eq 'D'}">
-        <a class="btn btn-info" th:href="@{/doctors/new}">진료 예약 확인</a>
+      <div th:if="${user.role.toString() eq 'D'}" class="d-flex gap-2 mt-4">
+        <!-- 의사만 볼 수 있는 버튼 -->
+        <a class="btn btn-outline-secondary w-100" th:href="@{/doctors/reservationList}">진료 예약 확인</a>
+        <a class="btn btn-outline-secondary w-100" th:href="@{/doctors/reservationAvailability}">진료 가능일 설정</a>
       </div>
 
 <!--      관리자만 볼 수 있는 버튼-->
