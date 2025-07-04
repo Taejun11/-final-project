@@ -22,7 +22,7 @@
 
       <!-- 전화번호 (변경: "/"에서 "-"로) -->
       <p class="card-text"><strong>전화번호:</strong>
-        <span th:text="${#strings.replace(user.phone, '/', '-')}" >010-1234-5678</span>
+        <span th:text="${user.phone}" >010-1234-5678</span>
       </p>
 
       <!-- 주소 (줄바꿈 처리) -->

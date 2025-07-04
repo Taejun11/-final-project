@@ -250,7 +250,7 @@ public class AuthController {
         User user = userRepository.findByEmail(email);
 
         // 전화번호 분리
-        String[] phoneParts = (user.getPhone() != null) ? user.getPhone().split("/") : new String[]{"", "", ""};
+        String[] phoneParts = (user.getPhone() != null) ? user.getPhone().split("-") : new String[]{"", "", ""};
 
         // 주소 분리 (최대 4개 요소로 안전하게 초기화)
         String[] addressRaw = (user.getAddress() != null) ? user.getAddress().split("/") : new String[0];
