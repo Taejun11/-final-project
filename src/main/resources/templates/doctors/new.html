@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>의료진 등록</title>
@@ -26,246 +26,199 @@
     </style>
 </head>
 <body class="bg-light">
-    <div class="container mt-5 mb-5">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">의료진 등록</h4>
-            </div>
-            <div class="card-body">
-                <form id="doctorForm" method="post" action="/doctors/add" onsubmit="return mergePhoneAndAddress()" enctype="multipart/form-data">
+<div class="container mt-5 mb-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">의료진 등록</h4>
+        </div>
+        <div class="card-body">
+            <form id="doctorForm" method="post" th:action="@{/doctors/add}" onsubmit="return mergePhone()" enctype="multipart/form-data">
                 <div class="form-section-title">기본 정보</div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="name" class="form-label">이름</label>
-                            <input type="text" class="form-control" id="name" name="name" required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label d-block">성별</label>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="gender" id="male" value="남">
-                                <label class="form-check-label" for="male">남</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="gender" id="female" value="여">
-                                <label class="form-check-label" for="female">여</label>
-                            </div>
-                        </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">이름</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
                     </div>
 
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="birthDate" class="form-label">생년월일</label>
-                            <input type="date" class="form-control" id="birthDate" name="birthDate">
+                    <div class="col-md-6">
+                        <label class="form-label d-block">성별</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="gender" id="male" value="남">
+                            <label class="form-check-label" for="male">남</label>
                         </div>
-                        <div class="col-md-6">
-                            <label for="department" class="form-label">진료과</label>
-                            <select class="form-select" id="department" name="department" required>
-                                <option value="">진료과 선택</option>
-                                <option th:each="dept : ${departmentList}"
-                                        th:value="${dept.name}"
-                                        th:text="${dept.name}"
-                                        th:selected="${dept.name == selectedDept}">
-                                </option>
-                            </select>
-                        </div>
-
-
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="position" class="form-label">직책</label>
-                            <input type="text" class="form-control" id="position" name="position">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="email" class="form-label">이메일</label>
-                            <div class="input-group">
-                                <input type="email" class="form-control" id="email" name="email" required>
-                                <button type="button" class="btn btn-outline-secondary" onclick="checkEmail()">중복 확인</button>
-                            </div>
-                            <input type="hidden" id="emailChecked" value="false">
-                            <div id="emailCheckResult" class="form-text text-danger">이메일 중복 확인이 필요합니다.</div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="gender" id="female" value="여">
+                            <label class="form-check-label" for="female">여</label>
                         </div>
                     </div>
+                </div>
 
-                    <!-- 전화번호 -->
-                    <div class="mb-3">
-                        <label class="form-label">전화번호</label>
-                        <div class="d-flex gap-2">
-                            <input type="text" id="phone1" class="form-control only-number" maxlength="3" required>
-                            <input type="text" id="phone2" class="form-control only-number" maxlength="4" required>
-                            <input type="text" id="phone3" class="form-control only-number" maxlength="4" required>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="birthDate" class="form-label">생년월일</label>
+                        <input type="date" class="form-control" id="birthDate" name="birthDate">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="department" class="form-label">진료과</label>
+                        <select class="form-select" id="department" name="department" required>
+                            <option value="">진료과 선택</option>
+                            <option th:each="dept : ${departmentList}"
+                                    th:value="${dept.name}"
+                                    th:text="${dept.name}"
+                                    th:selected="${dept.name == selectedDept}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="position" class="form-label">직책</label>
+                        <input type="text" class="form-control" id="position" name="position">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">이메일</label>
+                        <div class="input-group">
+                            <input type="email" class="form-control" id="email" name="email" required>
+                            <button type="button" class="btn btn-outline-secondary" onclick="checkEmail()">중복 확인</button>
                         </div>
+                        <input type="hidden" id="emailChecked" value="false">
+                        <div id="emailCheckResult" class="form-text text-danger">이메일 중복 확인이 필요합니다.</div>
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label for="description" class="form-label">자기소개</label>
-                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                <div class="mb-3">
+                    <label class="form-label">전화번호</label>
+                    <div class="d-flex gap-2">
+                        <input type="text" id="phone1" class="form-control only-number" maxlength="3" required>
+                        <input type="text" id="phone2" class="form-control only-number" maxlength="4" required>
+                        <input type="text" id="phone3" class="form-control only-number" maxlength="4" required>
                     </div>
+                </div>
 
-                    <div class="form-section-title">주소 정보</div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">자기소개</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">주소</label>
-                        <div class="input-group mb-2">
-                            <input type="text" id="postcode" name="postcode" class="form-control" placeholder="우편번호" readonly>
-                            <button type="button" class="btn btn-outline-secondary" onclick="execDaumPostcode()">우편번호 찾기</button>
-                        </div>
-                        <input type="text" id="roadAddress" name="roadAddress" class="form-control mb-2" placeholder="도로명주소" readonly>
-                        <input type="text" id="detailAddress" name="detailAddress" class="form-control mb-2" placeholder="상세주소">
-                        <input type="text" id="extraAddress" name="extraAddress" class="form-control mb-2" placeholder="참고항목" readonly>
-                    </div>
+                <div class="mb-3">
+                    <label for="profileImageFile" class="form-label">프로필 이미지</label>
+                    <input type="file" class="form-control" id="profileImageFile" name="profileImageFile" accept="image/*">
+                    <img id="imagePreview" src="#" alt="미리보기" style="display: none;">
+                </div>
 
-                    <div class="mb-3">
-                        <label for="profileImageFile" class="form-label">프로필 이미지</label>
-                        <input type="file" class="form-control" id="profileImageFile" name="profileImageFile" accept="image/*">
-                        <img id="imagePreview" src="#" alt="미리보기" style="display: none;">
-                    </div>
+                <div class="text-end">
+                    <button type="submit" class="btn btn-primary">등록하기</button>
+                </div>
 
-                    <div class="text-end">
-                        <button type="submit" class="btn btn-primary">등록하기</button>
-                    </div>
-                    <!-- Hidden 필드 -->
-                    <input type="hidden" name="phone" id="fullPhone">
-                    <input type="hidden" name="address" id="fullAddress">
-                </form>
-            </div>
+                <!-- Hidden 필드 -->
+                <input type="hidden" name="phone" id="fullPhone">
+            </form>
         </div>
     </div>
+</div>
 
-    <!-- 다음 주소 API -->
-    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+    // 이미지 미리보기
+    document.getElementById("profileImageFile").addEventListener("change", function(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById("imagePreview");
 
-    <script>
-        //미리보기
-        document.getElementById("profileImageFile").addEventListener("change", function(event) {
-          const file = event.target.files[0];
-          const preview = document.getElementById("imagePreview");
-
-          if (file) {
+        if (file) {
             const reader = new FileReader();
             reader.onload = function(e) {
-              preview.src = e.target.result;
-              preview.style.display = "block";
-              preview.style.maxWidth = '150px';
-              preview.style.maxHeight = "150px";
-              preview.style.objectFit = "cover";
+                preview.src = e.target.result;
+                preview.style.display = "block";
+                preview.style.maxWidth = '150px';
+                preview.style.maxHeight = "150px";
+                preview.style.objectFit = "cover";
             };
             reader.readAsDataURL(file);
-          } else {
+        } else {
             preview.src = "";
             preview.style.display = "none";
-          }
-        });
-
-        function execDaumPostcode() {
-          new daum.Postcode({
-            oncomplete: function(data) {
-              let roadAddr = data.roadAddress;
-              let extraAddr = '';
-              if (data.bname && /[동|로|가]$/g.test(data.bname)) extraAddr += data.bname;
-              if (data.buildingName && data.apartment === 'Y') {
-                extraAddr += (extraAddr ? ', ' + data.buildingName : data.buildingName);
-              }
-              if (extraAddr) extraAddr = ' (' + extraAddr + ')';
-
-              document.getElementById("postcode").value = data.zonecode;
-              document.getElementById("roadAddress").value = roadAddr;
-              document.getElementById("extraAddress").value = extraAddr;
-            }
-          }).open();
         }
+    });
 
-        function mergePhoneAndAddress() {
-          const emailChecked = document.getElementById("emailChecked").value;
-          if (emailChecked !== "true") {
+    // 생년월일 제한
+    window.addEventListener('DOMContentLoaded', () => {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('birthDate').setAttribute('max', today);
+    });
+
+    // 숫자만 입력
+    document.querySelectorAll('.only-number').forEach(input => {
+        input.addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    });
+
+    // 전화번호 병합
+    function mergePhone() {
+        const emailChecked = document.getElementById("emailChecked").value;
+        if (emailChecked !== "true") {
             alert("이메일 중복 확인을 해주세요.");
             return false;
-          }
-
-          // 전화번호 병합
-          const p1 = document.getElementById("phone1").value;
-          const p2 = document.getElementById("phone2").value;
-          const p3 = document.getElementById("phone3").value;
-          document.getElementById("fullPhone").value = `${p1}-${p2}-${p3}`;
-
-          // 주소 병합
-          const postCode = document.getElementById("postcode").value;
-          const road = document.getElementById("roadAddress").value;
-          const detail = document.getElementById("detailAddress").value;
-          const extra = document.getElementById("extraAddress").value;
-          document.getElementById("fullAddress").value = `${postCode}/${road}/${detail}/${extra}`.trim();
-
-          return true;
         }
 
-        // 생년월일 오늘 이후 선택 못하도록
-        window.addEventListener('DOMContentLoaded', () => {
-          const today = new Date().toISOString().split('T')[0];
-          document.getElementById('birthDate').setAttribute('max', today);
-        });
+        const p1 = document.getElementById("phone1").value;
+        const p2 = document.getElementById("phone2").value;
+        const p3 = document.getElementById("phone3").value;
+        document.getElementById("fullPhone").value = `${p1}-${p2}-${p3}`;
+        return true;
+    }
 
-        // 숫자만 입력되게
-        document.querySelectorAll('.only-number').forEach(input => {
-          input.addEventListener('input', function () {
-            this.value = this.value.replace(/[^0-9]/g, '');
-          });
-        });
+    // 이메일 중복 확인
+    document.getElementById("email").addEventListener("input", function () {
+        document.getElementById("emailChecked").value = "false";
+        const resultDiv = document.getElementById("emailCheckResult");
+        resultDiv.textContent = "이메일 중복 확인이 필요합니다.";
+        resultDiv.classList.remove("text-success");
+        resultDiv.classList.add("text-danger");
+    });
 
-        document.getElementById("email").addEventListener("input", function () {
-          document.getElementById("emailChecked").value = "false";
-          const resultDiv = document.getElementById("emailCheckResult");
-          resultDiv.textContent = "이메일 중복 확인이 필요합니다.";
-          resultDiv.classList.remove("text-success");
-          resultDiv.classList.add("text-danger");
-        });
+    function checkEmail() {
+        const emailInput = document.getElementById("email");
+        const email = emailInput.value.trim();
+        const resultDiv = document.getElementById("emailCheckResult");
 
-        function checkEmail() {
-            const emailInput = document.getElementById("email");
-            const email = emailInput.value.trim();
-            const resultDiv = document.getElementById("emailCheckResult");
+        if (!email) {
+            resultDiv.textContent = "이메일을 입력해주세요.";
+            resultDiv.classList.remove("text-success");
+            resultDiv.classList.add("text-danger");
+            return;
+        }
 
-            // 이메일 입력 여부 확인
-            if (!email) {
-                resultDiv.textContent = "이메일을 입력해주세요.";
-                resultDiv.classList.remove("text-success");
-                resultDiv.classList.add("text-danger");
-                return;
-            }
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            resultDiv.textContent = "올바른 이메일 형식이 아닙니다.";
+            resultDiv.classList.remove("text-success");
+            resultDiv.classList.add("text-danger");
+            return;
+        }
 
-            // 이메일 형식 검사
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(email)) {
-                resultDiv.textContent = "올바른 이메일 형식이 아닙니다.";
-                resultDiv.classList.remove("text-success");
-                resultDiv.classList.add("text-danger");
-                return;
-            }
-
-            // 서버에 중복확인 요청
-            fetch(`/check_email?email=${encodeURIComponent(email)}`)
-                .then(res => res.text())
-                .then(status => {
-                    if (status === "duplicate") {
-                        resultDiv.textContent = "이미 사용 중인 이메일입니다.";
-                        resultDiv.classList.remove("text-success");
-                        resultDiv.classList.add("text-danger");
-                        document.getElementById("emailChecked").value = "false";
-                    } else {
-                        resultDiv.textContent = "사용 가능한 이메일입니다.";
-                        resultDiv.classList.remove("text-danger");
-                        resultDiv.classList.add("text-success");
-                        document.getElementById("emailChecked").value = "true";
-                    }
-                })
-                .catch(() => {
-                    resultDiv.textContent = "오류가 발생했습니다.";
+        fetch(`/check_email?email=${encodeURIComponent(email)}`)
+            .then(res => res.text())
+            .then(status => {
+                if (status === "duplicate") {
+                    resultDiv.textContent = "이미 사용 중인 이메일입니다.";
                     resultDiv.classList.remove("text-success");
                     resultDiv.classList.add("text-danger");
                     document.getElementById("emailChecked").value = "false";
-                });
-        }
-    </script>
+                } else {
+                    resultDiv.textContent = "사용 가능한 이메일입니다.";
+                    resultDiv.classList.remove("text-danger");
+                    resultDiv.classList.add("text-success");
+                    document.getElementById("emailChecked").value = "true";
+                }
+            })
+            .catch(() => {
+                resultDiv.textContent = "오류가 발생했습니다.";
+                resultDiv.classList.remove("text-success");
+                resultDiv.classList.add("text-danger");
+                document.getElementById("emailChecked").value = "false";
+            });
+    }
+</script>
 </body>
 </html>

@@ -8,20 +8,14 @@ import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.DepartmentRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
+import THE_JEONG.Hospital.service.DoctorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Controller
@@ -30,11 +24,8 @@ import java.util.stream.Collectors;
 public class DoctorController {
 
     private final DoctorRepository doctorRepository;
-    private final UserRepository userRepository;
+    private final DoctorService doctorService;
     private final DepartmentRepository departmentRepository;
-
-    private static final String UPLOAD_DIR = "src/main/resources/static/images/profile/";
-    private static final String ACCESS_PATH = "/images/profile/";
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
@@ -93,61 +84,16 @@ public class DoctorController {
         return "doctors/new";
     }
 
-    // ✅ 등록 처리
     @PostMapping("/add")
-    public String registerDoctor(
-            @ModelAttribute DoctorDto dto,
-            @RequestParam("profileImageFile") MultipartFile file,
-            Model model
-    ) {
-        String profileImagePath = null;
+    public String registerDoctor(DoctorDto doctorDto, @RequestParam("profileImageFile") MultipartFile profileImageFile) {
+        doctorDto.setProfileImageFile(profileImageFile);
 
-        if (file != null && !file.isEmpty()) {
-            try {
-                String originalFilename = file.getOriginalFilename();
-                String savedFileName = UUID.randomUUID() + "_" + originalFilename;
-                Path filePath = Paths.get(UPLOAD_DIR + savedFileName);
-                Files.copy(file.getInputStream(), filePath);
-                profileImagePath = ACCESS_PATH + savedFileName;
-            } catch (IOException e) {
-                model.addAttribute("error", "이미지 업로드 실패");
-                model.addAttribute("departmentList", departmentRepository.findAll());
-                return "doctors/new";
-            }
+        try {
+            doctorService.registerDoctor(doctorDto);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "error";
         }
-
-        // 🔍 진료과 엔티티 조회
-        Department dept = departmentRepository.findByName(dto.getDepartment());
-        if (dept == null) {
-            model.addAttribute("error", "존재하지 않는 진료과입니다.");
-            model.addAttribute("departmentList", departmentRepository.findAll());
-            return "doctors/new";
-        }
-
-        Doctor doctor = Doctor.builder()
-                .name(dto.getName())
-                .email(dto.getEmail())
-                .phone(dto.getPhone())
-                .department(dept)
-                .position(dto.getPosition())
-                .description(dto.getDescription())
-                .profileImage(profileImagePath)
-                .build();
-        doctorRepository.save(doctor);
-
-        User user = User.builder()
-                .name(dto.getName())
-                .email(dto.getEmail())
-                .phone(dto.getPhone())
-                .address(dto.getAddress())
-                .gender(dto.getGender())
-                .birthDate(LocalDate.parse(dto.getBirthDate()))
-                .role(Role.D)
-                .createdAt(LocalDateTime.now())
-                .password("doctor1234") // 🔒 암호화 권장
-                .build();
-        userRepository.save(user);
-
         return "redirect:/doctors";
     }
 
