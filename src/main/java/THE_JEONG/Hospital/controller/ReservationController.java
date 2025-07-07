@@ -55,7 +55,9 @@ public class ReservationController {
                 LocalDate.parse(dto.getDate()),
                 dto.getTime(),
                 doctor,
-                user
+                user,
+                dto.getDepartment()  // <<--- 여기 추가
+
         );
 
         return Map.of("status", "success");
