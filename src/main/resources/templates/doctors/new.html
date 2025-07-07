@@ -28,6 +28,9 @@
 <body class="bg-light">
 <div th:replace="fragments/header :: header"></div>
 <div class="container mt-5 mb-5">
+    <div th:if="${param.error} == 'missingImage'" class="alert alert-danger" role="alert">
+        프로필 이미지를 등록해주세요.
+    </div>
     <div class="card shadow">
         <div class="card-header bg-primary text-white">
             <h4 class="mb-0">의료진 등록</h4>
@@ -172,6 +175,13 @@
     });
 
     function validateForm() {
+        // 이메일 중복 체크 확인
+        const emailChecked = document.getElementById("emailChecked").value;
+        if (emailChecked !== "true") {
+            alert("이메일 중복 확인을 해주세요.");
+            return false;
+        }
+
         // 전화번호 병합
         const p1 = document.getElementById("phone1").value;
         const p2 = document.getElementById("phone2").value;

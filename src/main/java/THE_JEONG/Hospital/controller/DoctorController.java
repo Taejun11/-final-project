@@ -93,6 +93,10 @@ public class DoctorController {
 
     @PostMapping("/add")
     public String registerDoctor(DoctorDto doctorDto, @RequestParam("profileImageFile") MultipartFile profileImageFile) {
+        if(profileImageFile == null || profileImageFile.isEmpty()){
+            return "redirect:/doctors/add?error=missingImage";
+        }
+
         doctorDto.setProfileImageFile(profileImageFile);
 
         try {
@@ -184,12 +188,46 @@ public class DoctorController {
 
         return "redirect:/myPage";
     }
-    @GetMapping("/{id}/disable-dates")
-    @ResponseBody
-    public List<String> getDisableDates(@PathVariable Long id) {
-        List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
-        return schedules.stream()
-                .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
-                .toList();
+  
+@GetMapping("/{id}/disable-dates")
+@ResponseBody
+public List<String> getDisableDates(@PathVariable Long id) {
+  List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
+    return schedules.stream()
+    .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
+    .toList();
+}
+
+    @GetMapping("/manage")
+    public String manageDoctors(Authentication authentication, Model model) {
+        // 1. 로그인 여부 확인
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+
+        // 2. 사용자 정보 가져오기
+        Object principal = authentication.getPrincipal();
+        if (!(principal instanceof CustomUserDetails customUserDetails)) {
+            return "redirect:/login";
+        }
+
+        User user = customUserDetails.getUser();
+
+        // 3. 관리자 권한 확인
+        if (!user.getRole().equals(Role.A)) {
+            return "redirect:/access-denied"; // 또는 "redirect:/doctors"
+        }
+
+        // 4. 전체 의사 리스트 조회
+        List<Doctor> doctors = doctorRepository.findAll();
+        model.addAttribute("doctors", doctors);
+
+        return "doctors/manage";
+    }
+
+    @PostMapping("/delete/{id}")
+    public String deleteDoctor(@PathVariable Long id) {
+        doctorService.deleteDoctorById(id);
+        return "redirect:/doctors";
     }
 }
