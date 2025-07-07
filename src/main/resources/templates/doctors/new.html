@@ -122,19 +122,36 @@
 <script>
     // 이미지 미리보기
     document.getElementById("profileImageFile").addEventListener("change", function(event) {
-        const file = event.target.files[0];
-        const preview = document.getElementById("imagePreview");
+    const file = event.target.files[0];
+    const preview = document.getElementById("imagePreview");
+    const maxWidth = 150;
+    const maxHeight = 150;
 
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                preview.style.display = "block";
-                preview.style.maxWidth = '150px';
-                preview.style.maxHeight = "150px";
-                preview.style.objectFit = "cover";
+    if (file) {
+            const img = new Image();
+            img.src = URL.createObjectURL(file);
+
+            img.onload = function () {
+                if (img.width > maxWidth || img.height > maxHeight) {
+                    alert(`이미지 크기가 너무 큽니다. 최대 ${maxWidth}x${maxHeight}px 이하로 업로드해주세요.`);
+                    event.target.value = '';  // 입력 초기화
+                    preview.src = "";
+                    preview.style.display = "none";
+                } else {
+                    // 조건 통과 시 미리보기 표시
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        preview.src = e.target.result;
+                        preview.style.display = "block";
+                        preview.style.maxWidth = maxWidth + 'px';
+                        preview.style.maxHeight = maxHeight + "px";
+                        preview.style.objectFit = "cover";
+                    };
+                    reader.readAsDataURL(file);
+                }
+
+                URL.revokeObjectURL(img.src); // 메모리 해제
             };
-            reader.readAsDataURL(file);
         } else {
             preview.src = "";
             preview.style.display = "none";
