@@ -229,23 +229,32 @@
     </header>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            const dropdowns = document.querySelectorAll(".dropdown-mega");
+         const dropdowns = document.querySelectorAll(".dropdown-mega");
+         let openDropdown = null;
+         let timeout;
 
-            dropdowns.forEach(dropdown => {
-                const menu = dropdown.querySelector(".dropdown-menu");
-                let timeout;
+         dropdowns.forEach(dropdown => {
+             dropdown.addEventListener("mouseenter", () => {
+                 clearTimeout(timeout);
 
-                dropdown.addEventListener("mouseenter", () => {
-                    clearTimeout(timeout);
-                    dropdown.classList.add("show");
-                });
+                 // 이전 열려있는 메뉴 닫기
+                 if (openDropdown && openDropdown !== dropdown) {
+                     openDropdown.classList.remove("show");
+                 }
 
-                dropdown.addEventListener("mouseleave", () => {
-                    timeout = setTimeout(() => {
-                        dropdown.classList.remove("show");
-                    });
-                });
-            });
-        });
+                 dropdown.classList.add("show");
+                 openDropdown = dropdown;
+             });
+
+             dropdown.addEventListener("mouseleave", () => {
+                 timeout = setTimeout(() => {
+                     dropdown.classList.remove("show");
+                     openDropdown = null;
+                 }, 200);
+             });
+         });
+     });
+
     </script>
+
 </div>
