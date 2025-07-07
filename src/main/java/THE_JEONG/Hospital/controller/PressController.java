@@ -28,6 +28,8 @@ public class PressController {
     @GetMapping("/press")
     public String list(@RequestParam(defaultValue = "0") int page,
                        @PageableDefault(size = 10, sort = "publishedDate", direction = Sort.Direction.DESC) Pageable pageable,
+                       @RequestParam(required = false) String searchType,
+                       @RequestParam(required = false) String keyword,
                        Model model, Authentication authentication) {
 
         if (page < 0) {
@@ -41,13 +43,20 @@ public class PressController {
                 authentication.getAuthorities().stream()
                         .anyMatch(auth -> auth.getAuthority().equals("ROLE_A"));
 
-        if (isAdmin) {
-            pressPage = pressService.getPagedPress(pageable); // deleted 포함 전체
+        if (searchType != null && keyword != null && !keyword.isBlank()) {
+            pressPage = pressService.searchPress(searchType, keyword, pageable, isAdmin);
         } else {
-            pressPage = pressService.getAllPress(pageable); // deleted = false만
+            if (isAdmin) {
+                pressPage = pressService.getPagedPress(pageable);
+            } else {
+                pressPage = pressService.getAllPress(pageable);
+            }
         }
 
+
         model.addAttribute("pressPage", pressPage);
+        model.addAttribute("searchType", searchType);
+        model.addAttribute("keyword", keyword);
         return "board/press";
     }
 
