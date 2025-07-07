@@ -76,11 +76,46 @@ public class ReservationService {
         List<Reservation> reservations = reservationRepository.findByDoctorIdAndDate(doctorId, date);
         Map<String, Integer> times = new HashMap<>();
         for (Reservation r : reservations) {
-            times.put(r.getTime(), times.getOrDefault(r.getTime(), 0) + 1);
+            // "10:00:00" → "10:00" 로 변환
+            String formattedTime = r.getTime().substring(0, 5);
+            times.put(formattedTime, times.getOrDefault(formattedTime, 0) + 1);
         }
 
         return Map.of("disabled", false, "times", times);
     }
 
+
+
+    public boolean isFullyBooked(LocalDate date, Long doctorId) {
+        // 하루 예약 가능한 총 타임 수 기준
+        int maxTimeSlots = 1;
+
+        int currentReservations = reservationRepository.countByDoctorIdAndDate(doctorId, date);
+        return currentReservations >= maxTimeSlots;
+    }
+
+    public List<String> getFullyBookedDates(Long doctorId) {
+        LocalDate today = LocalDate.now();
+        LocalDate end = today.plusMonths(1);
+
+        Doctor doctor = doctorRepository.findById(doctorId).orElse(null);
+        if (doctor == null) return List.of();
+
+        List<String> fullDates = new java.util.ArrayList<>();
+        for (LocalDate date = today; !date.isAfter(end); date = date.plusDays(1)) {
+            // 휴무일은 제외
+            if (disableScheduleRepository.existsByDoctorAndDate(doctor, date)) continue;
+
+            if (isFullyBooked(date, doctorId)) {
+                fullDates.add(date.toString()); // "yyyy-MM-dd"
+            }
+        }
+        return fullDates;
+    }
+
+
+    public boolean existsByDoctorAndDateTime(Doctor doctor, LocalDate date, String time) {
+        return reservationRepository.existsByDoctorAndDateAndTime(doctor, date, time);
+    }
 
 }

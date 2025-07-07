@@ -53,9 +53,7 @@
 <input type="hidden" id="initialDoctorName" th:value="${doctorName}" />
 <input type="hidden" id="initialDoctorImage" th:value="${doctorImage}" />
 
-
 <div class="container py-4">
-    <!-- Step Header -->
     <div class="step-header rounded-top">
         <div class="step-box selected" id="step1">진료과 선택<br><span id="selectedDept">-</span>
             <button class="btn btn-light btn-sm" onclick="resetStep(1)">수정</button>
@@ -68,7 +66,6 @@
         </div>
     </div>
 
-    <!-- Main Content -->
     <div id="content" class="card-box"></div>
 </div>
 
@@ -80,6 +77,7 @@
       dept: '',
       doctorId: '',
       doctorName: '',
+      doctorImage: '',
       date: '',
       time: ''
     };
@@ -88,8 +86,14 @@
 
     function resetStep(step) {
       if (step <= 1) selected.dept = '';
-      if (step <= 2) selected.doctorId = '', selected.doctorName = '';
-      if (step <= 3) selected.date = '', selected.time = '';
+      if (step <= 2) {
+        selected.doctorId = '';
+        selected.doctorName = '';
+      }
+      if (step <= 3) {
+        selected.date = '';
+        selected.time = '';
+      }
       render();
     }
 
@@ -102,13 +106,15 @@
       if (!selected.dept) return renderDepartments();
       if (!selected.doctorId) return renderDoctors();
       if (!selected.date) return renderDateTime();
-      if (!selected.time) return; // 시간 선택은 loadTimeSlots() 내에서 처리됨
+      if (!selected.time) return;
       renderConfirm();
     }
 
     function renderDepartments() {
-      content.innerHTML = `<h5>진료과를 선택하세요</h5><div class="row row-cols-2 g-2" id="deptContainer"></div>`;
-
+      content.innerHTML = `
+        <h5>진료과를 선택하세요</h5>
+        <div class="row row-cols-2 g-2" id="deptContainer"></div>
+      `;
       fetch('/departments/all')
         .then(res => res.json())
         .then(data => {
@@ -130,18 +136,18 @@
     }
 
     function renderDoctors() {
-      content.innerHTML = `<h5>${selected.dept} 의료진 선택</h5><div class="row row-cols-1 row-cols-md-3 g-4" id="doctorGrid"></div>`;
-
+      content.innerHTML = `
+        <h5>${selected.dept} 의료진 선택</h5>
+        <div class="row row-cols-1 row-cols-md-3 g-4" id="doctorGrid"></div>
+      `;
       fetch(`/doctors/by-department?department=${selected.dept}`)
         .then(res => res.json())
         .then(data => {
           const grid = document.getElementById('doctorGrid');
           grid.innerHTML = data.map(doc => `
             <div class="col">
-              <div class="border rounded p-3 d-flex doctor-card h-100" onclick="selectDoctor('${doc.id}', '${doc.name}')" style="cursor:pointer; background:white;">
-                <img src="${doc.profileImage || '/images/default-doctor.jpg'}"
-                     alt="${doc.name}"
-                     onerror="this.src='/images/default-doctor.jpg'">
+              <div class="border rounded p-3 d-flex doctor-card h-100" onclick="selectDoctor('${doc.id}', '${doc.name}', '${doc.profileImage || ''}')" style="cursor:pointer; background:white;">
+                <img src="${doc.profileImage || '/images/default-doctor.jpg'}" alt="${doc.name}" onerror="this.src='/images/default-doctor.jpg'">
                 <div style="font-size: 0.9rem;">
                   <p class="mb-1"><strong>이름:</strong> ${doc.name}</p>
                   <p class="mb-1"><strong>진료과:</strong> ${selected.dept}</p>
@@ -157,55 +163,49 @@
         });
     }
 
-    function selectDoctor(id, name) {
+    function selectDoctor(id, name, image) {
       selected.doctorId = id;
       selected.doctorName = name;
+      selected.doctorImage = image;
       render();
     }
 
- function renderDateTime() {
-  content.innerHTML = `
-    <h5>예약 날짜 선택</h5>
-    <input type="text" id="datePicker" class="form-control mb-3" placeholder="날짜 선택">
-    <h5>시간 선택</h5>
-    <div id="timeSlots" class="row row-cols-3 g-2"></div>
-  `;
+    function renderDateTime() {
+      content.innerHTML = `
+        <h5>예약 날짜 선택</h5>
+        <input type="text" id="datePicker" class="form-control mb-3" placeholder="날짜 선택">
+        <h5>시간 선택</h5>
+        <div id="timeSlots" class="row row-cols-3 g-2"></div>
+      `;
 
-  fetch(`/doctors/${selected.doctorId}/disable-dates`)
-    .then(res => res.json())
-    .then(disabledDates => {
-      setTimeout(() => {
-        flatpickr("#datePicker", {
-          locale: "ko",
-          minDate: "today",
-          dateFormat: "Y-m-d",
-              disable: disabledDates,
-              onDayCreate: function(_, __, ___, dayElem) {
-<!--              날짜 보정-->
-               const kstDateObj = new Date(dayElem.dateObj.getTime() + 9 * 60 * 60 * 1000);
-  const date = kstDateObj.toISOString().split("T")[0];
-                if (disabledDates.includes(date)) {
-                  dayElem.setAttribute("title", "의사 휴가입니다");
-                  dayElem.style.backgroundColor = "#f8d7da";
-                  dayElem.style.color = "#721c24";
-                  dayElem.style.cursor = "not-allowed";
-                }
-              },
-          onChange: function(selectedDates, dateStr) {
-            // 타임존 이슈 보정
-            const jsDate = selectedDates[0];
-            const localISODate = new Date(jsDate.getTime() - jsDate.getTimezoneOffset() * 60000)
-              .toISOString()
-              .split("T")[0];
-
-            selected.date = localISODate;
-            loadTimeSlots();
-          }
+      fetch(`/doctors/${selected.doctorId}/disable-dates`)
+        .then(res => res.json())
+        .then(disabledDates => {
+          flatpickr("#datePicker", {
+            locale: "ko",
+            minDate: "today",
+            dateFormat: "Y-m-d",
+            disable: disabledDates,
+            onDayCreate: function(_, __, ___, dayElem) {
+              const kstDateObj = new Date(dayElem.dateObj.getTime() + 9 * 60 * 60 * 1000);
+              const date = kstDateObj.toISOString().split("T")[0];
+              if (disabledDates.includes(date)) {
+                dayElem.setAttribute("title", "의사 휴가입니다");
+                dayElem.style.backgroundColor = "#f8d7da";
+                dayElem.style.color = "#721c24";
+                dayElem.style.cursor = "not-allowed";
+              }
+            },
+            onChange: function(selectedDates) {
+              const jsDate = selectedDates[0];
+              const localISODate = new Date(jsDate.getTime() - jsDate.getTimezoneOffset() * 60000)
+                .toISOString().split("T")[0];
+              selected.date = localISODate;
+              loadTimeSlots();
+            }
+          });
         });
-      }, 0);
-    });
-}
-
+    }
 
     function generateTimeSlots() {
       const slots = [];
@@ -242,7 +242,6 @@
           times.forEach(time => {
             const reserved = reservedTimes[time] || 0;
             const selectedDateTime = new Date(`${selected.date}T${time}:00`);
-
             const btn = document.createElement('button');
             btn.className = 'btn time-btn me-2 mb-2';
 
@@ -271,9 +270,11 @@
 
     function renderConfirm() {
       const name = document.getElementById('sessionUserName')?.value || '고객';
+      const profileImg = selected.doctorImage || '/images/default-doctor.jpg';
+
       content.innerHTML = `
         <div class="text-center">
-          <img src="/images/stethoscope.png" width="60" class="mb-3"/>
+          <img src="${profileImg}" width="100" height="120" class="mb-3 rounded" onerror="this.src='/images/default-doctor.jpg'"/>
           <h5><strong>${name}님</strong><br>
           <span class="text-primary">${selected.date} ${selected.time} ${selected.dept} ${selected.doctorName} 교수</span><br>
           진료예약 하시겠습니까?</h5>
@@ -281,50 +282,48 @@
         </div>
       `;
     }
-function submitReservation() {
-  fetch('/reservation', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      date: selected.date,
-      time: selected.time,
-      doctorId: selected.doctorId,
-      department: selected.dept
-    })
-  })
-    .then(res => res.json())
-    .then(data => {
-      if (data.status === 'success') {
-        const name = document.getElementById('sessionUserName')?.value || '';
-        window.location.href =
-          `/reservation/complete?name=${encodeURIComponent(name)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}`;
-      } else if (data.status === 'already_reserved') {
-        content.innerHTML = `
-          <div class="text-center text-danger">
-            <h5>이미 예약된 시간입니다.</h5>
-            <p>다른 시간을 선택해 주세요.</p>
-            <button class="btn btn-outline-primary mt-2" onclick="resetStep(3)">시간 다시 선택</button>
-          </div>
-        `;
-      } else {
-        alert("예약 처리 중 오류가 발생했습니다.");
-      }
-    })
-    .catch(() => {
-      alert("서버와 통신 중 문제가 발생했습니다.");
-    });
-}
 
+    function submitReservation() {
+      fetch('/reservation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: selected.date,
+          time: selected.time,
+          doctorId: selected.doctorId,
+          department: selected.dept
+        })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'success') {
+            const name = document.getElementById('sessionUserName')?.value || '';
+            window.location.href = `/reservation/complete?name=${encodeURIComponent(name)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}`;
+          } else if (data.status === 'already_reserved') {
+            content.innerHTML = `
+              <div class="text-center text-danger">
+                <h5>이미 예약된 시간입니다.</h5>
+                <p>다른 시간을 선택해 주세요.</p>
+                <button class="btn btn-outline-primary mt-2" onclick="resetStep(3)">시간 다시 선택</button>
+              </div>
+            `;
+          } else {
+            alert("예약 처리 중 오류가 발생했습니다.");
+          }
+        })
+        .catch(() => {
+          alert("서버와 통신 중 문제가 발생했습니다.");
+        });
+    }
 
-    // ✅ URL 파라미터 기반 초기값 설정
     window.addEventListener('DOMContentLoaded', () => {
       selected.dept = document.getElementById('initialDept')?.value || '';
       selected.doctorId = document.getElementById('initialDoctorId')?.value || '';
       selected.doctorName = document.getElementById('initialDoctorName')?.value || '';
+      selected.doctorImage = document.getElementById('initialDoctorImage')?.value || '';
       render();
     });
 </script>
-
 
 </body>
 </html>

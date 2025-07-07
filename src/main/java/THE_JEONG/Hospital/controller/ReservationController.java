@@ -11,6 +11,7 @@ import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.ReservationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
@@ -69,6 +70,11 @@ public class ReservationController {
                 Integer.parseInt(parts[1]),
                 Integer.parseInt(parts[2])
         );
+
+        // ✅ 여기에서 중복 체크
+        if (reservationService.existsByDoctorAndDateTime(doctor, date, dto.getTime())) {
+            return Map.of("status", "already_reserved");
+        }
 
         reservationService.reserveWithDoctorAndTime(
                 date,
@@ -157,7 +163,6 @@ public class ReservationController {
 
         return response;
     }
-
     @GetMapping("/reservation/complete")
     public String reservationCompletePage(
             @RequestParam String name,
@@ -165,6 +170,7 @@ public class ReservationController {
             @RequestParam String time,
             @RequestParam String department,
             @RequestParam String doctorName,
+            @RequestParam(required = false) String doctorImage,  // ✅ 추가
             Model model
     ) {
         model.addAttribute("name", name);
@@ -172,6 +178,15 @@ public class ReservationController {
         model.addAttribute("time", time);
         model.addAttribute("department", department);
         model.addAttribute("doctorName", doctorName);
+        model.addAttribute("doctorImage", doctorImage); // ✅ 전달
         return "reservationComplete";
     }
+
+    @GetMapping("/reservation/doctor-full-dates")
+    public ResponseEntity<List<String>> getDoctorFullDates(@RequestParam Long doctorId) {
+        List<String> fullDates = reservationService.getFullyBookedDates(doctorId);
+        return ResponseEntity.ok(fullDates);
+    }
+
+
 }
