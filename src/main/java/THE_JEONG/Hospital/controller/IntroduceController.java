@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
 
@@ -26,13 +27,17 @@ public class IntroduceController {
     @GetMapping(value = "/guide/parking")
     public String parking() { return "guide/parking"; }
 
+    @GetMapping("/api/doctors")
+    @ResponseBody
+    public List<Doctor> getDoctorsByDepartment(@RequestParam String department) {
+        return doctorRepository.findByDepartment_Name(department);
+    }
+
+
     @GetMapping(value = "/guide/room")
-    public String hospitalMap(@RequestParam(required = false) String department, Model model) {
-        List<Doctor> doctors = (department != null)
-                ? doctorRepository.findByDepartment_NameContaining(department)
-                : doctorRepository.findAll();
+    public String hospitalMap(Model model) {
+        List<Doctor> doctors = doctorRepository.findAll();
         model.addAttribute("doctors", doctors);
-        model.addAttribute("selectedDept", department);
         model.addAttribute("departmentList", departmentRepository.findAll()); // 선택 필터용
         return "guide/room";
     }
