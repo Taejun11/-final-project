@@ -37,4 +37,8 @@ public class QnAService {
     public QnA findById(Integer qnaId) {
         return qnaRepository.findById(qnaId).orElseThrow(() -> new IllegalArgumentException("유효하지 않은 QnA 아이디입니다."));
     }
+//    모든 qna를 리스트 형식으로 받아오기
+    public List<QnA> findAll() {
+        return qnaRepository.findAll();
+    }
 }

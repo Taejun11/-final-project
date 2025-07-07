@@ -11,7 +11,7 @@
 <!-- qnaWrite 폼 시작 -->
 <div class="container mt-5 mb-5">
     <h2 class="mb-4">1:1 문의 작성</h2>
-    <form th:action="@{/guide/qnaWrite}" th:object="${qnaForm}" method="post">
+    <form th:action="@{/guide/qnaWrite}" th:object="${qnaForm}" method="post" enctype="multipart/form-data">
         <!-- 제목 + 문의 분류 드롭다운 -->
         <div class="row mb-3">
             <!-- 제목 입력 -->
@@ -38,6 +38,11 @@
             <label for="content" class="form-label">내용</label>
             <textarea th:field="*{content}" class="form-control" id="content" rows="6" placeholder="문의 내용을 입력하세요"
                       required></textarea>
+        </div>
+<!--        파일 첨부-->
+        <div class="mb-3">
+            <label for="file" class="form-label">첨부 파일</label>
+            <input type="file" name="file" class="form-control" id="file">
         </div>
 
         <!-- 제출 버튼 -->
