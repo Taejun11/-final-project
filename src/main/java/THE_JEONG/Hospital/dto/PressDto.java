@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
@@ -18,6 +19,7 @@ public class PressDto {
     private String mediaName;       // 보도기관
     private String title;           // 기사 제목
     private String link;            // 기사 링크 (URL)
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate publishedDate; // 보도일자
     private boolean deleted;
 
