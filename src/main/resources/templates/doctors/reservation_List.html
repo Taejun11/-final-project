@@ -7,69 +7,52 @@
 </head>
 <body class="bg-light">
   <div th:replace="fragments/header :: header"></div>
-    <div class="container mt-5 pt-5">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="mb-0">나의 진료 예약 목록</h2>
-        <a href="/" class="btn btn-outline-secondary">홈으로</a>
-      </div>
-
-      <!-- 예약이 없을 때 -->
-      <div th:if="${#lists.isEmpty(reservations)}" class="alert alert-warning text-center shadow-sm">
-        현재 등록된 진료 예약이 없습니다.
-      </div>
-
-      <!-- 예약 목록 -->
-      <div th:unless="${#lists.isEmpty(reservations)}" class="table-responsive shadow-sm rounded">
-        <table class="table table-hover align-middle">
-          <thead class="table-primary text-center">
-          <tr>
-            <th scope="col">날짜</th>
-            <th scope="col">시간</th>
-            <th scope="col">환자 이름</th>
-            <th scope="col">진료과</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr th:each="res : ${reservations}" class="text-center">
-            <td>
-              <span class="badge bg-light text-dark fs-6 px-3 py-2" th:text="${res.date}"></span>
-            </td>
-            <td>
-              <span class="text-primary fw-semibold" th:text="${res.time}"></span>
-            </td>
-            <td th:text="${res.user.name}"></td>
-            <td>
-              <span class="badge bg-info text-dark px-3 py-2" th:text="${res.department}"></span>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
-      <!-- 검색 폼 -->
-      <form th:action="@{/reservations}" method="get" class="d-flex justify-content-between mb-4">
-        <div class="d-flex gap-3">
-          <input type="text" name="patientName" class="form-control" placeholder="환자명으로 검색" th:value="${param.patientName}">
-          <input type="date" name="date" class="form-control" th:value="${param.date}">
-        </div>
-        <button type="submit" class="btn btn-outline-primary">검색</button>
-      </form>
-      <!-- 페이징 -->
-      <div th:if="${reservations.totalPages > 1}" class="d-flex justify-content-center mt-4">
-        <ul class="pagination">
-          <li class="page-item" th:class="${reservations.pageable.pageNumber == 0} ? 'disabled' : ''">
-            <a class="page-link" th:href="@{/reservations(page=${reservations.number - 1}, patientName=${param.patientName}, date=${param.date})}">&laquo;</a>
-          </li>
-
-          <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, reservations.totalPages - 1)}" th:class="${pageNum == reservations.pageable.pageNumber} ? 'active' : ''">
-            <a class="page-link" th:href="@{/reservations(page=${pageNum}, patientName=${param.patientName}, date=${param.date})}" th:text="${pageNum + 1}"></a>
-          </li>
-
-          <li class="page-item" th:class="${reservations.pageable.pageNumber == reservations.totalPages - 1} ? 'disabled' : ''">
-            <a class="page-link" th:href="@{/reservations(page=${reservations.number + 1}, patientName=${param.patientName}, date=${param.date})}">&raquo;</a>
-          </li>
-        </ul>
-      </div>
+  <div class="container mt-5 pt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="mb-0">나의 진료 예약 목록</h2>
+      <a href="/" class="btn btn-outline-secondary">홈으로</a>
     </div>
+
+    <!-- 검색 폼 -->
+    <form method="get" class="d-flex mb-4">
+      <input type="date" name="searchDate" class="form-control me-2" placeholder="날짜 검색">
+      <input type="text" name="searchName" class="form-control me-2" placeholder="환자 이름 검색">
+      <button type="submit" class="btn btn-primary">검색</button>
+    </form>
+
+    <!-- 예약이 없을 때 -->
+    <div th:if="${#lists.isEmpty(reservations)}" class="alert alert-warning text-center shadow-sm">
+      현재 등록된 진료 예약이 없습니다.
+    </div>
+
+    <!-- 예약 목록 -->
+    <div th:unless="${#lists.isEmpty(reservations)}" class="table-responsive shadow-sm rounded">
+      <table class="table table-hover align-middle">
+        <thead class="table-primary text-center">
+        <tr>
+          <th scope="col">날짜</th>
+          <th scope="col">시간</th>
+          <th scope="col">환자 이름</th>
+          <th scope="col">진료과</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="res : ${reservations}" class="text-center">
+          <td>
+            <span class="badge bg-light text-dark fs-6 px-3 py-2" th:text="${res.date}"></span>
+          </td>
+          <td>
+            <span class="text-primary fw-semibold" th:text="${res.time}"></span>
+          </td>
+          <td th:text="${res.user.name}"></td>
+          <td>
+            <span class="badge bg-info text-dark px-3 py-2" th:text="${res.department}"></span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
   <div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>

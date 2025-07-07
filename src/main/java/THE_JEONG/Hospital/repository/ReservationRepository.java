@@ -18,7 +18,5 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByDoctorId(Long doctorId);
 
-    Page<Reservation> findByUserNameContaining(String patientName, Pageable pageable);
-
-    Page<Reservation> findByDate(String date, Pageable pageable);
+    List<Reservation> findByDoctorIdAndUserNameContaining(Long id, String searchName);
 }
