@@ -30,12 +30,23 @@ public class ReservationController {
     private final DisableScheduleRepository disableScheduleRepository;
 
     @GetMapping("/reservation")
-    public String reservationPage(Model model, Authentication authentication) {
+    public String reservationPage(
+            @RequestParam(required = false) String dept,
+            @RequestParam(required = false) Long doctorId,
+            @RequestParam(required = false) String doctorName,
+            Model model,
+            Authentication authentication
+    ) {
         String email = extractEmail(authentication);
         if (email == null) return "redirect:/login";
 
         User user = userRepository.findByEmail(email);
         model.addAttribute("user", user);
+
+        model.addAttribute("dept", dept);
+        model.addAttribute("doctorId", doctorId);
+        model.addAttribute("doctorName", doctorName);
+
         return "reservation";
     }
 
@@ -51,13 +62,20 @@ public class ReservationController {
         Doctor doctor = doctorRepository.findById(dto.getDoctorId()).orElse(null);
         if (doctor == null) return Map.of("status", "fail", "message", "의사를 찾을 수 없습니다.");
 
+        // 안전하게 날짜 파싱
+        String[] parts = dto.getDate().split("-");
+        LocalDate date = LocalDate.of(
+                Integer.parseInt(parts[0]),
+                Integer.parseInt(parts[1]),
+                Integer.parseInt(parts[2])
+        );
+
         reservationService.reserveWithDoctorAndTime(
-                LocalDate.parse(dto.getDate()),
+                date,
                 dto.getTime(),
                 doctor,
                 user,
-                dto.getDepartment()  // <<--- 여기 추가
-
+                dto.getDepartment()
         );
 
         return Map.of("status", "success");
@@ -86,8 +104,6 @@ public class ReservationController {
         }
         return result;
     }
-
-
 
     @PostMapping("/reservation/cancel")
     @ResponseBody
@@ -122,6 +138,7 @@ public class ReservationController {
         }
         return null;
     }
+
     @GetMapping("/reservation/doctor-availability")
     @ResponseBody
     public Map<String, Object> getDoctorAvailability(
@@ -141,7 +158,6 @@ public class ReservationController {
         return response;
     }
 
-
     @GetMapping("/reservation/complete")
     public String reservationCompletePage(
             @RequestParam String name,
@@ -156,7 +172,6 @@ public class ReservationController {
         model.addAttribute("time", time);
         model.addAttribute("department", department);
         model.addAttribute("doctorName", doctorName);
-        return "reservationComplete"; // templates/reservationComplete.html
+        return "reservationComplete";
     }
-
 }
