@@ -48,6 +48,11 @@
 <body class="bg-light">
 
 <input type="hidden" id="sessionUserName" th:value="${user.name}">
+<input type="hidden" id="initialDept" th:value="${dept}" />
+<input type="hidden" id="initialDoctorId" th:value="${doctorId}" />
+<input type="hidden" id="initialDoctorName" th:value="${doctorName}" />
+<input type="hidden" id="initialDoctorImage" th:value="${doctorImage}" />
+
 
 <div class="container py-4">
     <!-- Step Header -->
@@ -158,7 +163,7 @@
       render();
     }
 
-  function renderDateTime() {
+ function renderDateTime() {
   content.innerHTML = `
     <h5>예약 날짜 선택</h5>
     <input type="text" id="datePicker" class="form-control mb-3" placeholder="날짜 선택">
@@ -174,25 +179,26 @@
           locale: "ko",
           minDate: "today",
           dateFormat: "Y-m-d",
-          disable: disabledDates,
-          onDayCreate: function(_, __, ___, dayElem) {
-            const date = dayElem.dateObj.toISOString().split("T")[0];
-
-            // 휴무일 표시
-            if (disabledDates.includes(date)) {
-              dayElem.setAttribute("title", "의사 휴가입니다");
-              dayElem.style.backgroundColor = "#f8d7da";
-              dayElem.style.color = "#721c24";
-              dayElem.style.cursor = "not-allowed";
-            }
-
-            // ✅ 날짜 표기 하루 전으로 표시
-            const displayDate = new Date(dayElem.dateObj);
-            displayDate.setDate(displayDate.getDate() - 1);
-            dayElem.innerText = displayDate.getDate();
-          },
+              disable: disabledDates,
+              onDayCreate: function(_, __, ___, dayElem) {
+<!--              날짜 보정-->
+               const kstDateObj = new Date(dayElem.dateObj.getTime() + 9 * 60 * 60 * 1000);
+  const date = kstDateObj.toISOString().split("T")[0];
+                if (disabledDates.includes(date)) {
+                  dayElem.setAttribute("title", "의사 휴가입니다");
+                  dayElem.style.backgroundColor = "#f8d7da";
+                  dayElem.style.color = "#721c24";
+                  dayElem.style.cursor = "not-allowed";
+                }
+              },
           onChange: function(selectedDates, dateStr) {
-            selected.date = dateStr; // 실제 선택 날짜는 그대로 저장
+            // 타임존 이슈 보정
+            const jsDate = selectedDates[0];
+            const localISODate = new Date(jsDate.getTime() - jsDate.getTimezoneOffset() * 60000)
+              .toISOString()
+              .split("T")[0];
+
+            selected.date = localISODate;
             loadTimeSlots();
           }
         });
@@ -275,8 +281,7 @@
         </div>
       `;
     }
-
-   function submitReservation() {
+function submitReservation() {
   fetch('/reservation', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -284,20 +289,42 @@
       date: selected.date,
       time: selected.time,
       doctorId: selected.doctorId,
-      department: selected.department
+      department: selected.dept
     })
-  }).then(res => {
-    if (res.ok) {
-      window.location.href = `/reservation/complete?name=${encodeURIComponent("김진혁")}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}`;
-    } else {
-      alert("예약 실패");
-    }
-  });
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === 'success') {
+        const name = document.getElementById('sessionUserName')?.value || '';
+        window.location.href =
+          `/reservation/complete?name=${encodeURIComponent(name)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}`;
+      } else if (data.status === 'already_reserved') {
+        content.innerHTML = `
+          <div class="text-center text-danger">
+            <h5>이미 예약된 시간입니다.</h5>
+            <p>다른 시간을 선택해 주세요.</p>
+            <button class="btn btn-outline-primary mt-2" onclick="resetStep(3)">시간 다시 선택</button>
+          </div>
+        `;
+      } else {
+        alert("예약 처리 중 오류가 발생했습니다.");
+      }
+    })
+    .catch(() => {
+      alert("서버와 통신 중 문제가 발생했습니다.");
+    });
 }
 
 
-    render();
+    // ✅ URL 파라미터 기반 초기값 설정
+    window.addEventListener('DOMContentLoaded', () => {
+      selected.dept = document.getElementById('initialDept')?.value || '';
+      selected.doctorId = document.getElementById('initialDoctorId')?.value || '';
+      selected.doctorName = document.getElementById('initialDoctorName')?.value || '';
+      render();
+    });
 </script>
+
 
 </body>
 </html>
