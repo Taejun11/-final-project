@@ -33,7 +33,7 @@
             <h4 class="mb-0">의료진 등록</h4>
         </div>
         <div class="card-body">
-            <form id="doctorForm" method="post" th:action="@{/doctors/add}" onsubmit="return mergePhone()" enctype="multipart/form-data">
+            <form id="doctorForm" method="post" th:action="@{/doctors/add}" onsubmit="return validateForm()" enctype="multipart/form-data">
                 <div class="form-section-title">기본 정보</div>
                 <div class="row mb-3">
                     <div class="col-md-6">
@@ -171,18 +171,20 @@
         });
     });
 
-    // 전화번호 병합
-    function mergePhone() {
-        const emailChecked = document.getElementById("emailChecked").value;
-        if (emailChecked !== "true") {
-            alert("이메일 중복 확인을 해주세요.");
-            return false;
-        }
-
+    function validateForm() {
+        // 전화번호 병합
         const p1 = document.getElementById("phone1").value;
         const p2 = document.getElementById("phone2").value;
         const p3 = document.getElementById("phone3").value;
         document.getElementById("fullPhone").value = `${p1}-${p2}-${p3}`;
+
+        // 이미지 등록 여부 확인
+        const imageInput = document.getElementById("profileImageFile");
+        if (!imageInput.files || imageInput.files.length === 0) {
+            alert("프로필 이미지를 등록해주세요.");
+            return false;
+        }
+
         return true;
     }
 
