@@ -184,4 +184,12 @@ public class DoctorController {
 
         return "redirect:/myPage";
     }
+    @GetMapping("/{id}/disable-dates")
+    @ResponseBody
+    public List<String> getDisableDates(@PathVariable Long id) {
+        List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
+        return schedules.stream()
+                .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
+                .toList();
+    }
 }
