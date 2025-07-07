@@ -51,8 +51,6 @@ public class PressController {
         return "board/press";
     }
 
-
-
     // 등록 폼 (admin만 접근)
     @GetMapping("/press_writeForm")
     @PreAuthorize("hasRole('A')")
@@ -91,6 +89,22 @@ public class PressController {
         Page<PressDto> pressPage = pressService.getDeletedPress(pageable);
         model.addAttribute("pressPage", pressPage);
         return "board/press_trash";
+    }
+
+    @GetMapping("/press/editForm/{id}")
+    @PreAuthorize("hasRole('A')")
+    public String editForm(@PathVariable Long id, Model model) {
+        PressDto pressDto = pressService.findById(id);
+        model.addAttribute("press", pressDto);
+        return "board/press_editForm";
+    }
+
+    // 등록 처리 (admin만 접근)
+    @PostMapping("press/edit/{id}")
+    @PreAuthorize("hasRole('A')")
+    public String submitEditForm(@ModelAttribute("press") PressDto pressDto) {
+        pressService.save(pressDto);
+        return "redirect:/board/press";
     }
 
 

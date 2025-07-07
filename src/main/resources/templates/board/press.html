@@ -91,6 +91,7 @@
       <th>기사제목</th>
       <th>보도일자</th>
       <th sec:authorize="hasRole('A')">삭제/복구</th> <!-- ✅ 관리자만 보임 -->
+      <th sec:authorize="hasRole('A')">수정</th> <!-- ✅ 관리자만 보임 -->
     </tr>
     </thead>
     <tbody>
@@ -110,6 +111,9 @@
         <form th:if="${press.deleted}" th:action="@{/board/press/restore/{id}(id=${press.id})}" method="post" style="display:inline;">
           <button class="btn btn-secondary btn-sm" onclick="return confirm('복구하시겠습니까?')">복구</button>
         </form>
+      </td>
+      <td sec:authorize="hasRole('A')">
+        <a th:href="@{/board/press/editForm/{id}(id=${press.id})}" class="btn btn-success btn-sm btn-sm">수정</a>
       </td>
     </tr>
     <tr th:if="${pressPage.content.isEmpty()}">
