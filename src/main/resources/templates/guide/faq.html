@@ -15,21 +15,35 @@
 <!-- 헤더 -->
 
 <body>
+<!--테스트용-->
+<!--<p>전체 페이지 수: <span th:text="${faqPage.totalPages}">0</span></p>-->
+<!--<p th:text="'현재 페이지: ' + ${faqPage.number}"></p>-->
+<!--<p th:text="'총 페이지 수: ' + ${faqPage.totalPages}"></p>-->
+
 <div th:replace="fragments/header :: header"></div>
 <div class="container mt-5">
     <h2>자주 묻는 질문</h2>
     <!-- ① 분류 탭 -->
     <ul class="nav nav-tabs mb-3" id="faqTabs">
-        <li class="nav-item"><button class="nav-link active" data-filter="all">전체</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="병원이용안내">병원이용안내</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="증명서발급">증명서발급</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="홈페이지이용">홈페이지이용</button></li>
-        <li class="nav-item"><button class="nav-link" data-filter="기타">기타</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" onclick="goToCategory('all')">전체</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '병원이용안내'} ? 'active'" onclick="goToCategory('병원이용안내')">병원이용안내</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '증명서발급'} ? 'active'" onclick="goToCategory('증명서발급')">증명서발급</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '홈페이지이용'} ? '홈페이지이용'" onclick="goToCategory('홈페이지이용')">홈페이지이용</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '기타'} ? 'active'" onclick="goToCategory('기타')">기타</button></li>
+<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='all')}">전체</a></li>-->
+<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='병원이용안내')}">병원이용안내</a></li>-->
+<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='증명서발급')}">증명서발급</a></li>-->
+<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='홈페이지이용')}">홈페이지이용</a></li>-->
+<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='기타')}">기타</a></li>-->
+<!--        <li class="nav-item"><button class="nav-link" data-filter="병원이용안내">병원이용안내</button></li>-->
+<!--        <li class="nav-item"><button class="nav-link" data-filter="증명서발급">증명서발급</button></li>-->
+<!--        <li class="nav-item"><button class="nav-link" data-filter="홈페이지이용">홈페이지이용</button></li>-->
+<!--        <li class="nav-item"><button class="nav-link" data-filter="기타">기타</button></li>-->
     </ul>
     <a th:href="@{/guide/faqWrite}">FaQ 추가하기</a> <!-- 관리자 권한을 가진 계정에만 보이게 할 것 -->
     <!-- ② FAQ 리스트 -->
     <ul>
-        <li th:each="faq : ${faqList}">
+        <li th:each="faq : ${faqPage}" th:attr="data-category=${faq.faqCategory}">
             <p>제목: <span th:text="${faq.title}">제목</span></p>
             <p>카테고리: <span th:text="${faq.faqCategory}">카테고리</span></p>
             <p>답변 내용:
@@ -40,10 +54,58 @@
     </ul>
 </div>
 
+<!-- 페이지네이션 -->
+<nav>
+    <ul class="pagination">
+        <li class="page-item" th:classappend="${faqPage.first} ? 'disabled'">
+            <a class="page-link" th:href="@{/guide/faq(category=${currentCategory}, page=${faqPage.number - 1})}">이전</a>
+        </li>
+
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, faqPage.totalPages - 1)}"
+            th:classappend="${i == faqPage.number} ? 'active'">
+            <a class="page-link" th:href="@{/guide/faq(category=${currentCategory}, page=${i})}" th:text="${i + 1}">1</a>
+        </li>
+
+        <li class="page-item" th:classappend="${faqPage.last} ? 'disabled'">
+            <a class="page-link" th:href="@{/guide/faq(category=${currentCategory}, page=${faqPage.number + 1})}">다음</a>
+        </li>
+    </ul>
+</nav>
 </body>
 <!-- 푸터 (항상 화면 하단) -->
 <div th:replace="fragments/footer :: footer"></div>
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- FaQ 카테고리 필터 스크립트 -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabs = document.querySelectorAll("#faqTabs .nav-link");
+        const faqItems = document.querySelectorAll("ul > li[data-category]");
+
+        tabs.forEach(tab => {
+            tab.addEventListener("click", function () {
+                // 탭 활성화 스타일 조정
+                tabs.forEach(t => t.classList.remove("active"));
+                this.classList.add("active");
+
+                const filter = this.getAttribute("data-filter");
+
+                faqItems.forEach(item => {
+                    const category = item.getAttribute("data-category");
+                    if (filter === "all" || filter === category) {
+                        item.style.display = "";
+                    } else {
+                        item.style.display = "none";
+                    }
+                });
+            });
+        });
+    });
+// 카테고리 필터링 버튼 스크립트
+    function goToCategory(category) {
+        const url = `/guide/faq?category=` + encodeURIComponent(category) + `&page=0`;
+        window.location.href = url;
+    }
+</script>
 </html>

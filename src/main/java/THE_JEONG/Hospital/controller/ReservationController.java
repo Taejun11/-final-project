@@ -55,7 +55,9 @@ public class ReservationController {
                 LocalDate.parse(dto.getDate()),
                 dto.getTime(),
                 doctor,
-                user
+                user,
+                dto.getDepartment()  // <<--- 여기 추가
+
         );
 
         return Map.of("status", "success");
@@ -132,7 +134,7 @@ public class ReservationController {
         response.put("disabled", isDisabled);
 
         if (!isDisabled) {
-            Map<String, Integer> availability = reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
+            Map<String, Object> availability = reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
             response.put("times", availability);
         }
 
