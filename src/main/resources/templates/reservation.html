@@ -205,36 +205,39 @@ function renderDoctors() {
   }
   return slots;
 }
-
 function loadTimeSlots() {
-  const times = generateTimeSlots(); // 10:00~11:30, 14:00~18:00 등
+  const times = generateTimeSlots();
   fetch(`/reservation/doctor-availability?doctorId=${selected.doctorId}&date=${selected.date}`)
     .then(res => res.json())
     .then(data => {
       const container = document.getElementById('timeSlots');
       container.innerHTML = '';
 
-      const now = new Date(); // 현재 브라우저 시간
+      // ✅ 휴무일이면 안내만 표시
+      if (data.disabled) {
+        const col = document.createElement('div');
+        col.className = 'col-12 text-center text-danger fw-bold py-3';
+        col.innerText = '※ 해당 날짜는 의료진 휴무일입니다. 다른 날짜를 선택해주세요.';
+        container.appendChild(col);
+        return;
+      }
+
+      const reservedTimes = data.times || {};
+      const now = new Date();
 
       times.forEach(time => {
-        const reserved = data[time] || 0;
-        const [hour, minute] = time.split(":").map(Number);
+        const reserved = reservedTimes[time] || 0;
         const selectedDateTime = new Date(`${selected.date}T${time}:00`);
+        const threeHoursLater = new Date(now.getTime() + 3 * 60 * 60 * 1000);
 
         const btn = document.createElement('button');
         btn.className = 'btn time-btn me-2 mb-2';
 
-        // ▶ 3시간 전이면 마감
-        const threeHoursAgo = new Date(now.getTime() + 1000 * 60 * 60 * 3); // 현재 시간 +3시간
-        const isPast = selectedDateTime <= now;
-        const isWithin3Hours = selectedDateTime <= threeHoursAgo;
+        const isToday = selected.date === now.toISOString().split("T")[0];
+        const isWithin3Hours = isToday && selectedDateTime <= threeHoursLater;
         const isReserved = reserved >= 1;
 
-        if (selected.date === now.toISOString().split("T")[0] && isWithin3Hours) {
-          btn.classList.add('btn-secondary');
-          btn.disabled = true;
-          btn.innerText = `${time} - 예약 마감`;
-        } else if (isReserved) {
+        if (isWithin3Hours || isReserved) {
           btn.classList.add('btn-secondary');
           btn.disabled = true;
           btn.innerText = `${time} - 예약 마감`;
@@ -253,6 +256,7 @@ function loadTimeSlots() {
       });
     });
 }
+
 
 
 

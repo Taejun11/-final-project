@@ -5,6 +5,7 @@ import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.repository.DisableScheduleRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.ReservationService;
@@ -26,6 +27,7 @@ public class ReservationController {
     private final ReservationService reservationService;
     private final UserRepository userRepository;
     private final DoctorRepository doctorRepository;
+    private final DisableScheduleRepository disableScheduleRepository;
 
     @GetMapping("/reservation")
     public String reservationPage(Model model, Authentication authentication) {
@@ -120,12 +122,23 @@ public class ReservationController {
     }
     @GetMapping("/reservation/doctor-availability")
     @ResponseBody
-    public Map<String, Integer> getDoctorAvailability(
+    public Map<String, Object> getDoctorAvailability(
             @RequestParam Long doctorId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
 
-        return reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
+        boolean isDisabled = disableScheduleRepository.existsByDoctorIdAndDate(doctorId, date);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("disabled", isDisabled);
+
+        if (!isDisabled) {
+            Map<String, Integer> availability = reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
+            response.put("times", availability);
+        }
+
+        return response;
     }
+
 
     @GetMapping("/reservation/complete")
     public String reservationCompletePage(
