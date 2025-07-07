@@ -13,15 +13,15 @@ import THE_JEONG.Hospital.service.QnAService;
 import THE_JEONG.Hospital.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
@@ -36,9 +36,23 @@ public class QnAController {
 
 //    FaQ 페이지 이동
     @GetMapping("/guide/faq")
-    public String faqHome(Model model){
-        List<FaQ> faqList = faQService.findAll();
-        model.addAttribute("faqList", faqList);
+    public String faqHome(@RequestParam(defaultValue = "all") String category,
+                          @RequestParam(defaultValue = "0") int page, Model model){
+
+//        페이지 기능
+        Pageable pageable = PageRequest.of(page, 5);
+        Page<FaQ> faqPage;
+
+//        카테고리 필터링 기능
+        if ("all".equals(category)){
+            faqPage = faQService.findAllPage(pageable);
+        } else {
+            faqPage = faQService.findByCategory(category, pageable);
+        }
+
+//        List<FaQ> faqList = faQService.findAllList();
+        model.addAttribute("faqPage", faqPage);
+        model.addAttribute("currentCategory", category);
         return "guide/faq";
     }
 //    FaQ 작성 페이지 이동
