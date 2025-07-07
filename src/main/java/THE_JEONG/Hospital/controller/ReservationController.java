@@ -132,7 +132,7 @@ public class ReservationController {
         response.put("disabled", isDisabled);
 
         if (!isDisabled) {
-            Map<String, Integer> availability = reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
+            Map<String, Object> availability = reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
             response.put("times", availability);
         }
 
