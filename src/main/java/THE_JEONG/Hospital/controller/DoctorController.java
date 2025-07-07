@@ -6,6 +6,9 @@ import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.repository.*;
 import THE_JEONG.Hospital.service.DoctorService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -146,8 +149,8 @@ public class DoctorController {
         return "doctors/reservation_List";
     }
 
-    @GetMapping("/reservationAvailability")
-    public String showAvailabilityForm(Authentication authentication, Model model) {
+    @GetMapping("/reservationDisability")
+    public String showDisabilityForm(Authentication authentication, Model model) {
         if (authentication == null) return "redirect:/login";
 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
@@ -165,8 +168,8 @@ public class DoctorController {
         return "doctors/reservation_disability";
     }
 
-    @PostMapping("/reservationAvailability")
-    public String handleAvailability(
+    @PostMapping("/reservationDisability")
+    public String handleDisability(
             @RequestParam List<String> dates,
             @RequestParam String doctorEmail,
             Model model
@@ -188,15 +191,36 @@ public class DoctorController {
 
         return "redirect:/myPage";
     }
-  
-@GetMapping("/{id}/disable-dates")
-@ResponseBody
-public List<String> getDisableDates(@PathVariable Long id) {
-  List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
-    return schedules.stream()
-    .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
-    .toList();
-}
+
+    @GetMapping("/reservations")
+    public String getReservations(@RequestParam(required = false) String patientName,
+                                  @RequestParam(required = false) String date,
+                                  @PageableDefault(size = 10) Pageable pageable,
+                                  Model model) {
+
+        // 예약 목록 필터링
+        Page<Reservation> reservations;
+
+        if (patientName != null && !patientName.isEmpty()) {
+            reservations = reservationRepository.findByUserNameContaining(patientName, pageable);
+        } else if (date != null && !date.isEmpty()) {
+            reservations = reservationRepository.findByDate(date, pageable);
+        } else {
+            reservations = reservationRepository.findAll(pageable);
+        }
+
+        model.addAttribute("reservations", reservations);
+        return "reservations/list";
+    }
+
+    @GetMapping("/{id}/disable-dates")
+    @ResponseBody
+    public List<String> getDisableDates(@PathVariable Long id) {
+      List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
+        return schedules.stream()
+        .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
+        .toList();
+    }
 
     @GetMapping("/manage")
     public String manageDoctors(Authentication authentication, Model model) {

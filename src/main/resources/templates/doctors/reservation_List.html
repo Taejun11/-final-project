@@ -45,6 +45,30 @@
           </tbody>
         </table>
       </div>
+      <!-- 검색 폼 -->
+      <form th:action="@{/reservations}" method="get" class="d-flex justify-content-between mb-4">
+        <div class="d-flex gap-3">
+          <input type="text" name="patientName" class="form-control" placeholder="환자명으로 검색" th:value="${param.patientName}">
+          <input type="date" name="date" class="form-control" th:value="${param.date}">
+        </div>
+        <button type="submit" class="btn btn-outline-primary">검색</button>
+      </form>
+      <!-- 페이징 -->
+      <div th:if="${reservations.totalPages > 1}" class="d-flex justify-content-center mt-4">
+        <ul class="pagination">
+          <li class="page-item" th:class="${reservations.pageable.pageNumber == 0} ? 'disabled' : ''">
+            <a class="page-link" th:href="@{/reservations(page=${reservations.number - 1}, patientName=${param.patientName}, date=${param.date})}">&laquo;</a>
+          </li>
+
+          <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, reservations.totalPages - 1)}" th:class="${pageNum == reservations.pageable.pageNumber} ? 'active' : ''">
+            <a class="page-link" th:href="@{/reservations(page=${pageNum}, patientName=${param.patientName}, date=${param.date})}" th:text="${pageNum + 1}"></a>
+          </li>
+
+          <li class="page-item" th:class="${reservations.pageable.pageNumber == reservations.totalPages - 1} ? 'disabled' : ''">
+            <a class="page-link" th:href="@{/reservations(page=${reservations.number + 1}, patientName=${param.patientName}, date=${param.date})}">&raquo;</a>
+          </li>
+        </ul>
+      </div>
     </div>
   <div th:replace="fragments/footer :: footer"></div>
 </body>
