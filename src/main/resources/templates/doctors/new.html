@@ -175,6 +175,13 @@
     });
 
     function validateForm() {
+        // 이메일 중복 체크 확인
+        const emailChecked = document.getElementById("emailChecked").value;
+        if (emailChecked !== "true") {
+            alert("이메일 중복 확인을 해주세요.");
+            return false;
+        }
+
         // 전화번호 병합
         const p1 = document.getElementById("phone1").value;
         const p2 = document.getElementById("phone2").value;
