@@ -50,17 +50,17 @@ public class ReservationService {
         }
         return false;
     }
-    public void reserveWithDoctorAndTime(LocalDate date, String time, Doctor doctor, User user) {
+    public void reserveWithDoctorAndTime(LocalDate date, String time, Doctor doctor, User user, String department) {
         Reservation reservation = Reservation.builder()
                 .date(date)
                 .time(time)
                 .doctor(doctor)
                 .user(user)
+                .department(doctor.getDepartment().getName())
                 .build();
-
-
         reservationRepository.save(reservation);
     }
+
 
 
     public Map<String, Object> getAvailabilityByDoctorAndDate(Long doctorId, LocalDate date) {

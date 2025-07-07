@@ -276,23 +276,25 @@
       `;
     }
 
-    function submitReservation() {
-      fetch('/reservation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: selected.date,
-          time: selected.time,
-          doctorId: selected.doctorId
-        })
-      }).then(res => {
-        if (res.ok) {
-          window.location.href = `/reservation/complete?name=${encodeURIComponent("김진혁")}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}`;
-        } else {
-          alert("예약 실패");
-        }
-      });
+   function submitReservation() {
+  fetch('/reservation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      date: selected.date,
+      time: selected.time,
+      doctorId: selected.doctorId,
+      department: selected.department
+    })
+  }).then(res => {
+    if (res.ok) {
+      window.location.href = `/reservation/complete?name=${encodeURIComponent("김진혁")}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}`;
+    } else {
+      alert("예약 실패");
     }
+  });
+}
+
 
     render();
 </script>
