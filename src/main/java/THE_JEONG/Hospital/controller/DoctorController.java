@@ -6,9 +6,6 @@ import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.repository.*;
 import THE_JEONG.Hospital.service.DoctorService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -128,7 +126,9 @@ public class DoctorController {
     }
 
     @GetMapping("/reservationList")
-    public String reservationList(Authentication authentication, Model model) {
+    public String reservationList(@RequestParam(value = "searchDate", required = false) String searchDateStr,
+                                  @RequestParam(value = "searchName", required = false) String searchName,
+                                  Authentication authentication, Model model) {
         if (authentication == null) return "redirect:/login";
 
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
@@ -138,11 +138,32 @@ public class DoctorController {
 
         Doctor doctor = doctorRepository.findByEmail(user.getEmail());
 
-        if(doctor == null){
+        if (doctor == null) {
             return "redirect:/";
         }
 
-        List<Reservation> reservations = reservationRepository.findByDoctorId(doctor.getId());
+        List<Reservation> reservations;
+
+        // searchDate가 String 형태로 들어오기 때문에 LocalDate로 변환
+        LocalDate searchDate = null;
+        if (searchDateStr != null && !searchDateStr.isEmpty()) {
+            try {
+                searchDate = LocalDate.parse(searchDateStr);  // String을 LocalDate로 변환
+            } catch (DateTimeParseException e) {
+                // 잘못된 날짜 형식이 들어오면 예외 처리 (필요시 알림 추가 가능)
+            }
+        }
+
+        if (searchDate != null) {
+            // 날짜로 필터링
+            reservations = reservationRepository.findByDoctorIdAndDate(doctor.getId(), searchDate);
+        } else if (searchName != null && !searchName.isEmpty()) {
+            // 환자명으로 필터링
+            reservations = reservationRepository.findByDoctorIdAndUserNameContaining(doctor.getId(), searchName);
+        } else {
+            // 기본 예약 목록
+            reservations = reservationRepository.findByDoctorId(doctor.getId());
+        }
 
         model.addAttribute("reservations", reservations);
 
@@ -190,27 +211,6 @@ public class DoctorController {
         }
 
         return "redirect:/myPage";
-    }
-
-    @GetMapping("/reservations")
-    public String getReservations(@RequestParam(required = false) String patientName,
-                                  @RequestParam(required = false) String date,
-                                  @PageableDefault(size = 10) Pageable pageable,
-                                  Model model) {
-
-        // 예약 목록 필터링
-        Page<Reservation> reservations;
-
-        if (patientName != null && !patientName.isEmpty()) {
-            reservations = reservationRepository.findByUserNameContaining(patientName, pageable);
-        } else if (date != null && !date.isEmpty()) {
-            reservations = reservationRepository.findByDate(date, pageable);
-        } else {
-            reservations = reservationRepository.findAll(pageable);
-        }
-
-        model.addAttribute("reservations", reservations);
-        return "reservations/list";
     }
 
     @GetMapping("/{id}/disable-dates")
