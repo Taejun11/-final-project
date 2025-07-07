@@ -17,4 +17,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     User findByNameAndPhone(String name, String phone);
 
     User findByEmailAndName(@NotBlank(message = "이메일은 필수 입력값입니다.") String email, @NotBlank(message = "이름은 필수 입력값입니다.") String name);
+
+    void deleteByEmail(String email);
 }

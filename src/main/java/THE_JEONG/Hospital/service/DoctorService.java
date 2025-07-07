@@ -8,6 +8,7 @@ import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.repository.DepartmentRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -83,5 +84,11 @@ public class DoctorService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    @Transactional
+    public void deleteDoctorById(Long id) {
+        userRepository.deleteByEmail(doctorRepository.findById(id).get().getEmail());
+        doctorRepository.deleteById(id);
     }
 }
