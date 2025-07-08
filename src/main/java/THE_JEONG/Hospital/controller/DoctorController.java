@@ -274,7 +274,17 @@ public class DoctorController {
     }
 
     @GetMapping("/medical_certificate/{id}")
-    public String showMedicalCertificateForm(@PathVariable Long id, Model model) {
+    public String showMedicalCertificateForm(@PathVariable Long id, Model model, Authentication authentication) {
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        User doctor = customUserDetails.getUser();
+
+        if (!doctor.getRole().equals(Role.D)) return "redirect:/";
+
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
 
