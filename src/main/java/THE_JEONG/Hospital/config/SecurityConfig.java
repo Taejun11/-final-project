@@ -62,7 +62,10 @@ public class SecurityConfig {
                                 "/departments/edit/**",
                                 "/departments/delete/**",
                                 "/departments/list",
-                                "/board/press_writeForm"
+                                "/board/press_writeForm",
+                                "/guide/faqWrite",
+                                "/guide/qnaAnswer",
+                                "/guide/qnaAnswerDetail/**"
                         ).hasRole("A")
 
 
