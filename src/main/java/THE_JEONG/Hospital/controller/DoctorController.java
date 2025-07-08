@@ -326,9 +326,7 @@ public class DoctorController {
             }
             case "D" -> {
                 reservation.setState(ReservationState.D);
-                List<Reservation> userReservations = reservationRepository.findByUser_UserId(reservation.getUser().getUserId());
-                userReservations.forEach(r -> r.setState(ReservationState.D));
-                reservationRepository.saveAll(userReservations);
+                reservationRepository.save(reservation);
             }
         }
 
