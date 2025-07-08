@@ -75,10 +75,16 @@
           <a th:unless="${isSocialAccount}" href="/change_password" class="btn btn-outline-secondary w-100">비밀번호 변경</a>
           <span th:if="${isSocialAccount}" class="text-muted small">※ 소셜 로그인은 비밀번호 변경 불가</span>
         </div>
+        <div th:if="${user.role.toString() eq 'U'}" class="col-md-6 mb-2">
+          <a href="/reservation/my" class="btn btn-outline-primary w-100">나의 예약</a>
+        </div>
+        <div th:if="${user.role.toString() eq 'U'}" class="col-md-6 mb-2">
+          <a href="/guide/myQnA" class="btn btn-outline-primary w-100">내 문의 확인하기</a>
+        </div>
       </div>
 
       <!-- 의사 기능 -->
-      <div th:if="${user.role.toString() eq 'D'}" class="section-title">의사 기능</div>
+      <div th:if="${user.role.toString() eq 'D'}" class="section-title mb-3">의사 기능</div>
       <div th:if="${user.role.toString() eq 'D'}" class="row mb-3">
         <div class="col-md-6 mb-2">
           <a class="btn btn-outline-secondary w-100" th:href="@{/doctors/reservationList}">진료 예약 확인</a>
@@ -97,8 +103,11 @@
         <div class="col-md-6 mb-2">
           <a class="btn btn-outline-info w-100" th:href="@{/departments/list}">진료과 리스트</a>
         </div>
-        <div class="col-md-4 mb-2">
-          <a class="btn btn-outline-danger w-100" th:href="@{/doctors/manage}">의료진 제거</a>
+        <div class="col-md-6 mb-2">
+          <a class="btn btn-outline-info w-100" th:href="@{/doctors/manage}">의료진 제거</a>
+        </div>
+        <div class="col-md-6 mb-2">
+          <a class="btn btn-outline-info w-100" th:href="@{/guide/qnaAnswer}">접수된 문의 확인하기</a>
         </div>
       </div>
 
