@@ -31,4 +31,7 @@ public class QnA {
     private LocalDateTime createdAt; //문의한 날짜
 
     private boolean isAnswered; //답변 상태
+
+    @Column(length = 255)
+    private String filename; //파일 이름
 }

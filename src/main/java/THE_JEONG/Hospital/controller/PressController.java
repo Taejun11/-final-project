@@ -28,6 +28,8 @@ public class PressController {
     @GetMapping("/press")
     public String list(@RequestParam(defaultValue = "0") int page,
                        @PageableDefault(size = 10, sort = "publishedDate", direction = Sort.Direction.DESC) Pageable pageable,
+                       @RequestParam(required = false) String searchType,
+                       @RequestParam(required = false) String keyword,
                        Model model, Authentication authentication) {
 
         if (page < 0) {
@@ -41,17 +43,22 @@ public class PressController {
                 authentication.getAuthorities().stream()
                         .anyMatch(auth -> auth.getAuthority().equals("ROLE_A"));
 
-        if (isAdmin) {
-            pressPage = pressService.getPagedPress(pageable); // deleted 포함 전체
+        if (searchType != null && keyword != null && !keyword.isBlank()) {
+            pressPage = pressService.searchPress(searchType, keyword, pageable, isAdmin);
         } else {
-            pressPage = pressService.getAllPress(pageable); // deleted = false만
+            if (isAdmin) {
+                pressPage = pressService.getPagedPress(pageable);
+            } else {
+                pressPage = pressService.getAllPress(pageable);
+            }
         }
 
+
         model.addAttribute("pressPage", pressPage);
+        model.addAttribute("searchType", searchType);
+        model.addAttribute("keyword", keyword);
         return "board/press";
     }
-
-
 
     // 등록 폼 (admin만 접근)
     @GetMapping("/press_writeForm")
@@ -91,6 +98,22 @@ public class PressController {
         Page<PressDto> pressPage = pressService.getDeletedPress(pageable);
         model.addAttribute("pressPage", pressPage);
         return "board/press_trash";
+    }
+
+    @GetMapping("/press/editForm/{id}")
+    @PreAuthorize("hasRole('A')")
+    public String editForm(@PathVariable Long id, Model model) {
+        PressDto pressDto = pressService.findById(id);
+        model.addAttribute("press", pressDto);
+        return "board/press_editForm";
+    }
+
+    // 등록 처리 (admin만 접근)
+    @PostMapping("press/edit/{id}")
+    @PreAuthorize("hasRole('A')")
+    public String submitEditForm(@ModelAttribute("press") PressDto pressDto) {
+        pressService.save(pressDto);
+        return "redirect:/board/press";
     }
 
 

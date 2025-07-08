@@ -1,11 +1,16 @@
 package THE_JEONG.Hospital.controller;
 
+import THE_JEONG.Hospital.constant.ReservationState;
 import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.dto.DoctorDto;
 import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.repository.*;
 import THE_JEONG.Hospital.service.DoctorService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,6 +32,8 @@ public class DoctorController {
     private final DepartmentRepository departmentRepository;
     private final ReservationRepository reservationRepository;
     private final DisableScheduleRepository disableScheduleRepository;
+    private final DoctorReservationRepository doctorReservationRepository;
+    private final DiagnosisRepository diagnosisRepository;
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
@@ -128,6 +135,8 @@ public class DoctorController {
     @GetMapping("/reservationList")
     public String reservationList(@RequestParam(value = "searchDate", required = false) String searchDateStr,
                                   @RequestParam(value = "searchName", required = false) String searchName,
+                                  @RequestParam(value = "page", defaultValue = "0") int page,  // 페이지 번호 (기본값 0)
+                                  @RequestParam(value = "size", defaultValue = "10") int size,  // 페이지 사이즈 (기본값 10)
                                   Authentication authentication, Model model) {
         if (authentication == null) return "redirect:/login";
 
@@ -142,30 +151,39 @@ public class DoctorController {
             return "redirect:/";
         }
 
-        List<Reservation> reservations;
-
         // searchDate가 String 형태로 들어오기 때문에 LocalDate로 변환
         LocalDate searchDate = null;
         if (searchDateStr != null && !searchDateStr.isEmpty()) {
             try {
                 searchDate = LocalDate.parse(searchDateStr);  // String을 LocalDate로 변환
             } catch (DateTimeParseException e) {
-                // 잘못된 날짜 형식이 들어오면 예외 처리 (필요시 알림 추가 가능)
+                model.addAttribute("error", "잘못된 날짜 형식입니다. 올바른 형식으로 입력해주세요.");
             }
         }
 
+        Pageable pageable = PageRequest.of(page, size, Sort.by("date").ascending());  // 날짜 기준 오름차순 정렬
+
+        Page<Reservation> reservationPage;
+
         if (searchDate != null) {
             // 날짜로 필터링
-            reservations = reservationRepository.findByDoctorIdAndDate(doctor.getId(), searchDate);
+            reservationPage = doctorReservationRepository.findByDoctorIdAndDate(doctor.getId(), searchDate, pageable);
         } else if (searchName != null && !searchName.isEmpty()) {
             // 환자명으로 필터링
-            reservations = reservationRepository.findByDoctorIdAndUserNameContaining(doctor.getId(), searchName);
+            reservationPage = doctorReservationRepository.findByDoctorIdAndUserNameContaining(doctor.getId(), searchName, pageable);
         } else {
             // 기본 예약 목록
-            reservations = reservationRepository.findByDoctorId(doctor.getId());
+            reservationPage = doctorReservationRepository.findByDoctorId(doctor.getId(), pageable);
         }
 
-        model.addAttribute("reservations", reservations);
+        if (reservationPage.isEmpty()) {
+            model.addAttribute("message", "현재 등록된 진료 예약이 없습니다.");
+        }
+
+        model.addAttribute("reservations", reservationPage.getContent());
+        model.addAttribute("totalPages", reservationPage.getTotalPages());
+        model.addAttribute("currentPage", reservationPage.getNumber());
+        model.addAttribute("totalElements", reservationPage.getTotalElements());
 
         return "doctors/reservation_List";
     }
@@ -239,7 +257,7 @@ public class DoctorController {
 
         // 3. 관리자 권한 확인
         if (!user.getRole().equals(Role.A)) {
-            return "redirect:/access-denied"; // 또는 "redirect:/doctors"
+            return "redirect:/doctors";
         }
 
         // 4. 전체 의사 리스트 조회
@@ -253,5 +271,84 @@ public class DoctorController {
     public String deleteDoctor(@PathVariable Long id) {
         doctorService.deleteDoctorById(id);
         return "redirect:/doctors";
+    }
+
+    @GetMapping("/medical_certificate/{id}")
+    public String showMedicalCertificateForm(@PathVariable Long id, Model model) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
+
+        User user = reservation.getUser();
+
+        // 핵심: 예약 ID 기준으로 진단서 조회
+        Diagnosis diagnosis = diagnosisRepository.findByReservation(reservation);
+
+        model.addAttribute("reservation", reservation);
+        model.addAttribute("user", user);
+        model.addAttribute("diagnosis", diagnosis);
+
+        return "doctors/medical_certificate";
+    }
+
+    @PostMapping("/submitMedicalCertificate")
+    public String submitMedicalCertificate(@RequestParam String diagnosis,
+                                           @RequestParam String treatment,
+                                           @RequestParam String treatmentPeriod,
+                                           @RequestParam String diagnosisPeriod,
+                                           @RequestParam String doctorOpinion,
+                                           @RequestParam Long reservationId,
+                                           @RequestParam String state,
+                                           Model model) {
+
+        // 1. 예약 정보 조회
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
+
+        // 2. 예약 상태 처리
+        switch (state) {
+            case "I" -> {
+                reservation.setState(ReservationState.I);
+                reservationRepository.save(reservation);
+            }
+            case "C" -> {
+                reservation.setState(ReservationState.C);
+                reservationRepository.save(reservation);
+            }
+            case "D" -> {
+                reservation.setState(ReservationState.D);
+                List<Reservation> userReservations = reservationRepository.findByUser_UserId(reservation.getUser().getUserId());
+                userReservations.forEach(r -> r.setState(ReservationState.D));
+                reservationRepository.saveAll(userReservations);
+            }
+        }
+
+        // 3. 진단서 처리
+        if ("I".equals(state)) {
+            Diagnosis existingDiagnosis = diagnosisRepository.findByReservation(reservation);
+
+            if (existingDiagnosis == null) {
+                // 진단서 없으면 새로 작성
+                Diagnosis newDiagnosis = new Diagnosis();
+                newDiagnosis.setDiagnosis(diagnosis);
+                newDiagnosis.setTreatment(treatment);
+                newDiagnosis.setTreatmentPeriod(treatmentPeriod);
+                newDiagnosis.setDiagnosisPeriod(diagnosisPeriod);
+                newDiagnosis.setDoctorOpinion(doctorOpinion);
+                newDiagnosis.setUser(reservation.getUser());
+                newDiagnosis.setReservation(reservation);
+                diagnosisRepository.save(newDiagnosis);
+            } else {
+                // 진단서 있으면 수정
+                existingDiagnosis.setDiagnosis(diagnosis);
+                existingDiagnosis.setTreatment(treatment);
+                existingDiagnosis.setTreatmentPeriod(treatmentPeriod);
+                existingDiagnosis.setDiagnosisPeriod(diagnosisPeriod);
+                existingDiagnosis.setDoctorOpinion(doctorOpinion);
+                diagnosisRepository.save(existingDiagnosis);
+            }
+        }
+
+        // 4. 완료
+        return "redirect:/myPage";
     }
 }

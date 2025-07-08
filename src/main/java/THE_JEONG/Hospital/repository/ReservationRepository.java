@@ -1,6 +1,5 @@
 package THE_JEONG.Hospital.repository;
 
-import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.entity.User;
 import org.springframework.data.domain.Page;
@@ -20,8 +19,4 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Reservation> findByDoctorId(Long doctorId);
 
     List<Reservation> findByDoctorIdAndUserNameContaining(Long id, String searchName);
-
-    boolean existsByDoctorAndDateAndTime(Doctor doctor, LocalDate date, String time);
-
-    int countByDoctorIdAndDate(Long doctorId, LocalDate date);
 }

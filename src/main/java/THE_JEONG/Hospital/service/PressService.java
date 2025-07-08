@@ -56,6 +56,34 @@ public class PressService {
                 .map(PressDto::fromEntity);
     }
 
+    // 언론보도 수정
+    public PressDto findById(Long id) {
+        Press press = pressRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 보도자료입니다."));
+        return PressDto.fromEntity(press);
+    }
+
+    public Page<PressDto> searchPress(String searchType, String keyword, Pageable pageable, boolean isAdmin) {
+        Page<Press> result;
+
+        switch (searchType) {
+            case "mediaName":
+                result = isAdmin
+                        ? pressRepository.findByMediaNameContainingIgnoreCaseOrderByPublishedDateDesc(keyword, pageable)
+                        : pressRepository.findByMediaNameContainingIgnoreCaseAndDeletedFalseOrderByPublishedDateDesc(keyword, pageable);
+                break;
+            case "title":
+                result = isAdmin
+                        ? pressRepository.findByTitleContainingIgnoreCaseOrderByPublishedDateDesc(keyword, pageable)
+                        : pressRepository.findByTitleContainingIgnoreCaseAndDeletedFalseOrderByPublishedDateDesc(keyword, pageable);
+                break;
+            default:
+                result = pressRepository.findByDeletedFalse(pageable); // fallback
+        }
+
+        return result.map(PressDto::fromEntity);
+    }
+
 
 
 }
