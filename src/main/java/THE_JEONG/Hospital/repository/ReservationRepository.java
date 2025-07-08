@@ -19,4 +19,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Reservation> findByDoctorId(Long doctorId);
 
     List<Reservation> findByDoctorIdAndUserNameContaining(Long id, String searchName);
+
+    List<Reservation> findByUser_UserId(Integer userId);
 }
