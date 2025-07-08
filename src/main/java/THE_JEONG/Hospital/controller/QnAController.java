@@ -18,6 +18,7 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -54,7 +55,7 @@ public class QnAController {
                           @RequestParam(defaultValue = "0") int page, Model model){
 
 //        페이지 기능
-        Pageable pageable = PageRequest.of(page, 5);
+        Pageable pageable = PageRequest.of(page, 5, Sort.by(Sort.Direction.DESC, "faqId"));
         Page<FaQ> faqPage;
 
 //        카테고리 필터링 기능
@@ -177,11 +178,21 @@ public class QnAController {
     @GetMapping("/guide/qnaAnswerDetail/{qnaId}")
     public String qnaAnswer(@PathVariable Integer qnaId, Model model){
         QnA qna = qnaService.findById(qnaId);
-        QnAAnswerDto qnaAnswerDto = new QnAAnswerDto();
-        qnaAnswerDto.setQnaId(qnaId);
-
         model.addAttribute("qna", qna);
-        model.addAttribute("qnaAnswerForm", qnaAnswerDto);
+//        답변이 이미 존재하는지 확인
+        QnAAnswer qnaAnswer = qnaAnswerService.findByQnAId(qnaId);
+        if (qnaAnswer != null){ //답변이 이미 존재할 경우
+            QnAAnswerDto answerDto = new QnAAnswerDto(qnaAnswer);
+            model.addAttribute("qnaAnswer", answerDto);
+//            존재하는 답변 출력
+        } else { //답변이 존재하지 않을 경우
+            QnAAnswerDto qnaAnswerDto = new QnAAnswerDto();
+            qnaAnswerDto.setQnaId(qnaId);
+            model.addAttribute("qnaAnswerForm", qnaAnswerDto);
+//            답변 입력 폼 출력
+        }
+
+
         return "guide/qnaAnswerDetail";
     }
 //    QnA 답변 페이지에서 첨부파일 다운로드 기능
