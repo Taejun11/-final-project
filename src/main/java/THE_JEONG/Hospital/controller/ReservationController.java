@@ -151,12 +151,24 @@ public class ReservationController {
         response.put("disabled", isDisabled);
 
         if (!isDisabled) {
+            // 이 메서드는 Map<String, Object> 이 아닌 Map<String, Long>을 반환하게 변경하거나,
+            // 아래처럼 분리해서 넣도록 수정
             Map<String, Object> availability = reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
-            response.put("times", availability);
+
+            // ✅ 핵심 수정: availability에서 "times"만 꺼냄
+            Object timesObj = availability.get("times");
+            if (timesObj instanceof Map) {
+                response.put("times", timesObj); // ✅ 단순화된 times만 전달
+            } else {
+                response.put("times", new HashMap<>()); // fallback
+            }
+        } else {
+            response.put("times", new HashMap<>()); // 휴무일일 경우 빈 times
         }
 
         return response;
     }
+
 
     @GetMapping("/reservation/complete")
     public String reservationCompletePage(
