@@ -31,5 +31,5 @@ public class Reservation {
 
     @Enumerated(EnumType.STRING)
     @Builder.Default
-    private ReservationState state = ReservationState.R; // 기본값은 예약중으로 설정
+    private ReservationState state = ReservationState.R; // 기본값은 예약중으로 설정 R이 예약중 C가 예약 취소
 }

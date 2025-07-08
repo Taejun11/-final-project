@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.repository;
 
+import THE_JEONG.Hospital.constant.ReservationState;
 import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.entity.User;
@@ -27,4 +28,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     int countByDoctorIdAndDate(Long doctorId, LocalDate date);
 
     List<Reservation> findByUser_UserId(Integer userId);
+
+    List<Reservation> findByUserAndState(User user, ReservationState reservationState);
 }
