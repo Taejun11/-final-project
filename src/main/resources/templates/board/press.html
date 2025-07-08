@@ -70,6 +70,59 @@ form.d-flex select,
 form.d-flex input {
   min-width: 160px;
 }
+    .og-preview-card {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      visibility: hidden;
+      pointer-events: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      width: 320px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      padding: 10px;
+      z-index: 999;
+    }
+    .og-preview-card.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .og-preview-card img.og-img.hidden {
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+
+    .og-preview-card .og-img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .og-preview-card img.og-img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .og-title {
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+    .og-desc {
+      font-size: 0.85rem;
+      color: #555;
+    }
 
 
   </style>
@@ -128,9 +181,32 @@ form.d-flex input {
     <tr th:each="press, stat : ${pressPage.content}">
       <td th:text="${pressPage.totalElements - (pressPage.number * pressPage.size + stat.index)}"></td>
       <td th:text="${press.mediaName}"></td>
-      <td>
-        <a th:href="${press.link}" th:text="${press.title}" target="_blank"></a>
+
+      <td style="position: relative;"
+          th:attr="data-press-id=${press.id}">
+
+        <a th:href="${press.link}"
+           th:text="${#strings.abbreviate(press.title, 80)}"
+           class="preview-tooltip"
+           th:attr="data-press-id=${press.id}"
+           onmouseenter="showPreview(this)"
+           onmouseleave="scheduleHidePreview(this)"
+           target="_blank"
+           style="max-width: 300px;"></a>
+
+
+
+        <div class="og-preview-card"
+             th:id="'preview-' + ${press.id}"
+             onmouseenter="cancelHidePreview()"
+             onmouseleave="forceHidePreview(this)">
+          <img class="og-img hidden">
+          <div class="og-title">제목</div>
+          <div class="og-desc">설명</div>
+        </div>
       </td>
+
+
       <td th:text="${#temporals.format(press.publishedDate, 'yyyy-MM-dd')}"></td>
 
       <!-- ✅ 관리자만 버튼 보이도록 -->
@@ -181,5 +257,76 @@ form.d-flex input {
 </div>
 
 <div th:replace="fragments/footer :: footer"></div>
+
+<script>
+  let hideTimeout = null;
+  let currentVisibleCardId = null;
+
+  function showPreview(el) {
+    const pressId = el.getAttribute("data-press-id");
+    const card = document.getElementById('preview-' + pressId);
+    if (!card) return;
+
+    if (currentVisibleCardId === pressId) return;
+    currentVisibleCardId = pressId;
+
+    fetch(`/api/press/oginfo/` + pressId)
+            .then(res => res.json())
+            .then(data => {
+              if (currentVisibleCardId !== pressId) return;
+
+              const img = card.querySelector('.og-img');
+              const titleElem = card.querySelector('.og-title');
+              const descElem = card.querySelector('.og-desc');
+
+              if (data.image && data.image.trim() !== "") {
+                img.src = data.image;
+                img.style.display = "block";
+              } else {
+                img.style.display = "none";  // 💡 깨진 이미지 숨기기
+              }
+
+              titleElem.textContent = data.title || '제목 없음';
+              descElem.textContent = data.description || '설명 없음';
+
+              card.classList.add('show');
+            });
+  }
+
+
+
+
+  function scheduleHidePreview(el) {
+    const pressId = el.getAttribute("data-press-id");
+    hideTimeout = setTimeout(() => {
+      hidePreviewById(pressId);
+      currentVisibleCardId = null;
+    }, 200);
+  }
+
+  function cancelHidePreview() {
+    if (hideTimeout) {
+      clearTimeout(hideTimeout);
+      hideTimeout = null;
+    }
+  }
+
+  function forceHidePreview(el) {
+    const pressId = el.getAttribute("data-press-id");
+    hidePreviewById(pressId);
+    currentVisibleCardId = null;
+  }
+
+  function hidePreviewById(pressId) {
+    const card = document.getElementById('preview-' + pressId);
+    if (card) {
+      card.classList.remove('show');
+    }
+  }
+
+
+</script>
+
+
 </body>
 </html>
