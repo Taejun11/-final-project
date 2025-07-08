@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>자주 묻는 질문</title>
@@ -16,9 +16,9 @@
 
 <body>
 <!--테스트용-->
-<!--<p>전체 페이지 수: <span th:text="${faqPage.totalPages}">0</span></p>-->
-<!--<p th:text="'현재 페이지: ' + ${faqPage.number}"></p>-->
-<!--<p th:text="'총 페이지 수: ' + ${faqPage.totalPages}"></p>-->
+<!--<p>전체 페이지 수: <span th:text="${faqPage.totalPages}">0</span></p>
+<p th:text="'현재 페이지: ' + ${faqPage.number}"></p>
+<p th:text="'총 페이지 수: ' + ${faqPage.totalPages}"></p>-->
 
 <div th:replace="fragments/header :: header"></div>
 <div class="container mt-5">
@@ -30,17 +30,17 @@
         <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '증명서발급'} ? 'active'" onclick="goToCategory('증명서발급')">증명서발급</button></li>
         <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '홈페이지이용'} ? '홈페이지이용'" onclick="goToCategory('홈페이지이용')">홈페이지이용</button></li>
         <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '기타'} ? 'active'" onclick="goToCategory('기타')">기타</button></li>
-<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='all')}">전체</a></li>-->
-<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='병원이용안내')}">병원이용안내</a></li>-->
-<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='증명서발급')}">증명서발급</a></li>-->
-<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='홈페이지이용')}">홈페이지이용</a></li>-->
-<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='기타')}">기타</a></li>-->
-<!--        <li class="nav-item"><button class="nav-link" data-filter="병원이용안내">병원이용안내</button></li>-->
-<!--        <li class="nav-item"><button class="nav-link" data-filter="증명서발급">증명서발급</button></li>-->
-<!--        <li class="nav-item"><button class="nav-link" data-filter="홈페이지이용">홈페이지이용</button></li>-->
-<!--        <li class="nav-item"><button class="nav-link" data-filter="기타">기타</button></li>-->
+<!--        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='all')}">전체</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='병원이용안내')}">병원이용안내</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='증명서발급')}">증명서발급</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='홈페이지이용')}">홈페이지이용</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" th:href="@{/guide/faq(category='기타')}">기타</a></li>
+        <li class="nav-item"><button class="nav-link" data-filter="병원이용안내">병원이용안내</button></li>
+        <li class="nav-item"><button class="nav-link" data-filter="증명서발급">증명서발급</button></li>
+        <li class="nav-item"><button class="nav-link" data-filter="홈페이지이용">홈페이지이용</button></li>
+        <li class="nav-item"><button class="nav-link" data-filter="기타">기타</button></li>-->
     </ul>
-    <a th:href="@{/guide/faqWrite}">FaQ 추가하기</a> <!-- 관리자 권한을 가진 계정에만 보이게 할 것 -->
+    <a th:href="@{/guide/faqWrite}" sec:authorize="hasRole('A')">FaQ 추가하기</a>
     <!-- ② FAQ 리스트 -->
     <ul>
         <li th:each="faq : ${faqPage}" th:attr="data-category=${faq.faqCategory}">

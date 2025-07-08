@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>1:1 문의 답변 상태</title>
@@ -31,8 +31,8 @@
     <strong>문의 내용:</strong><br>
     <span th:text="${qna.content}">내용</span>
 </p>
-
-<!-- 답변 내용 불러 올 예정 -->
+<a th:href="@{/guide/qnaAnswerDetail/{qnaId}(qnaId=${qna.qnaId})}" sec:authorize="hasRole('A')">이 문의 답변하기</a>
+<!-- 답변 내용 -->
 <div th:if="${qnaAnswer != null}">
     <hr>
     <h4>답변</h4>
