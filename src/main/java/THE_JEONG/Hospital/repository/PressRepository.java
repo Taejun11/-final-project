@@ -13,5 +13,11 @@ public interface PressRepository extends JpaRepository<Press, Long> {
     Page<Press> findByDeletedFalse(Pageable pageable);                            // 일반사용자 조회
     Page<Press> findByDeletedTrueOrderByPublishedDateDesc(Pageable pageable);     // 삭제한 게시글 전체 조회(관리자 복구용)
 
+
+    Page<Press> findByMediaNameContainingIgnoreCaseOrderByPublishedDateDesc(String mediaName, Pageable pageable);
+    Page<Press> findByMediaNameContainingIgnoreCaseAndDeletedFalseOrderByPublishedDateDesc(String mediaName, Pageable pageable);
+    Page<Press> findByTitleContainingIgnoreCaseOrderByPublishedDateDesc(String title, Pageable pageable);
+    Page<Press> findByTitleContainingIgnoreCaseAndDeletedFalseOrderByPublishedDateDesc(String title, Pageable pageable);
+
 }
 
