@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.entity;
 
+import THE_JEONG.Hospital.constant.ReservationState;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,4 +28,8 @@ public class Reservation {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private ReservationState state = ReservationState.R; // 기본값은 예약중으로 설정
 }
