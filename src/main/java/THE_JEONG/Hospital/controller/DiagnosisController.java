@@ -1,0 +1,144 @@
+package THE_JEONG.Hospital.controller;
+
+import THE_JEONG.Hospital.constant.ReservationState;
+import THE_JEONG.Hospital.constant.Role;
+import THE_JEONG.Hospital.entity.CustomUserDetails;
+import THE_JEONG.Hospital.entity.Diagnosis;
+import THE_JEONG.Hospital.entity.Reservation;
+import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.repository.DiagnosisRepository;
+import THE_JEONG.Hospital.repository.ReservationRepository;
+import THE_JEONG.Hospital.service.PdfService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/diagnosis")
+public class DiagnosisController {
+
+    private final ReservationRepository reservationRepository;
+    private final DiagnosisRepository diagnosisRepository;
+    private final PdfService pdfService;
+
+    @GetMapping("/view/{reservationId}")
+    public String viewDiagnosis(Authentication authentication, @PathVariable Long reservationId, Model model) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        User loginUser = customUserDetails.getUser();
+
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
+
+        // 상태 확인: 진료 완료된 상태만 조회 가능
+        if (reservation.getState() != ReservationState.D) {
+            return "redirect:/diagnosis/list";
+        }
+
+        User reservationUser = reservation.getUser();
+        boolean isOwner = loginUser.getUserId().equals(reservationUser.getUserId());
+        boolean isAdmin = loginUser.getRole() == Role.A;
+
+        // 본인도 아니고 관리자가 아니면 접근 차단
+        if (!isOwner && !isAdmin) {
+            return "redirect:/diagnosis/list";
+        }
+
+        Diagnosis diagnosis = diagnosisRepository.findByReservation(reservation);
+
+        model.addAttribute("reservation", reservation);
+        model.addAttribute("diagnosis", diagnosis);
+        model.addAttribute("user", reservationUser);
+
+        return "diagnosis/diagnosis_view";
+    }
+
+    @GetMapping("/list")
+    public String userDiagnosisList(Authentication authentication,
+                                    Model model,
+                                    @RequestParam(defaultValue = "0") int page,
+                                    @RequestParam(defaultValue = "10") int size) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        User user = customUserDetails.getUser();
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Diagnosis> diagnosisPage;
+
+        if (user.getRole() == Role.A) {
+            diagnosisPage = diagnosisRepository.findAllByReservationStateD(pageable);
+        } else {
+            diagnosisPage = diagnosisRepository.findByUserAndReservationStateD(user, pageable);
+        }
+
+        model.addAttribute("diagnosisPage", diagnosisPage);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", diagnosisPage.getTotalPages());
+
+        return "diagnosis/diagnosis_list";
+    }
+
+    @GetMapping("/pdf/{reservationId}")
+    public ResponseEntity<byte[]> downloadDiagnosisPdf(@PathVariable Long reservationId, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        User user = customUserDetails.getUser();
+
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
+        Diagnosis diagnosis = diagnosisRepository.findByReservation(reservation);
+        if (diagnosis == null || reservation.getState() != ReservationState.D) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        boolean isOwner = reservation.getUser().getUserId().equals(user.getUserId());
+        boolean isAdmin = user.getRole() == Role.A;
+        if (!isOwner && !isAdmin) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Map<String, Object> data = Map.of(
+                "reservation", reservation,
+                "diagnosis", diagnosis,
+                "user", reservation.getUser()
+        );
+
+        byte[] pdfBytes = pdfService.generateDiagnosisPdf("diagnosis/diagnosis_pdf", data);
+
+        String patientName = reservation.getUser().getName().replaceAll("\\s+", "");
+        String fileName = URLEncoder.encode(patientName + "_진단서.pdf", StandardCharsets.UTF_8)
+                .replaceAll("\\+", "%20");
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + fileName)
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
+    }
+}

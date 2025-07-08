@@ -9,12 +9,22 @@
 
 <body>
     <div th:replace="fragments/header :: header"></div>
-    <div class="container my-3">
-        저희 병원은 언제나 고객님의 소리에 귀 기울이고 있습니다.<br>
-        병원에 궁금한 점을 문의하거나 개선됐으면 하는 것을 건의해주세요.<br>
-        가능한 신속하게 해결해드리겠습니다.<br>
-        <a th:href="@{/guide/qnaWrite}">문의하러 가기</a><a th:href="@{/guide/myQnA}">내 문의 확인하기</a><br>
-        <a th:href="@{/guide/qnaAnswer}" sec:authorize="hasRole('A')">접수된 문의 확인하기</a>
+    <div class="container my-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-3">문의 안내</h4>
+                <p class="card-text">
+                    저희 병원은 언제나 고객님의 소리에 귀 기울이고 있습니다.<br>
+                    병원에 궁금한 점을 문의하거나 개선됐으면 하는 것을 건의해주세요.<br>
+                    가능한 신속하게 해결해드리겠습니다.
+                </p>
+                <div class="mt-4 d-flex flex-wrap gap-2">
+                    <a th:href="@{/guide/qnaWrite}" class="btn btn-primary">문의하러 가기</a>
+                    <a th:href="@{/guide/myQnA}" class="btn btn-outline-secondary">내 문의 확인하기</a>
+                    <a th:href="@{/guide/qnaAnswer}" sec:authorize="hasRole('A')" class="btn btn-warning">접수된 문의 확인하기</a>
+                </div>
+            </div>
+        </div>
     </div>
 </body>
 <!-- 푸터 (항상 화면 하단) -->

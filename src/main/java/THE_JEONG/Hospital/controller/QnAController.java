@@ -167,9 +167,16 @@ public class QnAController {
 
 //    접수된 QnA 목록 페이지 이동
     @GetMapping("/guide/qnaAnswer")
-    public String qnaList(Model model){
-        List<QnA> qnaList = qnaService.findAll();
+    public String qnaList(@RequestParam(defaultValue = "all") String category, Model model){
+        List<QnA> qnaList;
+        //        카테고리 필터링 기능
+        if ("all".equals(category)){
+            qnaList = qnaService.findAll();
+        } else {
+            qnaList = qnaService.findByCategory(category);
+        }
 
+        model.addAttribute("currentCategory", category);
         model.addAttribute("qnaList", qnaList);
         return "guide/qnaAnswer";
     }
