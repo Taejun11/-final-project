@@ -11,8 +11,6 @@ public interface DisableScheduleRepository extends JpaRepository<DisableSchedule
     List<DisableSchedule> findByDoctorId(Long doctorId);
 
     boolean existsByDoctorAndDate(Doctor doctor, LocalDate date);
-    // 의사 엔티티로 전체 휴무일 조회
-    List<DisableSchedule> findByDoctor(Doctor doctor);
 
     boolean existsByDoctorIdAndDate(Long doctorId, LocalDate date);
 }

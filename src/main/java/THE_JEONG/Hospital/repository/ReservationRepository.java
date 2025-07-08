@@ -15,19 +15,13 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     int countByDateAndDepartment(LocalDate date, String department); // 예약수 집계
 
-    List<Reservation> findByUser(User user);                          // 사용자별 예약 조회
-
     List<Reservation> findByDoctorIdAndDate(Long doctorId, LocalDate date);
 
     List<Reservation> findByDoctorId(Long doctorId);
 
-    List<Reservation> findByDoctorIdAndUserNameContaining(Long id, String searchName);
-
     boolean existsByDoctorAndDateAndTime(Doctor doctor, LocalDate date, String time);
 
     int countByDoctorIdAndDate(Long doctorId, LocalDate date);
-
-    List<Reservation> findByUser_UserId(Integer userId);
 
     List<Reservation> findByUserAndState(User user, ReservationState reservationState);
 }
