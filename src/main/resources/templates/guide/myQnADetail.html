@@ -8,44 +8,48 @@
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
-<!--테스트-->
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0" th:text="${qna.title}">제목</h4>
+        </div>
+        <div class="card-body">
+            <ul class="list-group list-group-flush mb-3">
+                <li class="list-group-item">
+                    <strong>카테고리:</strong>
+                    <span th:text="${qna.qnaCategory}">카테고리</span>
+                </li>
+                <li class="list-group-item">
+                    <strong>작성일:</strong>
+                    <span th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+                </li>
+                <li class="list-group-item">
+                    <strong>답변 상태:</strong>
+                    <span class="badge"
+                          th:classappend="${qna.isAnswered} ? 'bg-success' : 'bg-secondary'"
+                          th:text="${qna.isAnswered ? '답변 완료' : '답변 대기 중'}">상태</span>
+                </li>
+            </ul>
 
-<h2 th:text="${qna.title}">제목</h2>
+            <div class="mb-4">
+                <h5>문의 내용</h5>
+                <p th:text="${qna.content}">내용</p>
+            </div>
 
-<p>
-    <strong>카테고리:</strong>
-    <span th:text="${qna.qnaCategory}">카테고리</span>
-</p>
-
-<p>
-    <strong>작성일:</strong>
-    <span th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
-</p>
-
-<p>
-    <strong>답변 상태:</strong>
-    <span th:text="${qna.isAnswered ? '답변 완료' : '답변 대기 중'}">상태</span>
-</p>
-
-<p>
-    <strong>문의 내용:</strong><br>
-    <span th:text="${qna.content}">내용</span>
-</p>
-<!--<a th:href="@{/guide/qnaAnswerDetail/{qnaId}(qnaId=${qna.qnaId})}" sec:authorize="hasRole('A')">이 문의 답변하기</a>-->
-<!-- 답변 내용 -->
-<div th:if="${qnaAnswer != null}">
-    <hr>
-    <h4>답변</h4>
-    <p>
-        <strong>답변일:</strong>
-        <span th:text="${#temporals.format(qnaAnswer.answeredAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
-    </p>
-    <p>
-        <strong>답변 내용:</strong><br>
-        <span th:text="${qnaAnswer.content}">답변 내용</span>
-    </p>
+            <div th:if="${qnaAnswer != null}" class="border-top pt-3">
+                <h5>답변</h5>
+                <p>
+                    <strong>답변일:</strong>
+                    <span th:text="${#temporals.format(qnaAnswer.answeredAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+                </p>
+                <p>
+                    <strong>답변 내용:</strong><br>
+                    <span th:text="${qnaAnswer.content}">답변 내용</span>
+                </p>
+            </div>
+        </div>
+    </div>
 </div>
-
 </body>
 <!-- 푸터 (항상 화면 하단) -->
 <div th:replace="fragments/footer :: footer"></div>
