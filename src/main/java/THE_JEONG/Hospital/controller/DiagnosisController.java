@@ -8,14 +8,16 @@ import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.DiagnosisRepository;
 import THE_JEONG.Hospital.repository.ReservationRepository;
-import THE_JEONG.Hospital.repository.UserRepository;
+import THE_JEONG.Hospital.service.PdfService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,7 +35,7 @@ public class DiagnosisController {
 
     private final ReservationRepository reservationRepository;
     private final DiagnosisRepository diagnosisRepository;
-    private final UserRepository userRepository;
+    private final PdfService pdfService;
 
     @GetMapping("/view/{reservationId}")
     public String viewDiagnosis(Authentication authentication, @PathVariable Long reservationId, Model model) {
@@ -95,5 +98,41 @@ public class DiagnosisController {
         model.addAttribute("totalPages", diagnosisPage.getTotalPages());
 
         return "diagnosis/diagnosis_list";
+    }
+
+    @GetMapping("/pdf/{reservationId}")
+    public ResponseEntity<byte[]> downloadDiagnosisPdf(@PathVariable Long reservationId, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        User user = customUserDetails.getUser();
+
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
+        Diagnosis diagnosis = diagnosisRepository.findByReservation(reservation);
+        if (diagnosis == null || reservation.getState() != ReservationState.D) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        boolean isOwner = reservation.getUser().getUserId().equals(user.getUserId());
+        boolean isAdmin = user.getRole() == Role.A;
+        if (!isOwner && !isAdmin) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Map<String, Object> data = Map.of(
+                "reservation", reservation,
+                "diagnosis", diagnosis,
+                "user", reservation.getUser()
+        );
+
+        byte[] pdfBytes = pdfService.generateDiagnosisPdf("diagnosis/diagnosis_pdf", data);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=diagnosis.pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
     }
 }
