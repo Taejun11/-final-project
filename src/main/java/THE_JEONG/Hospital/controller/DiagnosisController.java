@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -130,8 +132,12 @@ public class DiagnosisController {
 
         byte[] pdfBytes = pdfService.generateDiagnosisPdf("diagnosis/diagnosis_pdf", data);
 
+        String patientName = reservation.getUser().getName().replaceAll("\\s+", "");
+        String fileName = URLEncoder.encode(patientName + "_진단서.pdf", StandardCharsets.UTF_8)
+                .replaceAll("\\+", "%20");
+
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=diagnosis.pdf")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + fileName)
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdfBytes);
     }
