@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.service;
 
+import THE_JEONG.Hospital.constant.ReservationState;
 import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.entity.User;
@@ -36,20 +37,27 @@ public class ReservationService {
         return reservationRepository.countByDateAndDepartment(date, department);
     }
 
+    // ✅ 상태가 '예약중(R)'인 예약만 조회
     public List<Reservation> getReservationsByUser(User user) {
-        return reservationRepository.findByUser(user);
+        return reservationRepository.findByUserAndState(user, ReservationState.R);
     }
+
+    // ✅ 예약 취소 로직 (본인 확인 후 상태 변경)
     public boolean cancelReservation(Long reservationId, String email) {
         Optional<Reservation> optional = reservationRepository.findById(reservationId);
         if (optional.isPresent()) {
             Reservation reservation = optional.get();
             if (reservation.getUser().getEmail().equals(email)) {
-                reservationRepository.deleteById(reservationId);
+                reservation.setState(ReservationState.C); // ❗ 상태만 변경
+                reservationRepository.save(reservation);  // ❗ DB에 반영
                 return true;
             }
         }
         return false;
     }
+
+
+
     public void reserveWithDoctorAndTime(LocalDate date, String time, Doctor doctor, User user, String department) {
         Reservation reservation = Reservation.builder()
                 .date(date)
@@ -118,4 +126,9 @@ public class ReservationService {
         return reservationRepository.existsByDoctorAndDateAndTime(doctor, date, time);
     }
 
+
+
+    public List<Reservation> getAllReservations() {
+        return reservationRepository.findAll(); // 모든 예약 상태 포함 (R, C 등)
+    }
 }

@@ -88,22 +88,35 @@ public class ReservationController {
         if (email == null) return List.of();
 
         User user = userRepository.findByEmail(email);
-        List<Reservation> reservations = reservationService.getReservationsByUser(user);
+
+
+        List<Reservation> reservations;
+
+        if (user.getRole().name().equals("A")) {
+            // 관리자: 전체 예약
+            reservations = reservationService.getAllReservations();
+        } else {
+            // 일반 유저: 본인 예약 + R 상태만
+            reservations = reservationService.getReservationsByUser(user);
+        }
 
         List<Map<String, Object>> result = new ArrayList<>();
         for (Reservation r : reservations) {
             Map<String, Object> map = new HashMap<>();
             map.put("id", r.getId());
+            map.put("userName", r.getUser() != null ? r.getUser().getName() : null);
             map.put("doctorName", r.getDoctor() != null ? r.getDoctor().getName() : null);
             map.put("department", r.getDoctor() != null && r.getDoctor().getDepartment() != null
                     ? r.getDoctor().getDepartment().getName()
                     : null);
             map.put("date", r.getDate().toString());
             map.put("time", r.getTime());
+            map.put("state", r.getState().name()); // ✅ JS 필터링용으로 추가
             result.add(map);
         }
         return result;
     }
+
 
     @PostMapping("/reservation/cancel")
     @ResponseBody
@@ -116,6 +129,7 @@ public class ReservationController {
                 ? Map.of("status", "success")
                 : Map.of("status", "fail", "message", "취소 실패 또는 권한 없음");
     }
+
 
     @GetMapping("/reservation/my")
     public String reservationConfirmPage(Model model, Authentication authentication) {
