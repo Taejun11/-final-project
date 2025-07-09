@@ -18,6 +18,7 @@ import java.nio.file.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class DoctorService {
@@ -95,4 +96,10 @@ public class DoctorService {
     public List<Doctor> findAll() {
         return doctorRepository.findAll();
     }
+    public Optional<Doctor> findByContainedName(String message) {
+        return doctorRepository.findAll().stream()
+                .filter(doc -> message.contains(doc.getName()))
+                .findFirst();
+    }
+
 }
