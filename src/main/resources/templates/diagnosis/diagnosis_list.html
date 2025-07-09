@@ -9,14 +9,14 @@
 <div th:replace="fragments/header :: header"></div>
 <div class="container mt-5">
   <h2 class="mb-4 text-center">나의 진단서 목록</h2>
-  <form th:if="${#authentication.principal.user.role.name() == 'A'}"
+  <form th:if="${currentUser.role.name() == 'A'}"
         method="get" th:action="@{/diagnosis/list}" class="d-flex mb-3 gap-2">
     <input type="text" name="keyword" class="form-control" placeholder="환자 이름 검색"
            th:value="${keyword}">
     <button type="submit" class="btn btn-primary">검색</button>
   </form>
   <div th:if="${diagnosisPage.empty}" class="alert alert-info text-center">
-    <span th:text="${#authentication.principal.user.role.name() == 'A'} ? '조건에 맞는 진단서가 없습니다.' : '아직 발급된 진단서가 없습니다.'"></span>
+    <span th:text="${currentUser.role.name() == 'A'} ? '조건에 맞는 진단서가 없습니다.' : '아직 발급된 진단서가 없습니다.'"></span>
   </div>
 
   <table class="table table-hover text-center" th:if="${!diagnosisPage.empty}">

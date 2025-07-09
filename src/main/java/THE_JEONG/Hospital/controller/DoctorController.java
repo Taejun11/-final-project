@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -244,26 +245,21 @@ public class DoctorController {
     }
 
     @GetMapping("/manage")
-    public String manageDoctors(Authentication authentication, Model model) {
-        // 1. 로그인 여부 확인
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return "redirect:/login";
-        }
-
-        // 2. 사용자 정보 가져오기
-        Object principal = authentication.getPrincipal();
+    public String manageDoctors(
+            @AuthenticationPrincipal Object principal, Model model
+    ) {
+        // 1. 로그인 확인 및 타입 체크
         if (!(principal instanceof CustomUserDetails customUserDetails)) {
             return "redirect:/login";
         }
 
+        // 2. 유저 정보 및 권한 확인
         User user = customUserDetails.getUser();
-
-        // 3. 관리자 권한 확인
         if (!user.getRole().equals(Role.A)) {
             return "redirect:/doctors";
         }
 
-        // 4. 전체 의사 리스트 조회
+        // 3. 의사 리스트 조회 및 모델 전달
         List<Doctor> doctors = doctorRepository.findAll();
         model.addAttribute("doctors", doctors);
 
