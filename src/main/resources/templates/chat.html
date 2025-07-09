@@ -27,42 +27,74 @@
 <h2 class="mb-4">🩺 병원 상담 챗봇</h2>
 
 <div id="chatbox"></div>
+<!-- 추천 키워드 버튼 -->
+<div class="mb-3">
+  <span class="me-2">🔎 빠른 질문:</span>
+  <button class="btn btn-sm btn-outline-secondary me-1" onclick="sendPredefined('진료과 안내')">진료과 안내</button>
+  <button class="btn btn-sm btn-outline-secondary me-1" onclick="sendPredefined('의사 목록')">의사 목록</button>
+  <button class="btn btn-sm btn-outline-secondary me-1" onclick="sendPredefined('예약 방법')">예약 방법</button>
+  <button class="btn btn-sm btn-outline-secondary me-1" onclick="sendPredefined('진료 시간 안내')">진료 시간 안내</button>
+</div>
 
 <div class="input-group">
   <input type="text" id="message" class="form-control" placeholder="무엇이 궁금하신가요? 예: 진료 시간은 어떻게 되나요?">
   <button class="btn btn-primary" onclick="sendMessage()">보내기</button>
 </div>
-
 <script>
   async function sendMessage() {
-  const input = document.getElementById("message");
-  const chatbox = document.getElementById("chatbox");
-  const userMsg = input.value.trim();
-  if (userMsg === "") return;
+    const input = document.getElementById("message");
+    const chatbox = document.getElementById("chatbox");
+    const userMsg = input.value.trim();
+    if (userMsg === "") return;
 
-  chatbox.innerHTML += `<div><span class="chat-user">나:</span> ${userMsg}</div>`;
-  input.value = "";
+    // 사용자 메시지 출력
+    chatbox.innerHTML += `<div><span class="chat-user">나:</span> ${userMsg}</div>`;
+    input.value = "";
 
- const res = await fetch("https://ea8f45b13e33.ngrok-free.app/chat", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    action: {
-      params: {
-        value: userMsg
+    const res = await fetch("https://a32ca427ee3c.ngrok-free.app/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: {
+          params: {
+            value: userMsg
+          }
+        }
+      })
+    });
+
+    const data = await res.json();
+    const outputs = data.template.outputs;
+
+    // 다양한 응답 유형 처리
+    outputs.forEach(output => {
+      if (output.simpleText) {
+        chatbox.innerHTML += `<div><span class="chat-bot">GPT:</span> ${output.simpleText.text}</div>`;
+      } else if (output.carousel) {
+        output.carousel.items.forEach(card => {
+          const button = card.buttons?.[0];
+          chatbox.innerHTML += `
+            <div class="card my-2">
+              <div class="card-body">
+                <h5 class="card-title">${card.title}</h5>
+                <p class="card-text">${card.description}</p>
+                ${button ? `<button class="btn btn-outline-primary btn-sm" onclick="sendPredefined('${button.messageText}')">${button.label}</button>` : ""}
+              </div>
+            </div>
+          `;
+        });
       }
-    }
-  })
-});
+    });
 
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
 
-  const data = await res.json();
-  const reply = data.template.outputs[0].simpleText.text;
-
-  chatbox.innerHTML += `<div><span class="chat-bot">GPT:</span> ${reply}</div>`;
-  chatbox.scrollTop = chatbox.scrollHeight;
-}
-
+  // 버튼 클릭 시 메시지 전송
+  function sendPredefined(msg) {
+    document.getElementById("message").value = msg;
+    sendMessage();
+  }
 </script>
+
 </body>
 </html>
