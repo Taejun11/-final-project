@@ -29,7 +29,7 @@ public class QnAService {
         qnaRepository.save(qna);
     }
 
-//    내 qna를 리스트 형식으로 받아오기
+//    내 qna를 리스트 형식으로 받아오기, 유저 아이디
     public List<QnA> findAllByUserId(Integer userId) {
         return qnaRepository.findAllByUserUserIdOrderByQnaIdDesc(userId);
     }
@@ -41,8 +41,12 @@ public class QnAService {
     public List<QnA> findAll() {
         return qnaRepository.findAllByOrderByQnaIdDesc();
     }
-
+//    모든 qna를 카테고리 필터링하고 리스트 형식으로 받아오기
     public List<QnA> findByCategory(String category) {
         return qnaRepository.findByQnaCategoryOrderByQnaIdDesc(category);
+    }
+//    내 qna를 리스트 형식으로 받아오기, 유저 객체
+    public List<QnA> findByUser(User user) {
+        return qnaRepository.findAllByUserOrderByQnaIdDesc(user);
     }
 }
