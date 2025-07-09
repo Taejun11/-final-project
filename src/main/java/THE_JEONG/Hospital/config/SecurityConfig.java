@@ -67,7 +67,7 @@ public class SecurityConfig {
                                 "/guide/qnaAnswer",
                                 "/guide/qnaAnswerDetail/**"
                         ).hasRole("A")
-
+                        .requestMatchers("/chat").permitAll()
 
                         // 나머지는 모두 허용
                         .anyRequest().permitAll()
