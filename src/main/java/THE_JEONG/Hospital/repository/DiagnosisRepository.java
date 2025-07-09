@@ -14,11 +14,14 @@ import java.util.List;
 public interface DiagnosisRepository extends JpaRepository<Diagnosis,Long> {
     Diagnosis findByReservation(Reservation reservation);
 
-    List<Diagnosis> findByUser(User user);
-
-    @Query("SELECT d FROM Diagnosis d WHERE d.reservation.state = 'D'")
-    Page<Diagnosis> findAllByReservationStateD(Pageable pageable);
-
     @Query("SELECT d FROM Diagnosis d WHERE d.user = :user AND d.reservation.state = 'D'")
     Page<Diagnosis> findByUserAndReservationStateD(@Param("user") User user, Pageable pageable);
+
+    @Query("""
+    SELECT d FROM Diagnosis d
+    WHERE d.reservation.state = 'D'
+      AND (:name IS NULL OR d.user.name LIKE %:name%)
+""")
+    Page<Diagnosis> searchByPatientNameAndReservationStateD(@Param("name") String name, Pageable pageable);
+
 }

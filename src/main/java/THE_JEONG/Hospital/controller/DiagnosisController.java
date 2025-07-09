@@ -78,7 +78,8 @@ public class DiagnosisController {
     public String userDiagnosisList(Authentication authentication,
                                     Model model,
                                     @RequestParam(defaultValue = "0") int page,
-                                    @RequestParam(defaultValue = "10") int size) {
+                                    @RequestParam(defaultValue = "10") int size,
+                                    @RequestParam(required = false) String keyword) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return "redirect:/login";
         }
@@ -86,11 +87,15 @@ public class DiagnosisController {
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
         User user = customUserDetails.getUser();
 
+        if (keyword != null && keyword.trim().isEmpty()) {
+            keyword = null;
+        }
+
         Pageable pageable = PageRequest.of(page, size);
         Page<Diagnosis> diagnosisPage;
 
         if (user.getRole() == Role.A) {
-            diagnosisPage = diagnosisRepository.findAllByReservationStateD(pageable);
+            diagnosisPage = diagnosisRepository.searchByPatientNameAndReservationStateD(keyword, pageable);
         } else {
             diagnosisPage = diagnosisRepository.findByUserAndReservationStateD(user, pageable);
         }
@@ -98,6 +103,7 @@ public class DiagnosisController {
         model.addAttribute("diagnosisPage", diagnosisPage);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", diagnosisPage.getTotalPages());
+        model.addAttribute("keyword", keyword);
 
         return "diagnosis/diagnosis_list";
     }
