@@ -184,6 +184,9 @@ public class DoctorController {
         model.addAttribute("totalPages", reservationPage.getTotalPages());
         model.addAttribute("currentPage", reservationPage.getNumber());
         model.addAttribute("totalElements", reservationPage.getTotalElements());
+        model.addAttribute("searchDate", searchDateStr);
+        model.addAttribute("searchName", searchName);
+        model.addAttribute("size", size);
 
         return "doctors/reservation_List";
     }
