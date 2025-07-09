@@ -23,4 +23,10 @@ public class DepartmentService {
                 .map(Department::getName)
                 .collect(Collectors.toList());
     }
+    public boolean existsByName(String department) {
+        return departmentRepository.existsByName(department);
+    }
+    public List<Department> findAll() {
+        return departmentRepository.findAll();
+    }
 }
