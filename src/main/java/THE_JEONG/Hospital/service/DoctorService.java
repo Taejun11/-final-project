@@ -102,4 +102,8 @@ public class DoctorService {
                 .findFirst();
     }
 
+    public List<Doctor> findByDepartment(Department dept) {
+        return doctorRepository.findByDepartment(dept);
+    }
+
 }

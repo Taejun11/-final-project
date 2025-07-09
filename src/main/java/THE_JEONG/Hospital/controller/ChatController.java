@@ -29,20 +29,20 @@ public class ChatController {
     private final DoctorService doctorService;
     private final ScheduleService scheduleService;
 
+    // ... 생략된 import 및 @RestController, @RequiredArgsConstructor 등은 동일하게 유지
+
     @PostMapping("/chat")
     public ResponseEntity<?> chatWithGPT(@RequestBody Map<String, Object> request) {
         String userMessage = extractUserMessage(request);
 
-        // 1. 의사명 포함된 경우 예약 링크 응답
+        // 1. 특정 의사 이름 포함 → 예약 링크 응답
         Optional<Doctor> doctorOpt = doctorService.findByContainedName(userMessage);
         if (doctorOpt.isPresent()) {
             Doctor doctor = doctorOpt.get();
-
             String reservationUrl = String.format(
                     "/reservation?dept=%s&doctorId=%d&doctorName=%s&doctorImage=%s",
                     doctor.getDepartment().getName(), doctor.getId(), doctor.getName(), doctor.getProfileImage()
             );
-
             Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(
@@ -58,7 +58,159 @@ public class ChatController {
             return ResponseEntity.ok(response);
         }
 
-        // 2. 그 외는 GPT 응답
+        // 2. 진료과 안내 키워드 → 전체 진료과 리스트 출력
+        if (userMessage.contains("진료과")) {
+            List<Department> departments = departmentService.findAll();
+            StringBuilder deptList = new StringBuilder("🏥 병원에서 운영 중인 진료과입니다:\n\n");
+            for (Department dept : departments) {
+                deptList.append("- ").append(dept.getName()).append("\n");
+            }
+
+            Map<String, Object> deptResponse = Map.of(
+                    "template", Map.of(
+                            "outputs", List.of(
+                                    Map.of("simpleText", Map.of("text", deptList.toString().trim()))
+                            )
+                    )
+            );
+            return ResponseEntity.ok(deptResponse);
+        }
+
+        // 3. 메시지에 특정 진료과 이름이 포함된 경우 → 해당 진료과 의사 카드 출력
+        List<Department> allDepartments = departmentService.findAll();
+        boolean matchedDepartment = false;
+        for (Department dept : allDepartments) {
+            if (userMessage.contains(dept.getName())) {
+                matchedDepartment = true;
+                List<Doctor> doctors = doctorService.findByDepartment(dept);
+
+                if (doctors == null || doctors.isEmpty()) {
+                    Map<String, Object> noDoctorResponse = Map.of(
+                            "template", Map.of(
+                                    "outputs", List.of(
+                                            Map.of("simpleText", Map.of(
+                                                    "text", "현재 " + dept.getName() + " 진료과에는 등록된 의사가 없습니다."
+                                            ))
+                                    )
+                            )
+                    );
+                    return ResponseEntity.ok(noDoctorResponse);
+                }
+
+                Map<Long, List<Schedule>> scheduleMap = scheduleService.getAllGroupedByDoctor();
+                List<Map<String, Object>> cardItems = new ArrayList<>();
+
+                for (Doctor doctor : doctors) {
+                    String name = doctor.getName();
+                    StringBuilder description = new StringBuilder();
+
+                    List<Schedule> schedules = scheduleMap.get(doctor.getId());
+                    if (schedules != null && !schedules.isEmpty()) {
+                        description.append("예약 가능 시간:\n");
+                        for (Schedule sched : schedules) {
+                            description.append("• ")
+                                    .append(sched.getDayOfWeek()).append(" ")
+                                    .append(sched.getStartTime()).append(" ~ ")
+                                    .append(sched.getEndTime()).append("\n");
+                        }
+                    } else {
+                        description.append("예약 정보가 없습니다.");
+                    }
+
+                    Map<String, Object> card = Map.of(
+                            "title", name + " 선생님 (" + dept.getName() + ")",
+                            "description", description.toString().trim(),
+                            "buttons", List.of(
+                                    Map.of(
+                                            "action", "message",
+                                            "label", "예약하기",
+                                            "messageText", name + " 선생님 예약하고 싶어요"
+                                    )
+                            )
+                    );
+                    cardItems.add(card);
+                }
+
+                Map<String, Object> response = Map.of(
+                        "template", Map.of(
+                                "outputs", List.of(
+                                        Map.of("carousel", Map.of(
+                                                "type", "basicCard",
+                                                "items", cardItems
+                                        ))
+                                )
+                        )
+                );
+                return ResponseEntity.ok(response);
+            }
+        }
+
+        // 진료과 이름 매칭 실패 시 예외처리
+        if (!matchedDepartment && userMessage.matches(".*과.*")) {
+            Map<String, Object> noDeptResponse = Map.of(
+                    "template", Map.of(
+                            "outputs", List.of(
+                                    Map.of("simpleText", Map.of(
+                                            "text", "입력하신 진료과를 찾을 수 없습니다.\n정확한 진료과명을 다시 입력해 주세요."
+                                    ))
+                            )
+                    )
+            );
+            return ResponseEntity.ok(noDeptResponse);
+        }
+
+        // 4. '의사 목록', '추천' 키워드 → 전체 의사 카드 출력
+        if (userMessage.contains("추천") || userMessage.contains("의사 목록")) {
+            List<Doctor> doctors = doctorService.findAll();
+            Map<Long, List<Schedule>> scheduleMap = scheduleService.getAllGroupedByDoctor();
+            List<Map<String, Object>> cardItems = new ArrayList<>();
+
+            for (Doctor doctor : doctors) {
+                String name = doctor.getName();
+                String deptName = doctor.getDepartment().getName();
+                StringBuilder description = new StringBuilder();
+
+                List<Schedule> schedules = scheduleMap.get(doctor.getId());
+                if (schedules != null && !schedules.isEmpty()) {
+                    description.append("예약 가능 시간:\n");
+                    for (Schedule sched : schedules) {
+                        description.append("• ")
+                                .append(sched.getDayOfWeek()).append(" ")
+                                .append(sched.getStartTime()).append(" ~ ")
+                                .append(sched.getEndTime()).append("\n");
+                    }
+                } else {
+                    description.append("예약 정보가 없습니다.");
+                }
+
+                Map<String, Object> card = Map.of(
+                        "title", name + " 선생님 (" + deptName + ")",
+                        "description", description.toString().trim(),
+                        "buttons", List.of(
+                                Map.of(
+                                        "action", "message",
+                                        "label", "예약하기",
+                                        "messageText", name + " 선생님 예약하고 싶어요"
+                                )
+                        )
+                );
+                cardItems.add(card);
+            }
+
+            Map<String, Object> response = Map.of(
+                    "template", Map.of(
+                            "outputs", List.of(
+                                    Map.of("carousel", Map.of(
+                                            "type", "basicCard",
+                                            "items", cardItems
+                                    ))
+                            )
+                    )
+            );
+            return ResponseEntity.ok(response);
+        }
+
+        // 5. 그 외는 GPT 응답
         String gptReply = callGPT(userMessage);
         Map<String, Object> gptResponse = Map.of(
                 "template", Map.of(
@@ -69,6 +221,7 @@ public class ChatController {
         );
         return ResponseEntity.ok(gptResponse);
     }
+
 
     private String extractUserMessage(Map<String, Object> request) {
         try {
