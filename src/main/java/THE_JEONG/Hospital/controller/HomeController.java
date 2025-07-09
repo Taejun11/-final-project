@@ -33,5 +33,9 @@ public class HomeController {
 
         return "index";
     }
-
+    // ✅ 추가된 챗봇 페이지 라우팅
+    @GetMapping("/chat")
+    public String chatPage() {
+        return "chat"; // => templates/chat.html 렌더링
+    }
 }

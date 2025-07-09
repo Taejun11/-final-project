@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class DoctorService {
@@ -90,5 +91,8 @@ public class DoctorService {
     public void deleteDoctorById(Long id) {
         userRepository.deleteByEmail(doctorRepository.findById(id).get().getEmail());
         doctorRepository.deleteById(id);
+    }
+    public List<Doctor> findAll() {
+        return doctorRepository.findAll();
     }
 }
