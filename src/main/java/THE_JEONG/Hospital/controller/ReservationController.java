@@ -1,10 +1,7 @@
 package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.dto.ReservationDto;
-import THE_JEONG.Hospital.entity.CustomUserDetails;
-import THE_JEONG.Hospital.entity.Doctor;
-import THE_JEONG.Hospital.entity.Reservation;
-import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.repository.DisableScheduleRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
@@ -146,9 +143,9 @@ public class ReservationController {
 
         Object principal = authentication.getPrincipal();
         if (principal instanceof CustomUserDetails customUser) {
-            return customUser.getUsername();
-        } else if (principal instanceof OAuth2User oauth2User) {
-            return oauth2User.getAttribute("email");
+            return customUser.getUsername(); // 또는 customUser.getUser().getEmail();
+        } else if (principal instanceof CustomOAuth2User oauthUser) {
+            return oauthUser.getUserDetails().getUsername(); // 또는 getUser().getEmail();
         }
         return null;
     }

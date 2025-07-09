@@ -2,10 +2,7 @@ package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.constant.ReservationState;
 import THE_JEONG.Hospital.constant.Role;
-import THE_JEONG.Hospital.entity.CustomUserDetails;
-import THE_JEONG.Hospital.entity.Diagnosis;
-import THE_JEONG.Hospital.entity.Reservation;
-import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.repository.DiagnosisRepository;
 import THE_JEONG.Hospital.repository.ReservationRepository;
 import THE_JEONG.Hospital.service.PdfService;
@@ -18,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,18 +38,29 @@ public class DiagnosisController {
     private final PdfService pdfService;
 
     @GetMapping("/view/{reservationId}")
-    public String viewDiagnosis(Authentication authentication, @PathVariable Long reservationId, Model model) {
+    public String viewDiagnosis(Authentication authentication,
+                                @PathVariable Long reservationId,
+                                Model model) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return "redirect:/login";
         }
 
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        User loginUser = customUserDetails.getUser();
+        Object principal = authentication.getPrincipal();
+        User loginUser = null;
+
+        if (principal instanceof CustomUserDetails userDetails) {
+            loginUser = userDetails.getUser();
+        } else if (principal instanceof CustomOAuth2User oauthUser) {
+            loginUser = oauthUser.getUserDetails().getUser();
+        }
+
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
 
-        // 상태 확인: 진료 완료된 상태만 조회 가능
         if (reservation.getState() != ReservationState.D) {
             return "redirect:/diagnosis/list";
         }
@@ -60,7 +69,6 @@ public class DiagnosisController {
         boolean isOwner = loginUser.getUserId().equals(reservationUser.getUserId());
         boolean isAdmin = loginUser.getRole() == Role.A;
 
-        // 본인도 아니고 관리자가 아니면 접근 차단
         if (!isOwner && !isAdmin) {
             return "redirect:/diagnosis/list";
         }
@@ -75,17 +83,23 @@ public class DiagnosisController {
     }
 
     @GetMapping("/list")
-    public String userDiagnosisList(Authentication authentication,
+    public String userDiagnosisList(@AuthenticationPrincipal Object principal,
                                     Model model,
                                     @RequestParam(defaultValue = "0") int page,
                                     @RequestParam(defaultValue = "10") int size,
                                     @RequestParam(required = false) String keyword) {
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return "redirect:/login";
+
+        User user = null;
+
+        if (principal instanceof CustomUserDetails customUserDetails) {
+            user = customUserDetails.getUser();
+        } else if (principal instanceof CustomOAuth2User oauthUser) {
+            user = oauthUser.getUserDetails().getUser();
         }
 
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        User user = customUserDetails.getUser();
+        if (user == null) {
+            return "redirect:/login";
+        }
 
         if (keyword != null && keyword.trim().isEmpty()) {
             keyword = null;
@@ -109,23 +123,36 @@ public class DiagnosisController {
     }
 
     @GetMapping("/pdf/{reservationId}")
-    public ResponseEntity<byte[]> downloadDiagnosisPdf(@PathVariable Long reservationId, Authentication authentication) {
+    public ResponseEntity<byte[]> downloadDiagnosisPdf(@PathVariable Long reservationId,
+                                                       Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        User user = customUserDetails.getUser();
+        Object principal = authentication.getPrincipal();
+        User user = null;
+
+        if (principal instanceof CustomUserDetails customUserDetails) {
+            user = customUserDetails.getUser();
+        } else if (principal instanceof CustomOAuth2User oauthUser) {
+            user = oauthUser.getUserDetails().getUser();
+        }
+
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
         Diagnosis diagnosis = diagnosisRepository.findByReservation(reservation);
+
         if (diagnosis == null || reservation.getState() != ReservationState.D) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
         boolean isOwner = reservation.getUser().getUserId().equals(user.getUserId());
         boolean isAdmin = user.getRole() == Role.A;
+
         if (!isOwner && !isAdmin) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }

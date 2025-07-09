@@ -148,7 +148,9 @@
   </div>
   <div class="info-box text-center mt-4">
     <div class="d-flex justify-content-center gap-3">
-      <a th:href="@{/diagnosis/pdf/{id}(id=${reservation.id})}" class="btn btn-danger">
+      <a th:if="${currentUser.role.name() == 'A' or currentUser.userId == user.userId}"
+         th:href="@{/diagnosis/pdf/{id}(id=${reservation.id})}"
+         class="btn btn-danger">
         PDF 다운로드
       </a>
       <a href="/diagnosis/list" class="btn btn-outline-secondary">

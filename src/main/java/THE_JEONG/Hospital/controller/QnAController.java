@@ -3,10 +3,7 @@ package THE_JEONG.Hospital.controller;
 import THE_JEONG.Hospital.dto.FaQDto;
 import THE_JEONG.Hospital.dto.QnAAnswerDto;
 import THE_JEONG.Hospital.dto.QnADto;
-import THE_JEONG.Hospital.entity.CustomUserDetails;
-import THE_JEONG.Hospital.entity.FaQ;
-import THE_JEONG.Hospital.entity.QnA;
-import THE_JEONG.Hospital.entity.QnAAnswer;
+import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.service.FaQService;
 import THE_JEONG.Hospital.service.QnAAnswerService;
 import THE_JEONG.Hospital.service.QnAService;
@@ -90,27 +87,22 @@ public class QnAController {
         return "guide/qna";
     }
 
-//    QnA 문의작성 페이지 이동
+    //    QnA 문의작성 페이지 이동
     @GetMapping("/guide/qnaWrite")
-    public String qna(Model model){
+    public String qna(@AuthenticationPrincipal Object principal, Model model) {
         QnADto qnaDto = new QnADto();
-        // 로그인 사용자 정보 가져오기
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication != null && authentication.isAuthenticated()) {
-            Object principal = authentication.getPrincipal(); //로그인한 사용자의 객체
-
-            if (principal instanceof CustomUserDetails){
-                CustomUserDetails userDetails = (CustomUserDetails) principal;
-                qnaDto.setUserId(userDetails.getUserId());
-            }
+        if (principal instanceof CustomUserDetails userDetails) {
+            qnaDto.setUserId(userDetails.getUserId());
+        } else if (principal instanceof CustomOAuth2User oauthUser) {
+            qnaDto.setUserId(oauthUser.getUserDetails().getUserId());
         }
 
         model.addAttribute("qnaForm", qnaDto);
         return "guide/qnaWrite";
     }
 
-//    QnA 문의 작성
+    //    QnA 문의 작성
     @PostMapping("/guide/qnaWrite")
     public String qnaPost(@Valid @ModelAttribute QnADto qnaDto){
 //        파일 첨부 기능
