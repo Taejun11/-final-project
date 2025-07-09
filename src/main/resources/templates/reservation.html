@@ -225,55 +225,53 @@
   }
   return slots;
 }
+
    function loadTimeSlots() {
-      const times = generateTimeSlots();
-      fetch(`/reservation/doctor-availability?doctorId=${selected.doctorId}&date=${selected.date}`)
-        .then(res => res.json())
-        .then(data => {
-          const container = document.getElementById('timeSlots');
-          container.innerHTML = '';
+  const times = generateTimeSlots();
+  fetch(`/reservation/doctor-availability?doctorId=${selected.doctorId}&date=${selected.date}`)
+    .then(res => res.json())
+    .then(data => {
+      const container = document.getElementById('timeSlots');
+      container.innerHTML = '';
 
-          if (data.disabled) {
-            container.innerHTML = `<div class="col-12 text-center text-danger fw-bold py-3">
-              ※ 해당 날짜는 의료진 휴무일입니다. 다른 날짜를 선택해주세요.
-            </div>`;
-            return;
-          }
+      if (data.disabled) {
+        container.innerHTML = `<div class="col-12 text-center text-danger fw-bold py-3">
+          ※ 해당 날짜는 의료진 휴무일입니다. 다른 날짜를 선택해주세요.
+        </div>`;
+        return;
+      }
 
-          const reservedTimes = data.times || {};
-          const now = new Date();
-          const isToday = selected.date === now.toISOString().split("T")[0];
-          const threeHoursLater = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+      const reservedTimes = data.times || {};
+      const now = new Date();
+      const isToday = selected.date === now.toISOString().split("T")[0];
 
-          times.forEach(time => {
-            const reserved = reservedTimes[time] || 0;
-            const selectedDateTime = new Date(`${selected.date}T${time}:00`);
+      times.forEach(time => {
+        const reserved = reservedTimes[time] || 0;  // ✅ 여기를 다시 확인
+        const selectedDateTime = new Date(`${selected.date}T${time}:00`);
+        const isPast = isToday && selectedDateTime <= now;
 
-            const btn = document.createElement('button');
-            btn.className = 'btn time-btn me-2 mb-2';
+        const btn = document.createElement('button');
+        btn.className = 'btn time-btn me-2 mb-2';
 
-            const isWithin3Hours = isToday && selectedDateTime <= threeHoursLater;
-            const isReserved = reserved >= 1;
+        if (isPast || reserved >= 1) {
+          btn.classList.add('btn-secondary');
+          btn.disabled = true;
+          btn.innerText = `${time} - 예약 마감`;
+        } else {
+          btn.classList.add('btn-primary');
+          btn.innerText = time;
+          btn.onclick = () => {
+            selected.time = time;
+            render();
+          };
+        }
 
-            if (isWithin3Hours || isReserved) {
-              btn.classList.add('btn-secondary');
-              btn.disabled = true;
-              btn.innerText = `${time} - 예약 마감`;
-            } else {
-              btn.classList.add('btn-primary');
-              btn.innerText = time;
-              btn.onclick = () => {
-                selected.time = time;
-                render();
-              };
-            }
-
-            const col = document.createElement('div');
-            col.appendChild(btn);
-            container.appendChild(col);
-          });
-        });
-    }
+        const col = document.createElement('div');
+        col.appendChild(btn);
+        container.appendChild(col);
+      });
+    });
+}
 
 
     function renderConfirm() {

@@ -55,7 +55,7 @@
           <a th:href="@{/doctors/medical_certificate/{id}(id=${res.id})}" class="text-decoration-none" th:text="${res.user.name}"></a>
         </td>
         <td>
-          <span class="badge bg-info text-dark px-3 py-2" th:text="${res.doctor.department.name}"></span>
+          <span class="badge bg-info text-dark px-3 py-2" th:text="${res.department}"></span>
         </td>
         <td>
           <!-- 상태에 맞는 텍스트 출력 -->
