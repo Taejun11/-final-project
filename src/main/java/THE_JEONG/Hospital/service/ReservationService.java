@@ -64,7 +64,7 @@ public class ReservationService {
                 .time(time)
                 .doctor(doctor)
                 .user(user)
-                .department(department)
+                .department(doctor.getDepartment().getName())
                 .build();
         reservationRepository.save(reservation);
     }
