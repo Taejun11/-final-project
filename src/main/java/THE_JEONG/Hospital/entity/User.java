@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -53,4 +54,7 @@ public class User {
     // 생년월일 (null 허용)
     @Column(name = "birth_date")
     private LocalDate birthDate;
+//    봉사활동 신청
+    @ManyToMany(mappedBy = "applicants")
+    private List<Volunteer> appliedVolunteers;
 }

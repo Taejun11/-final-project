@@ -135,10 +135,12 @@ public class QnAController {
 
 //    내가 작성한 QnA 목록 페이지 이동
     @GetMapping("/guide/myQnA")
-    public String myQnA(@AuthenticationPrincipal CustomUserDetails customUserDetails, Model model){
-        Integer userId = customUserDetails.getUser().getUserId();
-        List<QnA> qnaList = qnaService.findAllByUserId(userId);
+    public String myQnA(@ModelAttribute("currentUser") User user, Model model) {
+        if (user == null) {
+            return "redirect:/login";
+        }
 
+        List<QnA> qnaList = qnaService.findAllByUserId(user.getUserId());
         model.addAttribute("qnaList", qnaList);
         return "guide/myQnA";
     }
