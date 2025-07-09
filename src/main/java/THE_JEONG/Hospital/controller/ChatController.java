@@ -2,22 +2,20 @@ package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.entity.Department;
 import THE_JEONG.Hospital.entity.Doctor;
-
 import THE_JEONG.Hospital.entity.Schedule;
 import THE_JEONG.Hospital.service.DepartmentService;
 import THE_JEONG.Hospital.service.DoctorService;
-
 import THE_JEONG.Hospital.service.ScheduleService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,34 +29,54 @@ public class ChatController {
     private final DoctorService doctorService;
     private final ScheduleService scheduleService;
 
-    @PostMapping(value = "/chat")
-    public Object handleChat(@RequestBody Map<String, Object> body) {
+    @PostMapping("/chat")
+    public ResponseEntity<?> chatWithGPT(@RequestBody Map<String, Object> request) {
+        String userMessage = extractUserMessage(request);
+
+        // 1. 의사명 포함된 경우 예약 링크 응답
+        Optional<Doctor> doctorOpt = doctorService.findByContainedName(userMessage);
+        if (doctorOpt.isPresent()) {
+            Doctor doctor = doctorOpt.get();
+
+            String reservationUrl = String.format(
+                    "/reservation?dept=%s&doctorId=%d&doctorName=%s&doctorImage=%s",
+                    doctor.getDepartment().getName(), doctor.getId(), doctor.getName(), doctor.getProfileImage()
+            );
+
+            Map<String, Object> response = Map.of(
+                    "template", Map.of(
+                            "outputs", List.of(
+                                    Map.of("simpleText", Map.of(
+                                            "text", String.format(
+                                                    "%s 선생님 예약 페이지입니다.\n👉 <a href='%s'>예약하러 가기</a>",
+                                                    doctor.getName(), reservationUrl
+                                            )
+                                    ))
+                            )
+                    )
+            );
+            return ResponseEntity.ok(response);
+        }
+
+        // 2. 그 외는 GPT 응답
+        String gptReply = callGPT(userMessage);
+        Map<String, Object> gptResponse = Map.of(
+                "template", Map.of(
+                        "outputs", List.of(
+                                Map.of("simpleText", Map.of("text", gptReply))
+                        )
+                )
+        );
+        return ResponseEntity.ok(gptResponse);
+    }
+
+    private String extractUserMessage(Map<String, Object> request) {
         try {
-            Map<String, Object> action = (Map<String, Object>) body.get("action");
+            Map<String, Object> action = (Map<String, Object>) request.get("action");
             Map<String, Object> params = (Map<String, Object>) action.get("params");
-            String message = (String) params.get("value");
-
-            if (message == null || message.isBlank()) {
-                throw new IllegalArgumentException("입력값이 비어 있습니다.");
-            }
-
-            String gptResponse = callGPT(message);
-
-            Map<String, Object> simpleText = Map.of(
-                    "simpleText", Map.of("text", gptResponse)
-            );
-
-            return Map.of(
-                    "version", "2.0",
-                    "template", Map.of("outputs", List.of(simpleText))
-            );
+            return (String) params.get("value");
         } catch (Exception e) {
-            return Map.of(
-                    "version", "2.0",
-                    "template", Map.of("outputs", List.of(
-                            Map.of("simpleText", Map.of("text", "에러 발생: " + e.getMessage()))
-                    ))
-            );
+            return "";
         }
     }
 
