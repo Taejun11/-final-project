@@ -86,7 +86,7 @@
     <td th:text="${stat.count}">1</td>
     <td th:text="${notice.category}">공지</td>
     <td>
-      <a th:href="@{'/board/notice/editForm/' + ${notice.id}}" th:text="${notice.title}">제목</a>
+      <a th:href="@{'/board/notice_view/' + ${notice.id}}" th:text="${notice.title}">제목</a>
     </td>
     <td th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd')}">2025-07-10</td>
   </tr>
