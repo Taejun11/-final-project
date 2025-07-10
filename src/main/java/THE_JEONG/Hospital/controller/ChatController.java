@@ -20,7 +20,6 @@ import java.util.*;
 @RestController
 @RequiredArgsConstructor
 public class ChatController {
-
     @Value("${openai.api.key}")
     private String openaiApiKey;
 
@@ -28,8 +27,6 @@ public class ChatController {
     private final DepartmentService departmentService;
     private final DoctorService doctorService;
     private final ScheduleService scheduleService;
-
-    // ... 생략된 import 및 @RestController, @RequiredArgsConstructor 등은 동일하게 유지
 
     @PostMapping("/chat")
     public ResponseEntity<?> chatWithGPT(@RequestBody Map<String, Object> request) {
@@ -61,22 +58,40 @@ public class ChatController {
         // 2. 진료과 안내 키워드 → 전체 진료과 리스트 출력
         if (userMessage.contains("진료과")) {
             List<Department> departments = departmentService.findAll();
-            StringBuilder deptList = new StringBuilder("🏥 병원에서 운영 중인 진료과입니다:\n\n");
+            List<Map<String, Object>> cardItems = new ArrayList<>();
+
             for (Department dept : departments) {
-                deptList.append("- ").append(dept.getName()).append("\n");
+                Map<String, Object> card = Map.of(
+                        "title", "🏥 " + dept.getName(),
+                        "description", "의사 목록 보기",
+                        "thumbnail", Map.of(
+                                "imageUrl", "https://cdn-icons-png.flaticon.com/512/3209/3209265.png"
+                        ),
+                        "buttons", List.of(
+                                Map.of(
+                                        "action", "message",
+                                        "label", "▶ " + dept.getName() + " 보기",
+                                        "messageText", dept.getName()
+                                )
+                        )
+                );
+                cardItems.add(card);
             }
 
-            Map<String, Object> deptResponse = Map.of(
+            Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(
-                                    Map.of("simpleText", Map.of("text", deptList.toString().trim()))
+                                    Map.of("carousel", Map.of(
+                                            "type", "basicCard",
+                                            "items", cardItems
+                                    ))
                             )
                     )
             );
-            return ResponseEntity.ok(deptResponse);
+            return ResponseEntity.ok(response);
         }
 
-        // 3. 메시지에 특정 진료과 이름이 포함된 경우 → 해당 진료과 의사 카드 출력
+        // 3. 특정 진료과 입력 → 해당 의사 목록 출력
         List<Department> allDepartments = departmentService.findAll();
         boolean matchedDepartment = false;
         for (Department dept : allDepartments) {
@@ -120,6 +135,11 @@ public class ChatController {
                     Map<String, Object> card = Map.of(
                             "title", name + " 선생님 (" + dept.getName() + ")",
                             "description", description.toString().trim(),
+                            "thumbnail", Map.of(
+                                    "imageUrl", doctor.getProfileImage() != null && !doctor.getProfileImage().isBlank()
+                                            ? doctor.getProfileImage()
+                                            : "https://via.placeholder.com/80x80?text=의사"
+                            ),
                             "buttons", List.of(
                                     Map.of(
                                             "action", "message",
@@ -145,7 +165,6 @@ public class ChatController {
             }
         }
 
-        // 진료과 이름 매칭 실패 시 예외처리
         if (!matchedDepartment && userMessage.matches(".*과.*")) {
             Map<String, Object> noDeptResponse = Map.of(
                     "template", Map.of(
@@ -159,7 +178,7 @@ public class ChatController {
             return ResponseEntity.ok(noDeptResponse);
         }
 
-        // 4. '의사 목록', '추천' 키워드 → 전체 의사 카드 출력
+        // 4. 의사 목록 전체 보기
         if (userMessage.contains("추천") || userMessage.contains("의사 목록")) {
             List<Doctor> doctors = doctorService.findAll();
             Map<Long, List<Schedule>> scheduleMap = scheduleService.getAllGroupedByDoctor();
@@ -186,6 +205,11 @@ public class ChatController {
                 Map<String, Object> card = Map.of(
                         "title", name + " 선생님 (" + deptName + ")",
                         "description", description.toString().trim(),
+                        "thumbnail", Map.of(
+                                "imageUrl", doctor.getProfileImage() != null && !doctor.getProfileImage().isBlank()
+                                        ? doctor.getProfileImage()
+                                        : "https://via.placeholder.com/80x80?text=의사"
+                        ),
                         "buttons", List.of(
                                 Map.of(
                                         "action", "message",
@@ -221,7 +245,6 @@ public class ChatController {
         );
         return ResponseEntity.ok(gptResponse);
     }
-
 
     private String extractUserMessage(Map<String, Object> request) {
         try {
