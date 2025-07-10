@@ -7,7 +7,7 @@
 
 <div class="container mt-5">
     <h2>언론보도 등록</h2>
-    <form th:action="@{/board/new}" method="post" th:object="${press}">
+    <form th:action="@{/board/press/new}" method="post" th:object="${press}">
         <div class="mb-3">
             <label for="mediaName" class="form-label">보도기관</label>
             <input type="text" th:field="*{mediaName}" class="form-control" required>
