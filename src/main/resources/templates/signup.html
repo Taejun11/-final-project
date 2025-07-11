@@ -2,89 +2,486 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>회원가입 - 병원 예약 시스템</title>
+    <title>회원가입 - 더조은 병원</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        .signup-container {
-          max-width: 500px;
-          margin: 60px auto;
-          background-color: #fff;
-          padding: 30px;
-          border-radius: 10px;
-          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        :root {
+            --hospital-primary: #2563eb;
+            --hospital-secondary: #1e40af;
+            --hospital-accent: #3b82f6;
+            --hospital-success: #059669;
+            --hospital-danger: #dc2626;
+            --hospital-warning: #d97706;
+            --hospital-info: #0891b2;
+            --hospital-light: #f8fafc;
+            --hospital-dark: #1e293b;
+            --hospital-gray: #64748b;
+            --hospital-border: #e2e8f0;
+            --hospital-shadow: rgba(0, 0, 0, 0.1);
+            --hospital-shadow-lg: rgba(0, 0, 0, 0.15);
         }
-        #guide {
-          font-size: 0.9rem;
-          color: #888;
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(5, 150, 105, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(220, 38, 38, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .signup-container {
+            max-width: 600px;
+            margin: 120px auto 60px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signup-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent), var(--hospital-success));
+            border-radius: 20px 20px 0 0;
+        }
+
+        .signup-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .signup-header h3 {
+            color: var(--hospital-dark);
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .signup-header p {
+            color: var(--hospital-gray);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .form-label {
+            color: var(--hospital-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--hospital-border);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--hospital-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            background: white;
+        }
+
+        .form-control::placeholder {
+            color: var(--hospital-gray);
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+            background: linear-gradient(135deg, var(--hospital-secondary), var(--hospital-primary));
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline-secondary {
+            border: 2px solid var(--hospital-border);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: var(--hospital-gray);
+        }
+
+        .btn-outline-secondary:hover {
+            border-color: var(--hospital-primary);
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--hospital-primary);
+            transform: translateY(-1px);
+        }
+
+        .form-text {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .text-success {
+            color: var(--hospital-success) !important;
+        }
+
+        .text-danger {
+            color: var(--hospital-danger) !important;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--hospital-border);
+        }
+
+        .login-link a {
+            color: var(--hospital-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .login-link a:hover {
+            color: var(--hospital-secondary);
+            transform: translateY(-1px);
+        }
+
+        .login-link a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--hospital-primary);
+            transition: width 0.3s ease;
+        }
+
+        .login-link a:hover::after {
+            width: 100%;
+        }
+
+        /* 입력 필드 아이콘 */
+        .input-group-text {
+            background: transparent;
+            border: 2px solid var(--hospital-border);
+            border-right: none;
+            color: var(--hospital-gray);
+        }
+
+        .input-group .form-control {
+            border-left: none;
+        }
+
+        .input-group .form-control:focus + .input-group-text {
+            border-color: var(--hospital-primary);
+        }
+
+        /* 전화번호 입력 필드 */
+        .phone-inputs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .phone-inputs .form-control {
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* 주소 입력 필드 */
+        .address-section {
+            background: rgba(248, 250, 252, 0.5);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--hospital-border);
+            margin-bottom: 1.5rem;
+        }
+
+        .address-section .form-label {
+            color: var(--hospital-primary);
+            font-weight: 700;
+        }
+
+        /* 애니메이션 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .signup-container {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 576px) {
+            .signup-container {
+                margin: 100px 1rem 60px;
+                padding: 2rem;
+            }
+
+            .phone-inputs {
+                flex-direction: column;
+            }
+
+            .address-section {
+                padding: 1rem;
+            }
+        }
+
+        /* 진행률 표시 */
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .progress-step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--hospital-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--hospital-gray);
+            font-weight: 600;
+            font-size: 0.8rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .progress-step.active {
+            background: var(--hospital-primary);
+            color: white;
+        }
+
+        .progress-step.completed {
+            background: var(--hospital-success);
+            color: white;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--hospital-border);
+            z-index: 1;
+        }
+
+        .progress-line-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* 필수 필드 표시 */
+        .required::after {
+            content: ' *';
+            color: var(--hospital-danger);
+            font-weight: 700;
+        }
+
+        /* 성별 선택 스타일 */
+        .gender-options {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .gender-option {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid var(--hospital-border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .gender-option:hover {
+            border-color: var(--hospital-primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .gender-option.selected {
+            border-color: var(--hospital-primary);
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--hospital-primary);
+            font-weight: 600;
+        }
+
+        .gender-option input[type="radio"] {
+            display: none;
         }
     </style>
 </head>
-<body class="bg-light">
+<body>
 <div th:replace="fragments/header :: header"></div>
-<div class="signup-container">
-    <h3 class="text-center mb-4">회원가입</h3>
-    <form method="post" action="/signup" onsubmit="return mergePhoneAndAddress()">
 
+<div class="signup-container">
+    <div class="signup-header">
+        <h3><i class="bi bi-person-plus-fill text-primary me-2"></i>회원가입</h3>
+        <p>더조은 병원의 회원이 되어 편리한 서비스를 이용하세요</p>
+    </div>
+
+    <!-- 진행률 표시 -->
+    <div class="progress-indicator">
+        <div class="progress-line">
+            <div class="progress-line-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-step active" data-step="1">1</div>
+        <div class="progress-step" data-step="2">2</div>
+        <div class="progress-step" data-step="3">3</div>
+        <div class="progress-step" data-step="4">4</div>
+    </div>
+
+    <form method="post" action="/signup" onsubmit="return mergePhoneAndAddress()">
         <!-- 이름 -->
-        <div class="mb-3">
-            <label class="form-label">이름</label>
-            <input type="text" name="name" class="form-control" required>
+        <div class="mb-4">
+            <label class="form-label required">
+                <i class="bi bi-person me-2"></i>이름
+            </label>
+            <input type="text" name="name" class="form-control" placeholder="실명을 입력해주세요" required>
         </div>
 
         <!-- 이메일 -->
-        <div class="mb-3">
-            <label class="form-label">이메일</label>
+        <div class="mb-4">
+            <label class="form-label required">
+                <i class="bi bi-envelope me-2"></i>이메일
+            </label>
             <div class="input-group">
-                <input type="email" id="email" name="email" class="form-control" th:value="${userDto.email}" required>
-                <button type="button" class="btn btn-outline-secondary" onclick="checkEmail()">중복확인</button>
+                <input type="email" id="email" name="email" class="form-control" th:value="${userDto.email}" placeholder="example@email.com" required>
+                <button type="button" class="btn btn-outline-secondary" onclick="checkEmail()">
+                    <i class="bi bi-check-circle me-1"></i>중복확인
+                </button>
             </div>
-            <div id="emailCheckResult" class="form-text text-danger"></div>
+            <div id="emailCheckResult" class="form-text"></div>
         </div>
 
         <!-- 주소 (다음 API) -->
-        <div class="mb-3">
-            <label class="form-label">주소</label>
-            <div class="input-group mb-2">
+        <div class="address-section">
+            <label class="form-label required">
+                <i class="bi bi-geo-alt me-2"></i>주소
+            </label>
+            <div class="input-group mb-3">
                 <input type="text" id="postcode" class="form-control" placeholder="우편번호" readonly>
-                <button type="button" class="btn btn-outline-secondary" onclick="execDaumPostcode()">우편번호 찾기</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="execDaumPostcode()">
+                    <i class="bi bi-search me-1"></i>우편번호 찾기
+                </button>
             </div>
-            <input type="text" id="roadAddress" class="form-control mb-2" placeholder="도로명주소" readonly>
-            <input type="text" id="detailAddress" class="form-control mb-2" placeholder="상세주소">
+            <input type="text" id="roadAddress" class="form-control mb-3" placeholder="도로명주소" readonly>
+            <input type="text" id="detailAddress" class="form-control mb-3" placeholder="상세주소">
             <input type="text" id="extraAddress" class="form-control mb-2" placeholder="참고항목" readonly>
             <span id="guide" style="display:none;"></span>
         </div>
 
         <!-- 전화번호 -->
-        <div class="mb-3">
-            <label class="form-label">전화번호</label>
-            <div class="d-flex gap-2">
-                <input type="text" id="phone1" class="form-control only-number" maxlength="3" required>
-                <input type="text" id="phone2" class="form-control only-number" maxlength="4" required>
-                <input type="text" id="phone3" class="form-control only-number" maxlength="4" required>
+        <div class="mb-4">
+            <label class="form-label required">
+                <i class="bi bi-telephone me-2"></i>전화번호
+            </label>
+            <div class="phone-inputs">
+                <input type="text" id="phone1" class="form-control only-number" maxlength="3" placeholder="010" required>
+                <input type="text" id="phone2" class="form-control only-number" maxlength="4" placeholder="1234" required>
+                <input type="text" id="phone3" class="form-control only-number" maxlength="4" placeholder="5678" required>
             </div>
         </div>
 
         <!-- 비밀번호 -->
-        <div class="mb-3">
-            <label class="form-label">비밀번호</label>
-            <input type="password" name="password" class="form-control" required>
+        <div class="mb-4">
+            <label class="form-label required">
+                <i class="bi bi-lock me-2"></i>비밀번호
+            </label>
+            <input type="password" name="password" class="form-control" placeholder="4자 이상 영문, 숫자, 특수문자 조합" required>
         </div>
 
         <!-- 생년월일 -->
-        <div class="mb-3">
-            <label class="form-label">생년월일</label>
+        <div class="mb-4">
+            <label class="form-label required">
+                <i class="bi bi-calendar me-2"></i>생년월일
+            </label>
             <input type="date" name="birthDate" class="form-control" id="birthDate" required>
         </div>
 
         <!-- 성별 -->
-        <div class="mb-3">
-            <label class="form-label">성별</label>
-            <select name="gender" class="form-select" required>
-                <option value="" disabled selected>성별 선택</option>
-                <option value="M">남성</option>
-                <option value="F">여성</option>
-            </select>
+        <div class="mb-4">
+            <label class="form-label required">
+                <i class="bi bi-gender-ambiguous me-2"></i>성별
+            </label>
+            <div class="gender-options">
+                <label class="gender-option" onclick="selectGender('M')">
+                    <input type="radio" name="gender" value="M" required>
+                    <i class="bi bi-gender-male me-2"></i>남성
+                </label>
+                <label class="gender-option" onclick="selectGender('F')">
+                    <input type="radio" name="gender" value="F" required>
+                    <i class="bi bi-gender-female me-2"></i>여성
+                </label>
+            </div>
         </div>
 
         <!-- Hidden 필드 -->
@@ -92,15 +489,21 @@
         <input type="hidden" name="address" id="fullAddress">
 
         <div class="d-grid">
-            <button type="submit" class="btn btn-primary btn-lg">회원가입</button>
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-person-plus me-2"></i>회원가입
+            </button>
         </div>
     </form>
 
-    <div class="text-center mt-3">
-        <a href="/login">이미 계정이 있으신가요? 로그인</a>
+    <div class="login-link">
+        <a href="/login">
+            <i class="bi bi-arrow-left me-1"></i>이미 계정이 있으신가요? 로그인
+        </a>
     </div>
 </div>
+
 <div th:replace="fragments/footer :: footer"></div>
+
 <input type="hidden" id="emailChecked" value="false">
 
 <!-- Bootstrap -->
@@ -110,18 +513,69 @@
 <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 
 <script>
+    // 진행률 업데이트 함수
+    function updateProgress() {
+        const inputs = document.querySelectorAll('input[required], select[required]');
+        const totalFields = inputs.length;
+        let filledFields = 0;
+
+        inputs.forEach(input => {
+            if (input.value.trim() !== '') {
+                filledFields++;
+            }
+        });
+
+        const progress = (filledFields / totalFields) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+
+        // 진행 단계 표시
+        const steps = document.querySelectorAll('.progress-step');
+        const currentStep = Math.ceil(progress / 25);
+
+        steps.forEach((step, index) => {
+            step.classList.remove('active', 'completed');
+            if (index + 1 < currentStep) {
+                step.classList.add('completed');
+            } else if (index + 1 === currentStep) {
+                step.classList.add('active');
+            }
+        });
+    }
+
+    // 성별 선택 함수
+    function selectGender(gender) {
+        document.querySelectorAll('.gender-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        event.target.closest('.gender-option').classList.add('selected');
+        document.querySelector(`input[value="${gender}"]`).checked = true;
+        updateProgress();
+    }
+
+    // 폼 필드 변경 감지
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', updateProgress);
+            input.addEventListener('change', updateProgress);
+        });
+        updateProgress();
+    });
+
     document.getElementById("email").addEventListener("input", function () {
       document.getElementById("emailChecked").value = "false";
       const resultDiv = document.getElementById("emailCheckResult");
       resultDiv.textContent = "이메일 중복 확인이 필요합니다.";
       resultDiv.classList.remove("text-success");
       resultDiv.classList.add("text-danger");
+      updateProgress();
     });
 
     // 숫자만 입력되게
     document.querySelectorAll('.only-number').forEach(input => {
       input.addEventListener('input', function () {
         this.value = this.value.replace(/[^0-9]/g, '');
+        updateProgress();
       });
     });
 
@@ -145,6 +599,7 @@
           document.getElementById("postcode").value = data.zonecode;
           document.getElementById("roadAddress").value = roadAddr;
           document.getElementById("extraAddress").value = extraAddr;
+          updateProgress();
         }
       }).open();
     }
@@ -209,6 +664,7 @@
                     resultDiv.classList.add("text-success");
                     document.getElementById("emailChecked").value = "true";
                 }
+                updateProgress();
             })
             .catch(() => {
                 resultDiv.textContent = "오류가 발생했습니다.";
@@ -220,3 +676,4 @@
 </script>
 </body>
 </html>
+
