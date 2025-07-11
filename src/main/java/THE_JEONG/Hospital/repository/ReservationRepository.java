@@ -24,4 +24,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     int countByDoctorIdAndDate(Long doctorId, LocalDate date);
 
     List<Reservation> findByUserAndState(User user, ReservationState reservationState);
+
+    List<Reservation> findByDateBeforeAndState(LocalDate today, ReservationState reservationState);
 }
