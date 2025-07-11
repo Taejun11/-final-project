@@ -17,6 +17,10 @@ public class WebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/images/profile/**")
                 .addResourceLocations("file:///C:/upload/profile/");
+
+        //volunteer 파일 경로 추가
+        registry.addResourceHandler("/files/**")
+                .addResourceLocations("file:///C:/upload/volunteer/");
     }
 
 

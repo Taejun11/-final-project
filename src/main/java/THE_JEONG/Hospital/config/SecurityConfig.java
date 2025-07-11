@@ -65,9 +65,10 @@ public class SecurityConfig {
                                 "/board/press_writeForm",
                                 "/guide/faqWrite",
                                 "/guide/qnaAnswer",
-                                "/guide/qnaAnswerDetail/**"
+                                "/guide/qnaAnswerDetail/**",
+                                "/volunteer/volunteerWrite"
                         ).hasRole("A")
-                        .requestMatchers("/chat").permitAll()
+                        .requestMatchers("/chat", "/volunteer/volunteerDetail/**").permitAll()
 
                         // 나머지는 모두 허용
                         .anyRequest().permitAll()
