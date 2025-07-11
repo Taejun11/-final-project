@@ -1,29 +1,119 @@
 <div th:fragment="header">
     <style>
-        body {
-            padding-top: 70px;
+        :root {
+            --hospital-primary: #2563eb;
+            --hospital-secondary: #1e40af;
+            --hospital-accent: #3b82f6;
+            --hospital-success: #059669;
+            --hospital-danger: #dc2626;
+            --hospital-warning: #d97706;
+            --hospital-info: #0891b2;
+            --hospital-light: #f8fafc;
+            --hospital-dark: #1e293b;
+            --hospital-gray: #64748b;
+            --hospital-border: #e2e8f0;
+            --hospital-shadow: rgba(0, 0, 0, 0.1);
+            --hospital-shadow-lg: rgba(0, 0, 0, 0.15);
         }
 
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* 헤더 스타일 */
+        .bg-white {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--hospital-primary) !important;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        /* 로고 스타일 */
+        .fw-bold.text-danger {
+            background: linear-gradient(135deg, var(--hospital-danger), #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .fw-bold.text-danger:hover {
+            transform: scale(1.05);
+            transition: transform 0.3s ease;
+        }
+
+        .text-muted {
+            color: var(--hospital-gray) !important;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* 네비게이션 메뉴 */
+        .d-flex.gap-4 {
+            gap: 2rem !important;
+        }
+
+        .fw-semibold.text-dark {
+            color: var(--hospital-dark) !important;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            text-decoration: none !important;
+        }
+
+        .fw-semibold.text-dark:hover {
+            color: var(--hospital-primary) !important;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.1));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .fw-semibold.text-dark::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+            border-radius: 1px;
+        }
+
+        .fw-semibold.text-dark:hover::after {
+            width: 80%;
+        }
+
+        /* 드롭다운 메뉴 */
         .dropdown-mega {
             position: relative;
         }
 
         .dropdown-mega .dropdown-menu {
             position: fixed;
-            top: 70px;
             left: 0;
             right: 0;
             width: 100%;
             display: none;
-            background-color: #f1f3f5;
-            padding: 2rem 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 2.5rem 0;
             border: none;
             border-radius: 0;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
             z-index: 1050;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.1s ease, visibility 0.1s ease;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--hospital-border);
         }
 
         .dropdown-mega > a {
@@ -36,47 +126,195 @@
             display: block;
             opacity: 1;
             visibility: visible;
+            transform: translateY(0);
         }
 
         .dropdown-mega .col-title {
-            font-weight: bold;
-            margin-bottom: 0.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--hospital-primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+
+        .dropdown-mega .col-title::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
+            border-radius: 1px;
         }
 
         .dropdown-mega .dropdown-item {
-            padding: 0.25rem 0.75rem;
-            font-size: 0.95rem;
-            border-radius: 4px;
-            transition: background-color 0.2s ease;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: var(--hospital-dark);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-mega .dropdown-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
+            transition: width 0.3s ease;
+            z-index: -1;
         }
 
         .dropdown-mega .dropdown-item:hover {
-            background-color: #e9ecef;
+            color: white;
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .dropdown-mega .dropdown-item:hover::before {
+            width: 100%;
         }
 
         .dropdown-mega .dropdown-menu .col-md-2,
         .dropdown-mega .dropdown-menu .col-md-3 {
-            background-color: white;
-            padding: 1rem;
-            margin: 0 0.5rem;
-            border-radius: 6px;
-            box-shadow: 0 0 4px rgba(0, 0, 0, 0.05);
+            background: white;
+            padding: 1.5rem;
+            margin: 0 0.75rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--hospital-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
-        .dropdown-mega a,
-.dropdown-mega a:hover {
-  text-decoration: none !important;
-}
-         .text-dark {
-    text-decoration: none !important;
-  }
 
-  .text-dark:hover {
-    text-decoration: none !important;
-  }
+        .dropdown-mega .dropdown-menu .col-md-2::before,
+        .dropdown-mega .dropdown-menu .col-md-3::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-mega .dropdown-menu .col-md-2:hover,
+        .dropdown-mega .dropdown-menu .col-md-3:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-mega .dropdown-menu .col-md-2:hover::before,
+        .dropdown-mega .dropdown-menu .col-md-3:hover::before {
+            transform: scaleX(1);
+        }
+
+        /* 사용자 메뉴 */
+        .text-dark {
+            color: var(--hospital-dark) !important;
+            text-decoration: none !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .text-dark:hover {
+            color: var(--hospital-primary) !important;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.1));
+            transform: translateY(-1px);
+            text-decoration: none !important;
+        }
+
+        /* 애니메이션 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-mega .dropdown-menu .col-md-2,
+        .dropdown-mega .dropdown-menu .col-md-3 {
+            animation: fadeInUp 0.4s ease forwards;
+        }
+
+        .dropdown-mega .dropdown-menu .col-md-2:nth-child(1),
+        .dropdown-mega .dropdown-menu .col-md-3:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .dropdown-mega .dropdown-menu .col-md-2:nth-child(2),
+        .dropdown-mega .dropdown-menu .col-md-3:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dropdown-mega .dropdown-menu .col-md-2:nth-child(3),
+        .dropdown-mega .dropdown-menu .col-md-3:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 991.98px) {
+            .d-flex.gap-4 {
+                gap: 1rem !important;
+            }
+
+            .fw-semibold.text-dark {
+                font-size: 0.85rem;
+                padding: 0.5rem 0.75rem;
+            }
+
+            .dropdown-mega .dropdown-menu {
+                position: static;
+                width: 100%;
+                padding: 1rem 0;
+                box-shadow: none;
+                background: var(--hospital-light);
+                margin-top: 1rem;
+                border-radius: 8px;
+            }
+
+            .dropdown-mega .dropdown-menu .col-md-2,
+            .dropdown-mega .dropdown-menu .col-md-3 {
+                margin: 0.5rem 0;
+                padding: 1rem;
+            }
+        }
+
+        /* 호버 효과 개선 */
+        .dropdown-mega a,
+        .dropdown-mega a:hover {
+            text-decoration: none !important;
+        }
+
+        /* 스크롤 시 헤더 스타일 */
+        .bg-white.scrolled {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
     </style>
     <header class="bg-white shadow-sm border-bottom fixed-top">
         <div class="container-fluid">
-            <div class="d-flex justify-content-between align-items-center py-2">
+            <div class="d-flex justify-content-between align-items-center py-0">
                 <!-- 로고 -->
                 <div class="d-flex align-items-center">
                     <div>
@@ -152,7 +390,6 @@
                                     <div class="col-md-3">
                                         <div class="col-title">진료예약</div>
                                         <a class="dropdown-item" th:href="@{/reservation}">첫 방문</a>
-                                        <a class="dropdown-item" th:href="@{/reservation/return}">재진 예약</a>
                                         <a class="dropdown-item" th:href="@{/reservation/my}">나의 예약</a>
                                     </div>
                                     <div class="col-md-3">

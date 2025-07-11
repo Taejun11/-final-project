@@ -30,4 +30,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Reservation> findByUser_UserId(Integer userId);
 
     List<Reservation> findByUserAndState(User user, ReservationState reservationState);
+
+    List<Reservation> findByDateBeforeAndState(LocalDate today, ReservationState reservationState);
 }
