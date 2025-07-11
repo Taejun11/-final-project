@@ -2,11 +2,13 @@ package THE_JEONG.Hospital.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.*;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
+import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Configuration
@@ -17,7 +19,15 @@ public class WebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/images/profile/**")
                 .addResourceLocations("file:///C:/upload/profile/");
-    }
 
+        //volunteer 파일 경로 추가
+        registry.addResourceHandler("/files/**")
+                .addResourceLocations("file:///C:/upload/volunteer/");
+    }
+//    날짜 형식 지정
+    @Override
+    public void addFormatters(FormatterRegistry registry) {
+        registry.addFormatterForFieldType(LocalDateTime.class, new LocalDateTimeFormatter());
+    }
 
 }

@@ -64,10 +64,12 @@ public class SecurityConfig {
                                 "/departments/list",
                                 "/board/press_writeForm",
                                 "/guide/faqWrite",
+                                "/guide/faqUpdate",
                                 "/guide/qnaAnswer",
-                                "/guide/qnaAnswerDetail/**"
+                                "/guide/qnaAnswerDetail/**",
+                                "/volunteer/volunteerWrite"
                         ).hasRole("A")
-                        .requestMatchers("/chat").permitAll()
+                        .requestMatchers("/chat", "/volunteer/volunteerDetail/**").permitAll()
 
                         // 나머지는 모두 허용
                         .anyRequest().permitAll()

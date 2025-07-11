@@ -32,6 +32,7 @@ public class Volunteer {
 
     private int applyCount; //신청 인원
     private int maxApplyCount; //신청 최대 인원
+    private String filename; //파일 이름
 
     @ManyToMany
     @JoinTable(
