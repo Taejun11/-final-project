@@ -133,11 +133,17 @@ public class VolunteerController {
         return "redirect:/volunteer/volunteerHome";
     }
 //    봉사활동 수정 페이지 이동
+    @Secured("ROLE_ADMIN")
     @GetMapping("/volunteer/volunteerUpdate/{id}")
     public String updateVolunteerForm(@PathVariable Long id, Model model){
         Volunteer volunteer = volunteerService.findById(id);
+        VolunteerDto volunteerDto = volunteerService.convertToDto(volunteer);
 
-        model.addAttribute("volunteerForm", volunteer);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+        model.addAttribute("formattedApplyStartTime", volunteer.getApplyStartTime().format(formatter));
+        model.addAttribute("formattedApplyEndTime", volunteer.getApplyEndTime().format(formatter));
+
+        model.addAttribute("volunteerForm", volunteerDto);
         return "volunteer/volunteerUpdate";
     }
 //    봉사활동 수정

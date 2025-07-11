@@ -8,6 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
+@Builder
 public class FaQDto {
     private Integer faqId; //faq 등록 번호
 
