@@ -3,29 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <title>의료진 프로필</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <style>
+    body {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
     .profile-card {
       max-width: 600px;
-      margin: 2rem auto;
-      padding: 2rem;
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      margin: 2.5rem auto;
+      padding: 2.5rem 2rem 2rem 2rem;
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      border: 1px solid #e9ecef;
     }
     .profile-img {
-  width: 200px;          /* 가로 */
-  height: 260px;         /* 세로 */
-  object-fit: cover;     /* 비율 맞게 자르기 */
-  border-radius: 0.5rem; /* 모서리 약간 둥글게 (또는 0으로 완전 네모) */
-  border: 3px solid #000000;
-  margin-bottom: 1rem;
-}
-
+      width: 180px;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 3px solid #e3eafc;
+      box-shadow: 0 2px 8px rgba(0,123,255,0.08);
+      background: #f8f9fa;
+      margin-bottom: 1.2rem;
+    }
+    .profile-card h2 {
+      color: #007bff;
+      font-weight: 700;
+      font-size: 1.7rem;
+      margin-bottom: 1.5rem;
+    }
+    .list-group-item {
+      background: transparent;
+      border: none;
+      font-size: 1.08rem;
+      padding-left: 0;
+      padding-right: 0;
+      margin-bottom: 0.2rem;
+    }
+    .list-group-item strong {
+      color: #007bff;
+      font-weight: 500;
+      min-width: 70px;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      border: none;
+      border-radius: 15px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 0.7rem 2.2rem;
+      margin-right: 0.5rem;
+      box-shadow: 0 3px 10px rgba(0,123,255,0.13);
+      transition: all 0.2s;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0056b3, #007bff);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .btn-outline-primary {
+      border-radius: 15px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 0.7rem 2.2rem;
+      transition: all 0.2s;
+    }
+    .btn-outline-primary:hover {
+      background: #007bff;
+      color: #fff;
+      border-color: #007bff;
+      transform: translateY(-1px);
+    }
+    @media (max-width: 768px) {
+      .profile-card {
+        padding: 1.2rem 0.5rem 1.2rem 0.5rem;
+      }
+      .profile-img {
+        width: 110px;
+        height: 120px;
+      }
+      .profile-card h2 {
+        font-size: 1.1rem;
+      }
+    }
   </style>
 </head>
-<body class="bg-light">
-
+<body>
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container">
@@ -40,11 +109,11 @@
 
     <ul class="list-group list-group-flush text-start mb-3">
       <li class="list-group-item">
-        <strong>진료과:</strong> <span th:text="${doctor.department.name}">내과</span>
+        <strong><i class="fas fa-hospital me-1"></i>진료과:</strong> <span th:text="${doctor.department.name}">내과</span>
       </li>
-      <li class="list-group-item"><strong>직책:</strong> <span th:text="${doctor.position}">교수</span></li>
-      <li class="list-group-item"><strong>이메일:</strong> <span th:text="${doctor.email}">email@example.com</span></li>
-      <li class="list-group-item"><strong>소개:</strong> <span th:text="${doctor.description}">의사 소개글</span></li>
+      <li class="list-group-item"><strong><i class="fas fa-user-tag me-1"></i>직책:</strong> <span th:text="${doctor.position}">교수</span></li>
+      <li class="list-group-item"><strong><i class="fas fa-envelope me-1"></i>이메일:</strong> <span th:text="${doctor.email}">email@example.com</span></li>
+      <li class="list-group-item"><strong><i class="fas fa-info-circle me-1"></i>소개:</strong> <span th:text="${doctor.description}">의사 소개글</span></li>
     </ul>
 
     <a th:href="@{/reservation(
@@ -52,9 +121,9 @@
     doctorId=${doctor.id},
     doctorName=${doctor.name},
     doctorImage=${doctor.profileImage != null ? doctor.profileImage : '/images/default-doctor.jpg'}
-)}" class="btn btn-primary">예약하기</a>
+)}" class="btn btn-primary"><i class="fas fa-calendar-check me-1"></i>예약하기</a>
 
-    <a href="/doctors" class="btn btn-outline-primary">← 목록으로 돌아가기</a>
+    <a href="/doctors" class="btn btn-outline-primary"><i class="fas fa-arrow-left me-1"></i>목록으로 돌아가기</a>
   </div>
 </div>
 
@@ -63,3 +132,4 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+

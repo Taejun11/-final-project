@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <title>진료 예약 확인서</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         html, body {
           height: 100%;
@@ -12,14 +13,248 @@
         body {
           display: flex;
           flex-direction: column;
-          padding-top: 100px; /* 고정 헤더 높이 */
-          background-color: #f8f9fa;
+          padding-top: 100px;
+          background: #f8f9fa;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          color: #333;
         }
         main {
           flex: 1;
         }
         footer {
           margin-top: auto;
+        }
+
+        .page-title {
+          color: #2c3e50;
+          font-size: 2.2rem;
+          font-weight: 600;
+          text-align: center;
+          margin-bottom: 2rem;
+          position: relative;
+        }
+
+        .page-title::after {
+          content: '';
+          position: absolute;
+          bottom: -10px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 60px;
+          height: 3px;
+          background: #3498db;
+          border-radius: 2px;
+        }
+
+        .patient-card {
+          background: white;
+          border: none;
+          border-radius: 12px;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+          margin-bottom: 2rem;
+          overflow: hidden;
+        }
+
+        .patient-card .card-header {
+          background: linear-gradient(135deg, #3498db, #2980b9);
+          color: white;
+          border: none;
+          padding: 1.5rem;
+          font-weight: 600;
+          font-size: 1.2rem;
+        }
+
+        .patient-card .card-body {
+          padding: 2rem;
+        }
+
+        .patient-info {
+          display: flex;
+          align-items: center;
+          margin-bottom: 1rem;
+          padding: 0.5rem 0;
+        }
+
+        .patient-info:last-child {
+          margin-bottom: 0;
+        }
+
+        .info-icon {
+          width: 40px;
+          height: 40px;
+          background: #3498db;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          margin-right: 1rem;
+          font-size: 1rem;
+        }
+
+        .info-content {
+          flex: 1;
+        }
+
+        .info-label {
+          font-size: 0.9rem;
+          color: #6c757d;
+          font-weight: 500;
+        }
+
+        .info-value {
+          font-size: 1.1rem;
+          color: #2c3e50;
+          font-weight: 600;
+          margin-top: 0.2rem;
+        }
+
+        .reservation-card {
+          background: white;
+          border: none;
+          border-radius: 12px;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+          overflow: hidden;
+        }
+
+        .reservation-card .card-header {
+          background: linear-gradient(135deg, #27ae60, #2ecc71);
+          color: white;
+          border: none;
+          padding: 1.5rem;
+          font-weight: 600;
+          font-size: 1.2rem;
+        }
+
+        .table {
+          margin-bottom: 0;
+        }
+
+        .table thead th {
+          background: #f8f9fa;
+          border: none;
+          color: #495057;
+          font-weight: 600;
+          padding: 1rem;
+          border-bottom: 2px solid #e9ecef;
+        }
+
+        .table tbody td {
+          padding: 1rem;
+          border: none;
+          border-bottom: 1px solid #f1f3f4;
+          vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+          background: #f8f9fa;
+        }
+
+        .status-badge {
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          text-align: center;
+          display: inline-block;
+        }
+
+        .status-reserved {
+          background: #d4edda;
+          color: #155724;
+          border: 1px solid #c3e6cb;
+        }
+
+        .status-cancelled {
+          background: #f8d7da;
+          color: #721c24;
+          border: 1px solid #f5c6cb;
+        }
+
+        .btn-cancel {
+          background: #e74c3c;
+          border-color: #e74c3c;
+          color: white;
+          padding: 0.5rem 1rem;
+          border-radius: 6px;
+          font-size: 0.85rem;
+          font-weight: 500;
+          transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+          background: #c0392b;
+          border-color: #c0392b;
+          color: white;
+          transform: translateY(-1px);
+          box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .empty-state {
+          text-align: center;
+          padding: 3rem 2rem;
+          color: #6c757d;
+        }
+
+        .empty-state i {
+          font-size: 3rem;
+          color: #dee2e6;
+          margin-bottom: 1rem;
+        }
+
+        .alert-warning {
+          background: #fff3cd;
+          border: 1px solid #ffeaa7;
+          color: #856404;
+          border-radius: 8px;
+          padding: 1rem;
+        }
+
+        .alert-warning .alert-link {
+          color: #533f03;
+          text-decoration: none;
+          font-weight: 600;
+        }
+
+        .alert-warning .alert-link:hover {
+          text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+          .page-title {
+            font-size: 1.8rem;
+          }
+
+          .patient-info {
+            flex-direction: column;
+            text-align: center;
+          }
+
+          .info-icon {
+            margin-right: 0;
+            margin-bottom: 0.5rem;
+          }
+
+          .table-responsive {
+            border-radius: 12px;
+          }
+        }
+
+        .loading {
+          text-align: center;
+          padding: 2rem;
+          color: #6c757d;
+        }
+
+        .loading i {
+          font-size: 2rem;
+          color: #3498db;
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
         }
     </style>
 </head>
@@ -28,45 +263,81 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="container py-5">
-    <h2 class="mb-4 text-center">진료 예약 확인서</h2>
+    <h1 class="page-title">
+        <i class="fas fa-calendar-check me-3"></i>진료 예약 확인서
+    </h1>
 
     <!-- 로그인 상태 -->
     <div th:if="${currentUser != null}">
-        <div class="card mb-4">
+        <div class="patient-card">
+            <div class="card-header">
+                <i class="fas fa-user me-2"></i>환자 정보
+            </div>
             <div class="card-body">
-                <h5 class="card-title">환자 정보</h5>
-                <p class="card-text mb-1"><strong>이름:</strong> <span th:text="${currentUser.name}"></span></p>
-                <p class="card-text mb-1"><strong>이메일:</strong> <span th:text="${currentUser.email}"></span></p>
-                <p class="card-text"><strong>전화번호:</strong> <span th:text="${currentUser.phone}"></span></p>
+                <div class="patient-info">
+                    <div class="info-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">이름</div>
+                        <div class="info-value" th:text="${currentUser.name}">-</div>
+                    </div>
+                </div>
+                <div class="patient-info">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">이메일</div>
+                        <div class="info-value" th:text="${currentUser.email}">-</div>
+                    </div>
+                </div>
+                <div class="patient-info">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="info-content">
+                        <div class="info-label">전화번호</div>
+                        <div class="info-value" th:text="${currentUser.phone}">-</div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                나의 예약 내역
+        <div class="reservation-card">
+            <div class="card-header">
+                <i class="fas fa-list me-2"></i>나의 예약 내역
             </div>
             <div class="card-body p-0">
-                <table class="table table-hover table-bordered mb-0">
-                    <thead class="table-light">
-                    <tr>
-                        <th>진료과</th>
-                        <th>환자분</th>
-                        <th>담당 의사</th>
-                        <th>예약일</th>
-                        <th>시간</th>
-                        <th>예약상태</th>
-                        <th style="width: 100px;">취소</th>
-
-                    </tr>
-                    </thead>
-                    <tbody id="myReservations">
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th><i class="fas fa-hospital me-1"></i>진료과</th>
+                            <th><i class="fas fa-user me-1"></i>환자분</th>
+                            <th><i class="fas fa-user-md me-1"></i>담당 의사</th>
+                            <th><i class="fas fa-calendar me-1"></i>예약일</th>
+                            <th><i class="fas fa-clock me-1"></i>시간</th>
+                            <th><i class="fas fa-info-circle me-1"></i>예약상태</th>
+                            <th style="width: 100px;"><i class="fas fa-times me-1"></i>취소</th>
+                        </tr>
+                        </thead>
+                        <tbody id="myReservations">
+                        <tr>
+                            <td colspan="7" class="loading">
+                                <i class="fas fa-spinner"></i><br>
+                                예약 내역을 불러오는 중입니다...
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 
     <div th:unless="${currentUser != null}" class="alert alert-warning mt-4">
+        <i class="fas fa-exclamation-triangle me-2"></i>
         예약 확인을 위해 <a th:href="@{/login}" class="alert-link">로그인</a>이 필요합니다.
     </div>
 </main>
@@ -74,7 +345,7 @@
 <footer th:replace="fragments/footer :: footer"></footer>
 <script>
     function loadMyReservations() {
-      const role = document.getElementById('sessionUserRole')?.value || 'U'; // 기본값: 일반 유저
+      const role = document.getElementById('sessionUserRole')?.value || 'U';
 
       fetch('/reservation/my/json', {
         credentials: 'include'
@@ -84,32 +355,58 @@
         const tbody = document.getElementById('myReservations');
         tbody.innerHTML = '';
 
-        // 관리자는 모든 예약, 일반 유저는 예약중(R)만
         const visibleData = role === 'A' ? data : data.filter(item => item.state === 'R');
 
         if (visibleData.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">예약 내역이 없습니다.</td></tr>';
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-state">
+                <i class="fas fa-calendar-times"></i><br>
+                예약 내역이 없습니다.
+              </td>
+            </tr>
+          `;
           return;
         }
 
-       visibleData.forEach(item => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${item.department}</td>
-      <td>${item.userName || '-'}</td>
-      <td>${item.doctorName || '-'}</td>
-      <td>${item.date}</td>
-      <td>${item.time || '-'}</td>
-      <td>${item.state === 'R' ? '예약중' : '취소됨'}</td>
-       <td>
-        ${item.state === 'R'
-          ? `<button class="btn btn-sm btn-danger" onclick="cancelReservation(${item.id})">취소</button>`
-          : `<span class="text-muted">취소됨</span>`}
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
+        visibleData.forEach(item => {
+          const tr = document.createElement('tr');
+          const statusClass = item.state === 'R' ? 'status-reserved' : 'status-cancelled';
+          const statusText = item.state === 'R' ? '예약중' : '취소됨';
 
+          tr.innerHTML = `
+            <td><strong>${item.department}</strong></td>
+            <td>${item.userName || '-'}</td>
+            <td><strong>${item.doctorName || '-'}</strong></td>
+            <td>${item.date}</td>
+            <td><strong>${item.time || '-'}</strong></td>
+            <td>
+              <span class="status-badge ${statusClass}">
+                <i class="fas ${item.state === 'R' ? 'fa-check-circle' : 'fa-times-circle'} me-1"></i>
+                ${statusText}
+              </span>
+            </td>
+            <td>
+              ${item.state === 'R'
+                ? `<button class="btn btn-cancel" onclick="cancelReservation(${item.id})">
+                     <i class="fas fa-times me-1"></i>취소
+                   </button>`
+                : `<span class="text-muted"><i class="fas fa-ban me-1"></i>취소됨</span>`}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(error => {
+        const tbody = document.getElementById('myReservations');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">
+              <i class="fas fa-exclamation-triangle"></i><br>
+              예약 내역을 불러오는데 실패했습니다.
+            </td>
+          </tr>
+        `;
       });
     }
 
@@ -131,13 +428,15 @@
           } else {
             alert("취소 실패: " + (result.message || ""));
           }
+        })
+        .catch(error => {
+          alert("취소 중 오류가 발생했습니다.");
         });
       }
     }
 
     window.onload = loadMyReservations;
 </script>
-
 
 </body>
 </html>
