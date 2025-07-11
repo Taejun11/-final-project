@@ -19,22 +19,62 @@
       text-align: center;
     }
     .complete-container img {
-      width: 80px;
       margin-bottom: 1rem;
+    }
+    .doctor-photo {
+      width: 150px;
+      height: 200px;
+      object-fit: cover;
+      border: 2px solid #dee2e6;
     }
   </style>
 </head>
 <body>
+<div th:replace="fragments/header :: header"></div>
+
 <div class="complete-container">
-  <img src="/images/check-circle.png" alt="완료">
+  <img id="doctorImage" src="/images/default-doctor.jpg" alt="의사 사진" class="doctor-photo">
   <h3 class="mb-3">진료 예약이 완료되었습니다!</h3>
-  <p class="text-muted mb-4">
-    김진혁님, <br>
-    2025년 7월 23일 (수) 오후 3시 45분<br>
-    <strong>가정의학과 오범조 교수님</strong>과의 진료가 정상적으로 예약되었습니다.
+
+  <!-- 의사 이미지 출력 -->
+
+  <p id="completeMessage" class="text-muted mt-3 mb-4">
+    예약 정보를 불러오는 중입니다...
   </p>
+
   <a href="/" class="btn btn-primary me-2">홈으로</a>
   <a href="/reservation/my" class="btn btn-outline-secondary">내 예약 보기</a>
 </div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const name = params.get("name") || "고객";
+  const date = params.get("date") || "";
+  const time = params.get("time") || "";
+  const department = params.get("department") || "";
+  const doctorName = params.get("doctorName") || "";
+  const doctorImage = params.get("doctorImage") || "/images/default-doctor.jpg";
+
+  function formatDate(dateStr) {
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    const [y, m, d] = dateStr.split('-');
+    const dateObj = new Date(dateStr);
+    const day = days[dateObj.getDay()];
+    return `${y}년 ${Number(m)}월 ${Number(d)}일 (${day})`;
+  }
+
+  const formattedDate = date ? formatDate(date) : "";
+
+  document.getElementById('doctorImage').src = doctorImage;
+
+  document.getElementById('completeMessage').innerHTML = `
+    ${name}님, <br>
+    ${formattedDate} ${time}<br>
+    <strong>${department} ${doctorName} 교수님</strong>과의 진료가 정상적으로 예약되었습니다.
+  `;
+</script>
+
 </body>
 </html>

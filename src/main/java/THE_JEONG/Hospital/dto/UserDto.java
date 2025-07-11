@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.dto;
 
+import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.entity.User;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
@@ -30,7 +31,7 @@ public class UserDto {
 
     private String password;
 
-    private String role;
+    private Role role;
 
     private LocalDateTime createdAt;
 

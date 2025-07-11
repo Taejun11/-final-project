@@ -33,7 +33,7 @@
     </style>
 </head>
 <body>
-
+<div th:replace="fragments/header :: header"></div>
 <div class="login-container">
     <h3 class="text-center mb-4">로그인</h3>
     <form method="post" action="/login">
@@ -122,6 +122,7 @@
         </div>
     </div>
 </div>
+<div th:replace="fragments/footer :: footer"></div>
 <!-- 로그인 에러 모달 -->
 <div class="modal fade" id="loginErrorModal" tabindex="-1" aria-labelledby="loginErrorModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -171,7 +172,7 @@
       const phone2 = document.getElementById("phone2").value;
       const phone3 = document.getElementById("phone3").value;
 
-      const phone = `${phone1}/${phone2}/${phone3}`; // 슬래시로 붙이기
+      const phone = `${phone1}-${phone2}-${phone3}`;
 
       fetch("/find_id", {
         method: "POST",

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>실시간 주차관리</title>
@@ -107,6 +107,8 @@
     </style>
 </head>
 <body>
+
+<div th:replace="fragments/header :: header"></div>
 
 
 <!-- 주차안내 설명 영역 -->
@@ -246,6 +248,8 @@
         <div class="parking_square"><div class="parking_check down_parking occupied" id="check30"></div></div>
     </div>
 </div>
+
+<div th:replace="fragments/footer :: footer"></div>
 
 <script>
 

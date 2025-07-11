@@ -1,9 +1,11 @@
 package THE_JEONG.Hospital.entity;
 
+import THE_JEONG.Hospital.constant.Role;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -33,8 +35,9 @@ public class User {
     @Column(length = 20)
     private String phone;
 
-    @Column(nullable = false, columnDefinition = "ENUM('U', 'D', 'A')")
-    private String role;  // 손님(U), 의사(D), 관리자(A)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -51,4 +54,7 @@ public class User {
     // 생년월일 (null 허용)
     @Column(name = "birth_date")
     private LocalDate birthDate;
+//    봉사활동 신청
+    @ManyToMany(mappedBy = "applicants")
+    private List<Volunteer> appliedVolunteers;
 }

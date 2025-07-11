@@ -1,10 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>자주 묻는 질문 작성</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 <body>
+<div th:replace="fragments/header :: header"></div>
 
+<!-- qnaWrite 폼 시작 -->
+<div class="container mt-5 mb-5">
+    <h2 class="mb-4">1:1 문의 작성</h2>
+    <form th:action="@{/guide/faqWrite}" th:object="${faqForm}" method="post">
+        <!-- 제목 + 문의 분류 드롭다운 -->
+        <div class="row mb-3">
+            <!-- 제목 입력 -->
+            <div class="col-md-8">
+                <label for="title" class="form-label">제목</label>
+                <input type="text" th:field="*{title}" class="form-control" id="title" placeholder="제목을 입력하세요" required>
+            </div>
+
+            <!-- 문의 분류 드롭다운 -->
+            <div class="col-md-4">
+                <label for="category" class="form-label">문의 분류</label>
+                <select th:field="*{faqCategory}" class="form-select" id="category" required>
+                    <option value="">선택하세요</option>
+                    <option value="병원이용안내">병원이용안내</option>
+                    <option value="증명서발급">증명서발급</option>
+                    <option value="홈페이지이용">홈페이지이용</option>
+                    <option value="기타">기타</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 내용 -->
+        <div class="mb-3">
+            <label for="content" class="form-label">내용</label>
+            <textarea th:field="*{content}" class="form-control" id="content" rows="6" placeholder="문의 내용을 입력하세요"
+                      required></textarea>
+        </div>
+
+        <!-- 제출 버튼 -->
+        <div class="text-end">
+            <button type="submit" class="btn btn-primary">등록</button>
+        </div>
+    </form>
+</div>
+<!-- qnaWrite 폼 끝 -->
 </body>
+<!-- 푸터 (항상 화면 하단) -->
+<div th:replace="fragments/footer :: footer"></div>
 </html>

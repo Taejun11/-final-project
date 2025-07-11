@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>층별 병원 안내</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 40px;
+        }
+
+        ul li a{
+            cursor: pointer;
+        }
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center; /* 기본은 가운데 정렬 */
+            align-items: flex-start;
+            gap: 40px;
+            transition: all 0.5s ease;
+        }
+
+        .main-content.with-card {
+            justify-content: space-between; /* 카드가 있을 땐 좌우 정렬 */
+        }
+
+        /* 👇 카드 없을 때 지도 중앙 정렬 */
+        .main-content.only-map {
+            justify-content: center;
+        }
+
+        .map-area {
+            flex: 1;
+            transition: transform 0.5s ease; /* 애니메이션 효과 */
+        }
+
+        .map-area.only {
+            width: 600px;
+            justify-content: center;
+        }
+
+        .map-area.shifted {
+            transform: translateX(-50px); /* 카드 공간만큼 왼쪽으로 이동 */
+        }
+
+        .map-image {
+            width: 600px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .map-wrapper {
+            display: none;
+            text-align: center;
+            position: relative; /* ✅ 마커 위치 기준 부모로 설정 */
+            perspective: 1000px;
+        }
+
+        area{
+            cursor: pointer;
+        }
+
+        .marker {
+            width: 32px;
+            height: 32px;
+            position: absolute;
+            z-index: 10;
+            animation: bounce 2s infinite ease-in-out;
+            transition: left 0.4s ease, top 0.4s ease;
+            pointer-events: none;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translate(-50%, -100%) scale(1) rotateY(0deg);
+            }
+            50% {
+                transform: translate(-50%, -120%) scale(2) rotateY(720deg);
+            }
+        }
+
+
+
+        .card-container {
+            width: 600px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 2s ease, transform 2s ease;
+        }
+
+        .card-container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-container:empty {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container mt-4 mb-4">
+
+    <h1 class="text-center fw-bold">병실안내</h1>
+
+    <!-- 층별 메뉴 -->
+    <ul class="nav nav-pills justify-content-center mb-4">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(1)">1층</a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" onclick="selectDept('내과')">내과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('산부인과')">산부인과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('소아청소년과')">소아청소년과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('신경과')">신경과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('이비인후과')">이비인후과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('재활의학과')">재활의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('정형외과')">정형외과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('외과')">외과</a></li>
+            </ul>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(2)">2층</a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" onclick="selectDept('가정의학과')">가정의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('마취통증의학과')">마취통증의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('비뇨의학과')">비뇨의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('영상의학과')">영상의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('안과')">안과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('응급의학과')">응급의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('정신건강의학과')">정신건강의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('피부과')">피부과</a></li>
+            </ul>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(3)">3층</a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" onclick="selectDept('병리과')">병리과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('진단검사의학과')">진단검사의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('직업환경의학과')">직업환경의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('치과')">치과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('한방과')">한방과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('핵의학과')">핵의학과</a></li>
+            </ul>
+        </li>
+    </ul>
+</div>
+
+<div class="main-content" id="mainContent">
+    <!-- 지도 영역 -->
+    <div class="map-area" id="mapArea">
+        <div class="map-wrapper" id="floor1MapWrapper">
+            <img src="/images/floor1.jpg" usemap="#hospitalMap_1" class="map-image" alt="1층 안내도">
+            <img id="marker_1" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
+            <map name="hospitalMap_1">
+                <area shape="rect" coords="52,170,130,244" alt="내과" onclick="selectDept('내과')">
+                <area shape="rect" coords="138,244,212,318" alt="외과" onclick="selectDept('외과')">
+                <area shape="rect" coords="190,324,312,446" alt="소아청소년과" onclick="selectDept('소아청소년과')">
+                <area shape="rect" coords="354,412,430,482" alt="정형외과" onclick="selectDept('정형외과')">
+                <area shape="rect" coords="362,306,458,384" alt="재활의학과" onclick="selectDept('재활의학과')">
+                <area shape="rect" coords="424,226,500,302" alt="산부인과" onclick="selectDept('산부인과')">
+                <area shape="rect" coords="314,150,408,242" alt="신경과" onclick="selectDept('신경과')">
+                <area shape="rect" coords="200,80,300,174" alt="이비인후과" onclick="selectDept('이비인후과')">
+            </map>
+        </div>
+        <div class="map-wrapper" id="floor2MapWrapper">
+            <img src="/images/floor2.jpg" usemap="#hospitalMap_2" class="map-image" alt="2층 안내도">
+            <map name="hospitalMap_2">
+            <img id="marker_2" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
+                <area shape="rect" coords="52,170,130,244" alt="안과" onclick="selectDept('안과')">
+                <area shape="rect" coords="138,244,212,318" alt="비뇨의학과" onclick="selectDept('비뇨의학과')">
+                <area shape="rect" coords="190,324,312,446" alt="정신건강의학과" onclick="selectDept('정신건강의학과')">
+                <area shape="rect" coords="354,412,430,482" alt="가정의학과" onclick="selectDept('가정의학과')">
+                <area shape="rect" coords="362,306,458,384" alt="응급의학과" onclick="selectDept('응급의학과')">
+                <area shape="rect" coords="424,226,500,302" alt="영상의학과" onclick="selectDept('영상의학과')">
+                <area shape="rect" coords="314,150,408,242" alt="피부과" onclick="selectDept('피부과')">
+                <area shape="rect" coords="200,80,300,174" alt="마취통증의학과" onclick="selectDept('마취통증의학과')">
+            </map>
+        </div>
+        <div class="map-wrapper" id="floor3MapWrapper">
+            <img src="/images/floor3.jpg" usemap="#hospitalMap_3" class="map-image" alt="3층 안내도">
+            <img id="marker_3" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
+            <map name="hospitalMap_3">
+                <area shape="rect" coords="26,186,150,310" alt="한방과" onclick="selectDept('한방과')">
+                <area shape="rect" coords="192,324,316,448" alt="직업환경의학과" onclick="selectDept('직업환경의학과')">
+                <area shape="rect" coords="342,398,463,522" alt="핵의학과" onclick="selectDept('핵의학과')">
+                <area shape="rect" coords="340,306,476,384" alt="진단검사의학과" onclick="selectDept('진단검사의학과')">
+                <area shape="rect" coords="414,210,538,294" alt="병리과" onclick="selectDept('병리과')">
+                <area shape="rect" coords="208,74,400,254" alt="치과" onclick="selectDept('치과')">
+            </map>
+        </div>
+    </div>
+
+    <!-- 카드 영역 -->
+    <div class="card-container" id="cardContainer" style="display: none;">
+        <div id="doctorCardBox"></div>
+    </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+    function showFloor(floor) {
+        currentFloor = floor;
+        const cardBox = document.getElementById('doctorCardBox');
+        const cardContainer = document.getElementById('cardContainer');
+        const isEmpty = cardBox.innerHTML.trim() === ''; // ✅ 직접 정의
+
+        cardContainer.style.display = isEmpty ? 'none' : 'block';
+
+        [1, 2, 3].forEach(f => {
+            const el = document.getElementById(`floor${f}MapWrapper`);
+            if (el) el.style.display = (f === floor) ? 'block' : 'none';
+        });
+
+        document.querySelectorAll('.nav-link').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.nav-link')[floor - 1].classList.add('active');
+
+        cardBox.innerHTML = '';
+        cardContainer.classList.remove('show');
+
+        updateMainContentClass(); // 여기도 같이 써주면 클래스 토글 적용됨
+    }
+
+
+    function selectDept(deptName) {
+        const mapArea = document.getElementById('mapArea'); // ← 이 줄 추가
+        moveMarker(deptName); // ← 선택된 과에 따라 마커 이동
+
+        const container = document.getElementById('doctorCardBox');
+        const cardContainer = document.getElementById('cardContainer');
+        const mainContent = document.querySelector('.main-content');
+
+        cardContainer.style.display = 'block'; // 선택 시 보이게
+        container.innerHTML = '';
+        cardContainer.classList.remove('show');
+        mainContent.classList.remove('with-card'); // 초기화
+        mapArea.classList.add('shifted');  // 카드 등장 시
+
+        // 트랜지션 재적용
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                cardContainer.classList.add('show');
+            });
+        });
+
+        const heading = document.createElement('h4');
+        heading.textContent = deptName + ' 진료과 의사 목록';
+        container.appendChild(heading);
+
+        fetch('/api/doctors?department=' + encodeURIComponent(deptName))
+            .then(res => res.json())
+            .then(data => {
+                if (data.length === 0) {
+                    const msg = document.createElement('p');
+                    msg.className = 'text-muted';
+                    msg.textContent = '등록된 의사가 없습니다.';
+                    container.appendChild(msg);
+                    return;
+                }
+
+                const row = document.createElement('div');
+                row.className = 'row row-cols-1 row-cols-md-2 g-3';
+
+                data.forEach(doc => {
+                    const col = document.createElement('div');
+                    col.className = 'col';
+
+                    const card = document.createElement('div');
+                    card.className = 'card h-100';
+
+                    const img = document.createElement('img');
+                    img.src = doc.profileImage || '/images/default-doctor.jpg';
+                    img.alt = doc.name;
+                    img.className = 'card-img-top';
+                    img.onerror = function () {
+                        this.src = '/images/default-doctor.jpg';
+                    };
+
+
+                    const body = document.createElement('div');
+                    body.className = 'card-body';
+
+                    const name = document.createElement('h5');
+                    name.className = 'card-title';
+                    name.textContent = doc.name;
+
+                    const description = document.createElement('p');
+                    description.className = 'card-text';
+                    description.textContent = doc.description;
+
+                    const dept = document.createElement('p');
+                    dept.className = 'text-muted';
+                    dept.textContent = deptName;
+
+                    const link = document.createElement('a');
+                    link.href = `http://localhost/doctors/${doc.id}`;
+                    link.className = 'btn btn-sm btn-outline-primary mt-2';
+                    link.textContent = '프로필 보기';
+
+                    body.appendChild(name);
+                    body.appendChild(description);
+                    body.appendChild(dept);
+                    body.appendChild(link);
+                    card.appendChild(img);
+                    card.appendChild(body);
+                    col.appendChild(card);
+                    row.appendChild(col);
+                });
+
+                container.appendChild(row);
+                mainContent.classList.add('with-card'); // 카드 있으면 좌우 정렬로 전환
+            })
+            .catch(err => {
+                console.error('의사 목록 로드 실패:', err);
+            });
+    }
+
+
+    function updateMainContentClass() {
+        const cardBox = document.getElementById('doctorCardBox');
+        const mainContent = document.getElementById('mainContent');
+        const mapArea = document.getElementById('mapArea');
+        const isEmpty = cardBox.innerHTML.trim() === '';
+
+        mainContent.classList.toggle('only-map', isEmpty);
+        mapArea.classList.toggle('only', isEmpty);
+    }
+
+    // 과 이름과 해당 좌표의 중앙 위치 매핑
+    const markerCoordsByFloor = {
+        1: {
+            '내과': { x: 91, y: 207 },
+            '외과': { x: 175, y: 281 },
+            '소아청소년과': { x: 251, y: 385 },
+            '정형외과': { x: 392, y: 447 },
+            '재활의학과': { x: 410, y: 338 },
+            '산부인과': { x: 462, y: 264 },
+            '신경과': { x: 361, y: 196 },
+            '이비인후과': { x: 250, y: 127 },
+        },
+        2: {
+            '안과': { x: 91, y: 207 },
+            '비뇨의학과': { x: 175, y: 281 },
+            '정신건강의학과': { x: 251, y: 385 },
+            '가정의학과': { x: 392, y: 447 },
+            '응급의학과': { x: 410, y: 338 },
+            '영상의학과': { x: 462, y: 264 },
+            '피부과': { x: 361, y: 196 },
+            '마취통증의학과': { x: 250, y: 127 },
+        },
+        3: {
+            '한방과': { x: 88, y: 248 },
+            '직업환경의학과': { x: 254, y: 386 },
+            '핵의학과': { x: 400, y: 444 },
+            '진단검사의학과': { x: 408, y: 336 },
+            '병리과': { x: 462, y: 262 },
+            '치과': { x: 326, y: 180 },
+        }
+    };
+
+
+    let currentFloor = 1; // 기본은 1층
+
+    function getCurrentFloor() {
+        return currentFloor;
+    }
+
+    function moveMarker(deptName) {
+        const floor = getCurrentFloor(); // 현재 층을 알아야 어느 marker 쓸지 결정
+        const coords = markerCoordsByFloor[floor]?.[deptName];
+
+        // 마커 ID 지정
+        const marker = document.getElementById(`marker_${floor}`);
+
+        // 모든 마커 숨김
+        [1, 2, 3].forEach(f => {
+            const m = document.getElementById(`marker_${f}`);
+            if (m) m.style.display = 'none';
+        });
+
+        // 현재 층의 마커만 표시
+        if (marker && coords) {
+            marker.style.left = coords.x + 'px';
+            marker.style.top = coords.y + 'px';
+            marker.style.display = 'block';
+        }
+    }
+
+    window.onload = () => showFloor(1);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

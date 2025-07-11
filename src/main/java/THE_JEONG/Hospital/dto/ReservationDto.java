@@ -7,4 +7,5 @@ public class ReservationDto {
     private String date;
     private String time;
     private Long doctorId;
+    private String department;
 }

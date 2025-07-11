@@ -43,7 +43,7 @@ public class SecurityConfig {
                         // 로그인 필요
                         .requestMatchers(
                                 "/user/**", "/pay/**", "/userEdit", "/myPage",
-                                "/qnas/create", "/qnas/edit", "/qnas/new", "guide/qnaWrite",
+                                "/qnas/create", "/qnas/edit", "/qnas/new", "guide/qnaWrite", "guide/myQnA",
                                 "/reservation",              // 예약 페이지
                                 "/reservation/**"           // 예약 관련 API (예약, 조회, 취소 등)
 
@@ -56,7 +56,18 @@ public class SecurityConfig {
                         ).hasRole("D")
 
                         // 관리자
-                        .requestMatchers("/admin/**").hasRole("A")
+                        .requestMatchers(
+                                "/admin/**",
+                                "/departments/add",
+                                "/departments/edit/**",
+                                "/departments/delete/**",
+                                "/departments/list",
+                                "/board/press_writeForm",
+                                "/guide/faqWrite",
+                                "/guide/qnaAnswer",
+                                "/guide/qnaAnswerDetail/**"
+                        ).hasRole("A")
+                        .requestMatchers("/chat").permitAll()
 
                         // 나머지는 모두 허용
                         .anyRequest().permitAll()

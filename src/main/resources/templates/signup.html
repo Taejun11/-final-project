@@ -21,7 +21,7 @@
     </style>
 </head>
 <body class="bg-light">
-
+<div th:replace="fragments/header :: header"></div>
 <div class="signup-container">
     <h3 class="text-center mb-4">회원가입</h3>
     <form method="post" action="/signup" onsubmit="return mergePhoneAndAddress()">
@@ -100,6 +100,7 @@
         <a href="/login">이미 계정이 있으신가요? 로그인</a>
     </div>
 </div>
+<div th:replace="fragments/footer :: footer"></div>
 <input type="hidden" id="emailChecked" value="false">
 
 <!-- Bootstrap -->
@@ -159,7 +160,7 @@
       const p1 = document.getElementById("phone1").value;
       const p2 = document.getElementById("phone2").value;
       const p3 = document.getElementById("phone3").value;
-      document.getElementById("fullPhone").value = `${p1}/${p2}/${p3}`;
+      document.getElementById("fullPhone").value = `${p1}-${p2}-${p3}`;
 
       // 주소 병합
       const postCode = document.getElementById("postcode").value;

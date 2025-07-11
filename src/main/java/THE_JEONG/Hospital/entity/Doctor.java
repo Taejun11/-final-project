@@ -17,15 +17,17 @@ public class Doctor {
 
     private String name; // 의사 이름
 
-    private String department; // 진료과 (ex: 내과, 정형외과)
+    @ManyToOne
+    @JoinColumn(name = "department_id") // FK 컬럼 이름
+    private Department department; // ✅ 관계로 변경
 
-    private String phone; // 연락처 (선택)
+    private String phone;
 
-    private String email; // 이메일 (선택)
+    private String email;
 
-    private String position; // 직책 (ex: 과장, 전문의 등)
+    private String position;
 
-    private String profileImage; // 프로필 사진 경로 (선택)
+    private String profileImage;
 
-    private String description; // 소개글 (선택)
+    private String description;
 }

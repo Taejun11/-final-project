@@ -1,10 +1,8 @@
 package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.dto.ReservationDto;
-import THE_JEONG.Hospital.entity.CustomUserDetails;
-import THE_JEONG.Hospital.entity.Doctor;
-import THE_JEONG.Hospital.entity.Reservation;
-import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.entity.*;
+import THE_JEONG.Hospital.repository.DisableScheduleRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.service.ReservationService;
@@ -26,14 +24,26 @@ public class ReservationController {
     private final ReservationService reservationService;
     private final UserRepository userRepository;
     private final DoctorRepository doctorRepository;
+    private final DisableScheduleRepository disableScheduleRepository;
 
     @GetMapping("/reservation")
-    public String reservationPage(Model model, Authentication authentication) {
+    public String reservationPage(
+            @RequestParam(required = false) String dept,
+            @RequestParam(required = false) Long doctorId,
+            @RequestParam(required = false) String doctorName,
+            Model model,
+            Authentication authentication
+    ) {
         String email = extractEmail(authentication);
         if (email == null) return "redirect:/login";
 
         User user = userRepository.findByEmail(email);
         model.addAttribute("user", user);
+
+        model.addAttribute("dept", dept);
+        model.addAttribute("doctorId", doctorId);
+        model.addAttribute("doctorName", doctorName);
+
         return "reservation";
     }
 
@@ -49,11 +59,20 @@ public class ReservationController {
         Doctor doctor = doctorRepository.findById(dto.getDoctorId()).orElse(null);
         if (doctor == null) return Map.of("status", "fail", "message", "의사를 찾을 수 없습니다.");
 
+        // 안전하게 날짜 파싱
+        String[] parts = dto.getDate().split("-");
+        LocalDate date = LocalDate.of(
+                Integer.parseInt(parts[0]),
+                Integer.parseInt(parts[1]),
+                Integer.parseInt(parts[2])
+        );
+
         reservationService.reserveWithDoctorAndTime(
-                LocalDate.parse(dto.getDate()),
+                date,
                 dto.getTime(),
                 doctor,
-                user
+                user,
+                dto.getDepartment()
         );
 
         return Map.of("status", "success");
@@ -66,18 +85,30 @@ public class ReservationController {
         if (email == null) return List.of();
 
         User user = userRepository.findByEmail(email);
-        List<Reservation> reservations = reservationService.getReservationsByUser(user);
+
+
+        List<Reservation> reservations;
+
+        if (user.getRole().name().equals("A")) {
+            // 관리자: 전체 예약
+            reservations = reservationService.getAllReservations();
+        } else {
+            // 일반 유저: 본인 예약 + R 상태만
+            reservations = reservationService.getReservationsByUser(user);
+        }
 
         List<Map<String, Object>> result = new ArrayList<>();
         for (Reservation r : reservations) {
             Map<String, Object> map = new HashMap<>();
             map.put("id", r.getId());
-            map.put("department", r.getDepartment());
+            map.put("userName", r.getUser() != null ? r.getUser().getName() : null);
             map.put("doctorName", r.getDoctor() != null ? r.getDoctor().getName() : null);
+            map.put("department", r.getDoctor() != null && r.getDoctor().getDepartment() != null
+                    ? r.getDoctor().getDepartment().getName()
+                    : null);
             map.put("date", r.getDate().toString());
             map.put("time", r.getTime());
-
-
+            map.put("state", r.getState().name()); // ✅ JS 필터링용으로 추가
             result.add(map);
         }
         return result;
@@ -96,6 +127,7 @@ public class ReservationController {
                 : Map.of("status", "fail", "message", "취소 실패 또는 권한 없음");
     }
 
+
     @GetMapping("/reservation/my")
     public String reservationConfirmPage(Model model, Authentication authentication) {
         String email = extractEmail(authentication);
@@ -111,20 +143,43 @@ public class ReservationController {
 
         Object principal = authentication.getPrincipal();
         if (principal instanceof CustomUserDetails customUser) {
-            return customUser.getUsername();
-        } else if (principal instanceof OAuth2User oauth2User) {
-            return oauth2User.getAttribute("email");
+            return customUser.getUsername(); // 또는 customUser.getUser().getEmail();
+        } else if (principal instanceof CustomOAuth2User oauthUser) {
+            return oauthUser.getUserDetails().getUsername(); // 또는 getUser().getEmail();
         }
         return null;
     }
+
     @GetMapping("/reservation/doctor-availability")
     @ResponseBody
-    public Map<String, Integer> getDoctorAvailability(
+    public Map<String, Object> getDoctorAvailability(
             @RequestParam Long doctorId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
 
-        return reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
+        boolean isDisabled = disableScheduleRepository.existsByDoctorIdAndDate(doctorId, date);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("disabled", isDisabled);
+
+        if (!isDisabled) {
+            // 이 메서드는 Map<String, Object> 이 아닌 Map<String, Long>을 반환하게 변경하거나,
+            // 아래처럼 분리해서 넣도록 수정
+            Map<String, Object> availability = reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
+
+            // ✅ 핵심 수정: availability에서 "times"만 꺼냄
+            Object timesObj = availability.get("times");
+            if (timesObj instanceof Map) {
+                response.put("times", timesObj); // ✅ 단순화된 times만 전달
+            } else {
+                response.put("times", new HashMap<>()); // fallback
+            }
+        } else {
+            response.put("times", new HashMap<>()); // 휴무일일 경우 빈 times
+        }
+
+        return response;
     }
+
 
     @GetMapping("/reservation/complete")
     public String reservationCompletePage(
@@ -140,7 +195,6 @@ public class ReservationController {
         model.addAttribute("time", time);
         model.addAttribute("department", department);
         model.addAttribute("doctorName", doctorName);
-        return "reservationComplete"; // templates/reservationComplete.html
+        return "reservationComplete";
     }
-
 }

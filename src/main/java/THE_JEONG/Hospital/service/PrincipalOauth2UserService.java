@@ -1,5 +1,8 @@
 package THE_JEONG.Hospital.service;
 
+import THE_JEONG.Hospital.constant.Role;
+import THE_JEONG.Hospital.entity.CustomOAuth2User;
+import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.oauth.GoogleUserInfo;
 import THE_JEONG.Hospital.oauth.KakaoUserInfo;
@@ -65,7 +68,7 @@ public class PrincipalOauth2UserService extends DefaultOAuth2UserService {
             user.setProvider(provider);
             user.setProviderId(providerId);
             user.setSocialId(socialId);
-            user.setRole("U"); // 기본 권한 'U' (손님)
+            user.setRole(Role.U); // 기본 권한 'U' (손님)
             user.setPassword("SOCIAL_LOGIN");
             user.setCreatedAt(LocalDateTime.now());  // 생성일자 추가
 
@@ -82,11 +85,16 @@ public class PrincipalOauth2UserService extends DefaultOAuth2UserService {
         attributes.put("email", email); // 이메일을 추가
         attributes.put("socialId", socialId); // 사용자 정의 ID 추가
 
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+
         // 최종적으로 사용자 정보를 DefaultOAuth2User에 담아서 리턴
+        /*
         return new DefaultOAuth2User(
                 Collections.singleton(new SimpleGrantedAuthority("ROLE_USER")),
                 attributes,
                 "email" // 이메일을 기준으로 로그인 처리
         );
+        */
+        return new CustomOAuth2User(userDetails, attributes);
     }
 }

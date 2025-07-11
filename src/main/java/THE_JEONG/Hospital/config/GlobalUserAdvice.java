@@ -1,11 +1,11 @@
 package THE_JEONG.Hospital.config;
 
+import THE_JEONG.Hospital.entity.CustomOAuth2User;
 import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -22,11 +22,10 @@ public class GlobalUserAdvice {
 
         String email = null;
 
-        if (principal instanceof OAuth2User oAuth2User) {
-            email = oAuth2User.getAttribute("email");
+        if (principal instanceof CustomOAuth2User oauthUser) {
+            email = oauthUser.getUserDetails().getUsername(); // 또는 getUser().getEmail()
         } else if (principal instanceof CustomUserDetails customUser) {
-            // ✅ 직접 만든 User 엔티티를 꺼냄
-            email = customUser.getUser().getEmail(); // 또는 getUsername()
+            email = customUser.getUsername(); // 또는 getUser().getEmail()
         }
 
         System.out.println("✅ email: " + email);

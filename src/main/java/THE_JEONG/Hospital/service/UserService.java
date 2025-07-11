@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.service;
 
+import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.dto.UserDto;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.UserRepository;
@@ -24,7 +25,7 @@ public class UserService {
                 .address(dto.getAddress())
                 .phone(dto.getPhone())
                 .password(passwordEncoder.encode(dto.getPassword()))
-                .role("U")
+                .role(Role.U)
                 .createdAt(LocalDateTime.now())
                 .gender(dto.getGender())
                 .birthDate(dto.getBirthDate())

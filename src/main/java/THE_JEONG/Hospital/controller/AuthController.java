@@ -1,5 +1,6 @@
 package THE_JEONG.Hospital.controller;
 
+import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.dto.UserDto;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.UserRepository;
@@ -84,7 +85,7 @@ public class AuthController {
             user.setPhone(dto.getPhone());
             user.setAddress(dto.getAddress());
             user.setPassword("SOCIAL_LOGIN");
-            user.setRole("U");
+            user.setRole(Role.U);
             user.setSocialId(dto.getSocialId());
             user.setProviderId(dto.getProviderId());
             user.setCreatedAt(LocalDateTime.now());
@@ -120,7 +121,7 @@ public class AuthController {
             user = new User();
             user.setEmail(email);
             user.setName(oAuth2User.getAttribute("name"));
-            user.setRole("U"); // 기본 역할은 'U' (손님)
+            user.setRole(Role.U); // 기본 역할은 'U' (손님)
             session.setAttribute("oauthUser", user); // 세션에 저장
             return "redirect:/social_signup"; // 추가 정보 입력 페이지로 리디렉션
         }
@@ -249,7 +250,7 @@ public class AuthController {
         User user = userRepository.findByEmail(email);
 
         // 전화번호 분리
-        String[] phoneParts = (user.getPhone() != null) ? user.getPhone().split("/") : new String[]{"", "", ""};
+        String[] phoneParts = (user.getPhone() != null) ? user.getPhone().split("-") : new String[]{"", "", ""};
 
         // 주소 분리 (최대 4개 요소로 안전하게 초기화)
         String[] addressRaw = (user.getAddress() != null) ? user.getAddress().split("/") : new String[0];
