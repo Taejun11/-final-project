@@ -23,7 +23,6 @@ public class QnAService {
     public void save(@Valid QnADto qnaDto) {
         User user = userRepository.findById(qnaDto.getUserId())
                 .orElseThrow(() -> new IllegalArgumentException("유효하지 않은 사용자입니다."));
-
         QnA qna = qnaDto.createQnA();
         qna.setUser(user);
         qnaRepository.save(qna);

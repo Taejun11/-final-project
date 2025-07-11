@@ -6,6 +6,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <style>
+        body {
+          padding-top: 70px;
+        }
         .cursor-pointer { cursor: pointer; }
         .toggle-icon { transition: transform .3s; }
         .collapsed + .toggle-icon { transform: rotate(0deg); }
@@ -18,11 +21,31 @@
     <h2>자주 묻는 질문</h2>
     <!-- ① 분류 탭 -->
     <ul class="nav nav-tabs mb-3" id="faqTabs">
-        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" onclick="goToCategory('all')">전체</button></li>
-        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '병원이용안내'} ? 'active'" onclick="goToCategory('병원이용안내')">병원이용안내</button></li>
-        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '증명서발급'} ? 'active'" onclick="goToCategory('증명서발급')">증명서발급</button></li>
-        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '홈페이지이용'} ? 'active'" onclick="goToCategory('홈페이지이용')">홈페이지이용</button></li>
-        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '기타'} ? 'active'" onclick="goToCategory('기타')">기타</button></li>
+        <li class="nav-item">
+            <button type="button" class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'"
+                    onclick="goToCategory('all')">전체
+            </button>
+        </li>
+        <li class="nav-item">
+            <button type="button" class="nav-link" th:classappend="${currentCategory == '병원이용안내'} ? 'active'"
+                    onclick="goToCategory('병원이용안내')">병원이용안내
+            </button>
+        </li>
+        <li class="nav-item">
+            <button type="button" class="nav-link" th:classappend="${currentCategory == '증명서발급'} ? 'active'"
+                    onclick="goToCategory('증명서발급')">증명서발급
+            </button>
+        </li>
+        <li class="nav-item">
+            <button type="button" class="nav-link" th:classappend="${currentCategory == '홈페이지이용'} ? 'active'"
+                    onclick="goToCategory('홈페이지이용')">홈페이지이용
+            </button>
+        </li>
+        <li class="nav-item">
+            <button type="button" class="nav-link" th:classappend="${currentCategory == '기타'} ? 'active'"
+                    onclick="goToCategory('기타')">기타
+            </button>
+        </li>
     </ul>
     <a th:href="@{/guide/faqWrite}" sec:authorize="hasRole('A')">FaQ 추가하기</a>
     <!-- ② FAQ 리스트 -->
@@ -46,6 +69,16 @@
                 <div class="accordion-body">
                     <span th:text="${faq.content}">답변 내용</span>
                 </div>
+                <div class="mt-3" sec:authorize="hasRole('A')">
+                    <!-- 수정 버튼: GET form -->
+                    <form th:action="@{/guide/faqUpdate/{id}(id=${faq.faqId})}" method="get" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-warning">수정</button>
+                    </form>
+                    <!-- 삭제 버튼: POST form -->
+                    <form th:action="@{/guide/faqDelete/{id}(id=${faq.faqId})}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-danger">삭제</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
@@ -60,7 +93,8 @@
 
         <li class="page-item" th:each="i : ${#numbers.sequence(0, faqPage.totalPages - 1)}"
             th:classappend="${i == faqPage.number} ? 'active'">
-            <a class="page-link" th:href="@{/guide/faq(category=${currentCategory}, page=${i})}" th:text="${i + 1}">1</a>
+            <a class="page-link" th:href="@{/guide/faq(category=${currentCategory}, page=${i})}"
+               th:text="${i + 1}">1</a>
         </li>
 
         <li class="page-item" th:classappend="${faqPage.last} ? 'disabled'">
@@ -73,10 +107,10 @@
 <div th:replace="fragments/footer :: footer"></div>
 <!-- FaQ 카테고리 필터 스크립트 -->
 <script>
-// 카테고리 필터링 버튼 스크립트
-    function goToCategory(category) {
-        const url = `/guide/faq?category=` + encodeURIComponent(category) + `&page=0`;
-        window.location.href = url;
-    }
+    // 카테고리 필터링 버튼 스크립트
+        function goToCategory(category) {
+            const url = `/guide/faq?category=` + encodeURIComponent(category) + `&page=0`;
+            window.location.href = url;
+        }
 </script>
 </html>
