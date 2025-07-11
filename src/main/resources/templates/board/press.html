@@ -186,7 +186,7 @@ form.d-flex input {
           th:attr="data-press-id=${press.id}">
 
         <a th:href="${press.link}"
-           th:text="${#strings.abbreviate(press.title, 80)}"
+           th:text="${#strings.abbreviate(press.title, 50)}"
            class="preview-tooltip"
            th:attr="data-press-id=${press.id}"
            onmouseenter="showPreview(this)"

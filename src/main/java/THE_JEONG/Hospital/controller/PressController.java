@@ -69,7 +69,7 @@ public class PressController {
     }
 
     // 등록 처리 (admin만 접근)
-    @PostMapping("/new")
+    @PostMapping("/press/new")
     @PreAuthorize("hasRole('A')")
     public String submitForm(@ModelAttribute("press") PressDto pressDto) {
         pressService.save(pressDto);
@@ -115,6 +115,4 @@ public class PressController {
         pressService.save(pressDto);
         return "redirect:/board/press";
     }
-
-
 }
