@@ -7,9 +7,6 @@ import org.springframework.data.domain.Pageable;
 import THE_JEONG.Hospital.repository.PressRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 @Service
 public class PressService {
 
@@ -83,7 +80,4 @@ public class PressService {
 
         return result.map(PressDto::fromEntity);
     }
-
-
-
 }
