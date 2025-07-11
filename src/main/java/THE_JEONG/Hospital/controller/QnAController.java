@@ -92,6 +92,7 @@ public class QnAController {
     public String qna(@AuthenticationPrincipal Object principal, Model model) {
         QnADto qnaDto = new QnADto();
 
+//        html에 hidden으로 보낼 유저 고유 번호
         if (principal instanceof CustomUserDetails userDetails) {
             qnaDto.setUserId(userDetails.getUserId());
         } else if (principal instanceof CustomOAuth2User oauthUser) {

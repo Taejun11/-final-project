@@ -8,8 +8,41 @@
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
-<a th:href="@{/volunteer/volunteerDetail}" >신청페이지 예제</a>
-<a th:href="@{/volunteer/volunteerWrite}" sec:authorize="hasRole('A')">작성페이지 예제</a>
+<a th:href="@{/volunteer/volunteerWrite}" sec:authorize="hasRole('A')">봉사활동 프로그램 추가</a>
+
+<div class="container mt-5 mb-5">
+<!--    프로그램 하나씩 불러오기-->
+    <div class="row">
+        <div class="col-md-3 mb-4" th:each="volunteer : ${volunteers.content}">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a th:href="@{/volunteer/volunteerDetail/{id}(id=${volunteer.volunteerId})}" th:text="${volunteer.title}"
+                        style="text-decoration:none;">제목</a>
+                        <span class="badge bg-info" th:text="${volunteer.status.displayName}">진행 상태</span>
+                    </h5>
+                    <a th:href="@{/volunteer/volunteerDetail/{id}(id=${volunteer.volunteerId})}" class="btn btn-primary">자세히 보기</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!--    페이지네이션-->
+    <nav>
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${volunteers.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${volunteers.number - 1})}">이전</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, volunteers.totalPages - 1)}"
+                th:classappend="${volunteers.number == i} ? 'active'">
+                <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${volunteers.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${volunteers.number + 1})}">다음</a>
+            </li>
+        </ul>
+    </nav>
+</div>
 
 </body>
 <!-- 푸터 (항상 화면 하단) -->
