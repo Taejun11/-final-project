@@ -14,7 +14,7 @@ import java.time.LocalDate;
 public class ReservationScheduler {
     private final ReservationRepository reservationRepository;
 
-    @Scheduled(cron = "0 0 0 * * ?")
+    @Scheduled(cron = "*/1 * * * * ?")  // 1분마다 실행
     @Transactional
     public void cancelExpiredReservations() {
         LocalDate today = LocalDate.now();
