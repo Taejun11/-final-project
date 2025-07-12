@@ -21,7 +21,7 @@ public class ReservationScheduler {
         cancelExpiredReservations();  // 애플리케이션 시작 시 바로 실행
     }
 
-    @Scheduled(cron = "*/1 * * * * ?")  // 1분마다 실행
+    @Scheduled(cron = "0 * * * * ?")  // 1분마다 실행
     @Transactional
     public void cancelExpiredReservations() {
         LocalDate today = LocalDate.now();
