@@ -79,7 +79,18 @@ public class NoticeController {
                              @RequestParam("file") MultipartFile file) throws IOException {
         Notice notice = noticeDto.toEntity(); // DTO를 엔티티로 변환
         noticeService.saveNotice(notice, file); // 파일 저장 + DB 저장
+        System.out.println("이 파일 이름은????????"+notice.getFilename());
+        System.out.println("이 파일 경로는????????"+notice.getFilePath());
         return "redirect:/board/notice";
+    }
+
+    // 글 보기 폼 불러오기
+    @GetMapping("/notice_view/{id}")
+    public String viewForm(@PathVariable Long id, Model model) {
+        Notice notice = noticeService.getNoticeById(id); // Entity 그대로 받아옴
+        NoticeDto noticeDto = Notice.fromEntity(notice); // Entity → DTO 변환
+        model.addAttribute("notice", noticeDto);
+        return "board/notice_view";
     }
 
     // 관리자 게시글 삭제(안보이게)
@@ -117,8 +128,14 @@ public class NoticeController {
     // 등록 처리 (admin만 접근)
     @PostMapping("notice/edit/{id}")
     @PreAuthorize("hasRole('A')")
-    public String submitEditForm(@ModelAttribute("notice") NoticeDto noticeDto) {
-        noticeService.save(noticeDto);
+    public String submitEditForm(@ModelAttribute("notice") NoticeDto noticeDto,
+                                 @RequestParam("file") MultipartFile file) throws IOException {
+        Notice notice = noticeDto.toEntity(); // DTO → Entity 변환
+        notice.setId(noticeDto.getId()); // id 설정 (edit이므로)
+
+        noticeService.saveNotice(notice, file); // 파일 포함 저장
         return "redirect:/board/notice";
     }
+
+
 }
