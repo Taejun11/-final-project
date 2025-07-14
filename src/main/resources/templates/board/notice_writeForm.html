@@ -80,15 +80,28 @@
         <textarea id="content" th:field="*{content}" class="form-control" rows="10"></textarea>
     </div>
 
-    <div class="mb-3">
+    <div class="mb-3" id="file-inputs">
         <label for="file" class="form-label">파일 첨부</label>
-        <input type="file" name="file" id="file" class="form-control">
+        <input type="file" name="files" class="form-control mb-2">
     </div>
+    <button type="button" class="btn btn-secondary mb-3" id="add-file-input">파일 추가</button>
 
     <div class="text-end">
         <button type="submit" class="btn burgundy-btn">등록</button>
         <a th:href="@{/board/notice}" class="btn btn-secondary">취소</a>
     </div>
 </form>
+
+<script>
+    document.getElementById('add-file-input').addEventListener('click', function() {
+        const fileInputsDiv = document.getElementById('file-inputs');
+        const newInput = document.createElement('input');
+        newInput.type = 'file';
+        newInput.name = 'files';
+        newInput.className = 'form-control mb-2';
+        fileInputsDiv.appendChild(newInput);
+    });
+</script>
+
 </body>
 </html>

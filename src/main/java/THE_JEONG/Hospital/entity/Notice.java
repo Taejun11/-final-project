@@ -33,7 +33,7 @@ public class Notice {
     private String title;      // 제목
 
     @Lob
-    @Column(nullable = false)
+    @Column(columnDefinition = "TEXT")
     private String content;    // 내용
 
     @CreatedDate
