@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static THE_JEONG.Hospital.constant.VolunteerStatus.CLOSED;
@@ -131,5 +132,9 @@ private String saveFile(MultipartFile file) {
                 .maxApplyCount(volunteer.getMaxApplyCount())
                 .filename(volunteer.getFilename())
                 .build();
+    }
+
+    public List<Volunteer> findByApplicant(User user) {
+        return volunteerRepository.findAllByApplicantsContaining(user);
     }
 }

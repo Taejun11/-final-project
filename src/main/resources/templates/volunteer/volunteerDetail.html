@@ -40,7 +40,7 @@
 <!--    그 외 다운로드-->
     <div th:if="${volunteer.filename != null and
             !(#strings.arraySplit(volunteer.filename, '\\.')[1]?.toLowerCase() matches 'jpg|jpeg|png|gif|bmp|pdf')}">
-        <a th:href="@{'/files/' + ${volunteer.filename}}" target="_blank" class="btn btn-secondary">
+        <a th:href="@{'/files/' + ${volunteer.filename}}" class="btn btn-secondary">
             첨부파일 다운로드
         </a>
     </div>
@@ -55,18 +55,20 @@
     <div th:if="${!isLoggedIn}">
         <p><a th:href="@{/login}">로그인</a> 후 신청 가능합니다.</p>
     </div>
-    <!-- 로그인 했고 아직 신청 안 한 경우 신청버튼 -->
-    <form th:if="${isLoggedIn and !isApplied and volunteer.applyCount < volunteer.maxApplyCount and volunteer.status != 'CLOSED'}"
+    <!-- 로그인 했고 아직 신청 안 한 경우, 모집이 종료되지 않은 경우 신청버튼 -->
+    <form th:if="${isLoggedIn and !isApplied and volunteer.applyCount < volunteer.maxApplyCount and volunteer.status != 'CLOSED'
+    and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).CLOSED and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED}"
           th:action="@{/volunteer/apply/{id}(id=${volunteer.volunteerId})}" method="post">
         <button type="submit" class="btn btn-primary">신청하기</button>
     </form>
-    <!-- 로그인 했고 이미 신청한 경우 취소버튼 -->
-    <form th:if="${isLoggedIn and isApplied}"
+    <!-- 로그인 했고 이미 신청한 경우, 모집이 종료되지 않은 경우 취소버튼 -->
+    <form th:if="${isLoggedIn and isApplied and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).CLOSED
+             and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED}"
           th:action="@{/volunteer/cancel/{id}(id=${volunteer.volunteerId})}" method="post">
         <button type="submit" class="btn btn-warning">신청 취소</button>
     </form>
     <!-- 모집이 완료된 경우 -->
-    <div th:if="${volunteer.status.displayName == '모집완료'}">
+    <div th:if="${volunteer.status.displayName == '모집완료' or volunteer.status.displayName == '진행중' or volunteer.status.displayName == '프로그램종료'}">
         <p>모집이 완료되었습니다.</p>
     </div>
 <!--    프로그램 삭제버튼 sec:authorize="hasRole('A')"-->
