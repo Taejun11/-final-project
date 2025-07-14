@@ -355,6 +355,11 @@
             <i class="fas fa-question-circle me-2"></i>내 문의 확인하기
           </a>
         </div>
+        <div th:if="${user.role.toString() eq 'U'}" class="col-md-6 mb-3">
+          <a href="/volunteer/volunteerMy" class="btn btn-outline-primary w-100">
+            <i class="fas fa-question-circle me-2"></i>내가 신청한 봉사활동 확인하기
+          </a>
+        </div>
       </div>
 
       <!-- 의사 기능 -->
