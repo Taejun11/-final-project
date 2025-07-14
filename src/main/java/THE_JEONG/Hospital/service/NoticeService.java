@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.UUID;
 
 @Service
@@ -17,26 +18,22 @@ public class NoticeService {
 
     private final NoticeRepository noticeRepository;
 
+
+    private final String uploadDir = Paths.get("src", "main", "resources", "static", "images", "notice")
+            .toFile()
+            .getAbsolutePath();
+
+
     public NoticeService(NoticeRepository articleRepository) {
         this.noticeRepository = articleRepository;
     }
 
-    // 등록
-    public void save(NoticeDto dto) {
-        Notice article = dto.toEntity();
-        noticeRepository.save(article);
-    }
-
-    private final String uploadDir = "src/main/resources/static/images/notice";
-
     public void saveNotice(Notice notice, MultipartFile file) throws IOException {
-        // 2. 디렉토리 없으면 생성
         File directory = new File(uploadDir);
         if (!directory.exists()) {
             directory.mkdirs();
         }
 
-        // 3. 파일 저장 처리
         if (file != null && !file.isEmpty()) {
             String originalFilename = file.getOriginalFilename();
             String storedFilename = UUID.randomUUID() + "_" + originalFilename;
@@ -44,11 +41,10 @@ public class NoticeService {
             File dest = new File(directory, storedFilename);
             file.transferTo(dest);
 
-            // 4. 엔티티에 파일명 저장
             notice.setFilename(storedFilename);
+            notice.setFilePath("/images/notice/" + storedFilename);  // 웹 접근 경로
         }
 
-        // 5. 엔티티 저장 (Repository save)
         noticeRepository.save(notice);
     }
 
@@ -110,4 +106,10 @@ public class NoticeService {
 
         return result.map(NoticeDto::fromEntity);
     }
+
+    public Notice getNoticeById(Long id) {
+        return noticeRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("해당 공지사항이 존재하지 않습니다. id=" + id));
+    }
+
 }
