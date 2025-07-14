@@ -5,6 +5,7 @@ import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.Schedule;
 import THE_JEONG.Hospital.service.DepartmentService;
 import THE_JEONG.Hospital.service.DoctorService;
+import THE_JEONG.Hospital.service.ReservationService;
 import THE_JEONG.Hospital.service.ScheduleService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.*;
 
 @RestController
@@ -27,12 +30,132 @@ public class ChatController {
     private final DepartmentService departmentService;
     private final DoctorService doctorService;
     private final ScheduleService scheduleService;
+    private final ReservationService reservationService;
 
     @PostMapping("/chat")
     public ResponseEntity<?> chatWithGPT(@RequestBody Map<String, Object> request) {
         String userMessage = extractUserMessage(request);
 
-        // 1. 특정 의사 이름 포함 → 예약 링크 응답
+        // [우선순위 상향] 2. 예약 가능 시간 안내 (예: "김민수 16일 진료 가능 시간" 또는 "김민수 2025-07-18 예약 가능 시간")
+        LocalDate today = LocalDate.now();
+        if ((userMessage.contains("예약 가능 시간") || userMessage.contains("진료 가능 시간")) && userMessage.matches(".*\\d{1,2}일.*|.*\\d{4}-\\d{2}-\\d{2}.*|.*\\d{1,2}시.*|.*\\d{1,2}:\\d{2}.*|.*\\d{1,2}시.*")) {
+            String doctorName = null;
+            LocalDate date = null;
+            for (Doctor doc : doctorService.findAll()) {
+                if (userMessage.contains(doc.getName())) {
+                    doctorName = doc.getName();
+                    break;
+                }
+            }
+            // 날짜 파싱: yyyy-MM-dd 또는 n일
+            String[] tokens = userMessage.split(" ");
+            for (String token : tokens) {
+                try {
+                    date = LocalDate.parse(token); // yyyy-MM-dd
+                } catch (Exception ignored) {}
+                if (token.matches("\\d{1,2}일")) {
+                    int day = Integer.parseInt(token.replace("일", ""));
+                    date = LocalDate.of(today.getYear(), today.getMonthValue(), day);
+                }
+            }
+            if (date == null) {
+                date = LocalDate.now();
+            }
+            if (doctorName != null && date != null) {
+                Optional<Doctor> doctorOpt = doctorService.findByContainedName(doctorName);
+                if (doctorOpt.isPresent()) {
+                    Doctor doctor = doctorOpt.get();
+                    // 1. 휴가 체크
+                    boolean isHoliday = reservationService.isHoliday(doctor.getId(), date);
+                    // 2. 요일 구하기
+                    String dayOfWeek = reservationService.getKoreanDayOfWeek(date.getDayOfWeek());
+                    // 3. 진료 가능 시간 구간 조회
+                    List<Schedule> schedules = scheduleService.getByDoctor(doctor).stream()
+                            .filter(s -> s.getDayOfWeek().equals(dayOfWeek))
+                            .toList();
+                    // 4. 전체 시간 슬롯 생성
+                    List<String> allSlots = new ArrayList<>();
+                    for (Schedule s : schedules) {
+                        LocalTime start = s.getStartTime();
+                        LocalTime end = s.getEndTime();
+                        for (LocalTime t = start; t.isBefore(end); t = t.plusMinutes(30)) {
+                            allSlots.add(t.toString().substring(0,5));
+                        }
+                    }
+                    // 5. 이미 예약된 시간, 마감 시간 조회
+                    List<String> reservedTimes = reservationService.getReservedTimes(doctor.getId(), date);
+                    List<String> availableTimes = reservationService.getAvailableTimes(doctor.getId(), date);
+                    // 6. 안내 메시지 생성
+                    StringBuilder reply = new StringBuilder();
+                    reply.append(doctor.getName()).append(" 선생님 ").append(date).append(" 예약 가능 시간\n");
+                    reply.append("(🟢 예약 가능, 🔴 예약 불가)\n");
+                    reply.append("────────────────────\n");
+                    if (allSlots.isEmpty() || isHoliday) {
+                        reply.append("🔴 예약 가능한 시간이 없습니다(휴가 또는 모두 예약됨).");
+                    } else {
+                        int col = 4;
+                        for (int i = 0; i < allSlots.size(); i++) {
+                            String slot = allSlots.get(i);
+                            if (availableTimes.contains(slot)) {
+                                reply.append("🟢 ");
+                            } else {
+                                reply.append("🔴 ");
+                            }
+                            reply.append(String.format("%-5s", slot));
+                            if ((i + 1) % col == 0) {
+                                reply.append("\n");
+                            }
+                        }
+                        reply.append("\n────────────────────");
+                    }
+                    Map<String, Object> response = Map.of(
+                            "template", Map.of(
+                                    "outputs", List.of(
+                                            Map.of("simpleText", Map.of("text", reply.toString().trim()))
+                                    )
+                            )
+                    );
+                    return ResponseEntity.ok(response);
+                }
+            }
+        }
+
+        // 1. 진료 가능 시간 버튼 클릭 시 안내 (예약/휴가 반영)
+        if (userMessage.contains("진료 가능 시간")) {
+            String doctorName = null;
+            for (Doctor doc : doctorService.findAll()) {
+                if (userMessage.contains(doc.getName())) {
+                    doctorName = doc.getName();
+                    break;
+                }
+            }
+            if (doctorName != null) {
+                Optional<Doctor> doctorOpt = doctorService.findByContainedName(doctorName);
+                if (doctorOpt.isPresent()) {
+                    Doctor doctor = doctorOpt.get();
+                    List<String> availableTimes = reservationService.getAvailableTimes(doctor.getId(), today);
+                    StringBuilder reply = new StringBuilder();
+                    reply.append(doctor.getName()).append(" 선생님 오늘(").append(today).append(") 예약 가능 시간:\n");
+                    if (availableTimes.isEmpty()) {
+                        reply.append("예약 가능한 시간이 없습니다(휴가 또는 모두 예약됨).");
+                    } else {
+                        for (String t : availableTimes) {
+                            reply.append(t).append(" ");
+                        }
+                    }
+                    Map<String, Object> response = Map.of(
+                            "template", Map.of(
+                                    "outputs", List.of(
+                                            Map.of("simpleText", Map.of("text", reply.toString().trim()))
+                                    )
+                            )
+                    );
+                    return ResponseEntity.ok(response);
+                }
+            }
+        }
+
+        // 3. 특정 의사 이름 포함 → 예약 링크 응답
         Optional<Doctor> doctorOpt = doctorService.findByContainedName(userMessage);
         if (doctorOpt.isPresent()) {
             Doctor doctor = doctorOpt.get();
@@ -55,11 +178,10 @@ public class ChatController {
             return ResponseEntity.ok(response);
         }
 
-        // 2. 진료과 안내 키워드 → 전체 진료과 리스트 출력
+        // 4. 진료과 안내 키워드 → 전체 진료과 리스트 출력
         if (userMessage.contains("진료과")) {
             List<Department> departments = departmentService.findAll();
             List<Map<String, Object>> cardItems = new ArrayList<>();
-
             for (Department dept : departments) {
                 Map<String, Object> card = Map.of(
                         "title", "🏥 " + dept.getName(),
@@ -77,7 +199,6 @@ public class ChatController {
                 );
                 cardItems.add(card);
             }
-
             Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(
@@ -91,14 +212,13 @@ public class ChatController {
             return ResponseEntity.ok(response);
         }
 
-        // 3. 특정 진료과 입력 → 해당 의사 목록 출력
+        // 5. 특정 진료과 입력 → 해당 의사 목록 출력
         List<Department> allDepartments = departmentService.findAll();
         boolean matchedDepartment = false;
         for (Department dept : allDepartments) {
             if (userMessage.contains(dept.getName())) {
                 matchedDepartment = true;
                 List<Doctor> doctors = doctorService.findByDepartment(dept);
-
                 if (doctors == null || doctors.isEmpty()) {
                     Map<String, Object> noDoctorResponse = Map.of(
                             "template", Map.of(
@@ -111,30 +231,13 @@ public class ChatController {
                     );
                     return ResponseEntity.ok(noDoctorResponse);
                 }
-
                 Map<Long, List<Schedule>> scheduleMap = scheduleService.getAllGroupedByDoctor();
                 List<Map<String, Object>> cardItems = new ArrayList<>();
-
                 for (Doctor doctor : doctors) {
                     String name = doctor.getName();
-                    StringBuilder description = new StringBuilder();
-
-                    List<Schedule> schedules = scheduleMap.get(doctor.getId());
-                    if (schedules != null && !schedules.isEmpty()) {
-                        description.append("예약 가능 시간:\n");
-                        for (Schedule sched : schedules) {
-                            description.append("• ")
-                                    .append(sched.getDayOfWeek()).append(" ")
-                                    .append(sched.getStartTime()).append(" ~ ")
-                                    .append(sched.getEndTime()).append("\n");
-                        }
-                    } else {
-                        description.append("예약 정보가 없습니다.");
-                    }
-
                     Map<String, Object> card = Map.of(
                             "title", name + " 선생님 (" + dept.getName() + ")",
-                            "description", description.toString().trim(),
+                            "description", "", // 예약 가능 시간 텍스트 제거
                             "thumbnail", Map.of(
                                     "imageUrl", doctor.getProfileImage() != null && !doctor.getProfileImage().isBlank()
                                             ? doctor.getProfileImage()
@@ -145,12 +248,16 @@ public class ChatController {
                                             "action", "message",
                                             "label", "예약하기",
                                             "messageText", name + " 선생님 예약하고 싶어요"
+                                    ),
+                                    Map.of(
+                                            "action", "message",
+                                            "label", "진료 가능 시간 보기",
+                                            "messageText", name + " 선생님 진료 가능 시간"
                                     )
                             )
                     );
                     cardItems.add(card);
                 }
-
                 Map<String, Object> response = Map.of(
                         "template", Map.of(
                                 "outputs", List.of(
@@ -164,7 +271,6 @@ public class ChatController {
                 return ResponseEntity.ok(response);
             }
         }
-
         if (!matchedDepartment && userMessage.matches(".*과.*")) {
             Map<String, Object> noDeptResponse = Map.of(
                     "template", Map.of(
@@ -178,33 +284,17 @@ public class ChatController {
             return ResponseEntity.ok(noDeptResponse);
         }
 
-        // 4. 의사 목록 전체 보기
+        // 6. 의사 목록 전체 보기
         if (userMessage.contains("추천") || userMessage.contains("의사 목록")) {
             List<Doctor> doctors = doctorService.findAll();
             Map<Long, List<Schedule>> scheduleMap = scheduleService.getAllGroupedByDoctor();
             List<Map<String, Object>> cardItems = new ArrayList<>();
-
             for (Doctor doctor : doctors) {
                 String name = doctor.getName();
                 String deptName = doctor.getDepartment().getName();
-                StringBuilder description = new StringBuilder();
-
-                List<Schedule> schedules = scheduleMap.get(doctor.getId());
-                if (schedules != null && !schedules.isEmpty()) {
-                    description.append("예약 가능 시간:\n");
-                    for (Schedule sched : schedules) {
-                        description.append("• ")
-                                .append(sched.getDayOfWeek()).append(" ")
-                                .append(sched.getStartTime()).append(" ~ ")
-                                .append(sched.getEndTime()).append("\n");
-                    }
-                } else {
-                    description.append("예약 정보가 없습니다.");
-                }
-
                 Map<String, Object> card = Map.of(
                         "title", name + " 선생님 (" + deptName + ")",
-                        "description", description.toString().trim(),
+                        "description", "", // 예약 가능 시간 텍스트 제거
                         "thumbnail", Map.of(
                                 "imageUrl", doctor.getProfileImage() != null && !doctor.getProfileImage().isBlank()
                                         ? doctor.getProfileImage()
@@ -215,12 +305,16 @@ public class ChatController {
                                         "action", "message",
                                         "label", "예약하기",
                                         "messageText", name + " 선생님 예약하고 싶어요"
+                                ),
+                                Map.of(
+                                        "action", "message",
+                                        "label", "진료 가능 시간 보기",
+                                        "messageText", name + " 선생님 진료 가능 시간"
                                 )
                         )
                 );
                 cardItems.add(card);
             }
-
             Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(
@@ -234,7 +328,7 @@ public class ChatController {
             return ResponseEntity.ok(response);
         }
 
-        // 5. 그 외는 GPT 응답
+        // 7. 그 외는 GPT 응답
         String gptReply = callGPT(userMessage);
         Map<String, Object> gptResponse = Map.of(
                 "template", Map.of(
@@ -260,15 +354,12 @@ public class ChatController {
         List<Department> departments = departmentService.findAll();
         List<Doctor> doctors = doctorService.findAll();
         Map<Long, List<Schedule>> doctorSchedules = scheduleService.getAllGroupedByDoctor();
-
         StringBuilder systemPrompt = new StringBuilder("너는 병원 상담 AI야. 아래 정보를 기반으로만 응답해.\n");
-
         for (Department dept : departments) {
             systemPrompt.append("진료과: ").append(dept.getName()).append("\n");
             for (Doctor doc : doctors.stream().filter(d -> d.getDepartment().getId().equals(dept.getId())).toList()) {
                 systemPrompt.append("- ").append(doc.getName()).append(" 선생님 (")
                         .append(dept.getName()).append(")\n");
-
                 List<Schedule> schedules = doctorSchedules.get(doc.getId());
                 if (schedules != null) {
                     for (Schedule sched : schedules) {
@@ -280,13 +371,11 @@ public class ChatController {
                 }
             }
         }
-
         WebClient client = WebClient.builder()
                 .baseUrl("https://openrouter.ai/api/v1/chat/completions")
                 .defaultHeader("Authorization", "Bearer " + openaiApiKey)
                 .defaultHeader("Content-Type", "application/json")
                 .build();
-
         String requestBody = """
                 {
                   "model": "mistralai/mistral-7b-instruct",
@@ -296,17 +385,14 @@ public class ChatController {
                   ]
                 }
                 """.formatted(systemPrompt.toString(), message);
-
         try {
             String response = client.post()
                     .bodyValue(requestBody)
                     .retrieve()
                     .bodyToMono(String.class)
                     .block();
-
             JsonNode jsonNode = objectMapper.readTree(response);
             return jsonNode.path("choices").get(0).path("message").path("content").asText();
-
         } catch (WebClientResponseException e) {
             return "OpenRouter 응답 에러: " + e.getStatusCode() + " - " + e.getResponseBodyAsString();
         } catch (Exception e) {

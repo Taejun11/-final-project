@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
     List<Schedule> findByDoctor(Doctor doctor);
+
+    List<Schedule> findByDoctorIdAndDayOfWeek(Long doctorId, String dayOfWeek);
 }

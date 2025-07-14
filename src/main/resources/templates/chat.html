@@ -22,7 +22,9 @@
       padding: 2.5rem;
       max-width: 900px;
     }
-
+body {
+  padding-top: 80px; /* 헤더 높이만큼 밀어줌 */
+}
     .page-header {
       text-align: center;
       margin-bottom: 2rem;
@@ -371,7 +373,7 @@
     chatbox.scrollTop = chatbox.scrollHeight;
 
     try {
-      const res = await fetch("https://0cd867685d13.ngrok-free.app/chat", {
+      const res = await fetch("https://7bbb07d3fcf5.ngrok-free.app/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -391,7 +393,7 @@
           botDiv.className = "chat-message chat-bot fade-in";
           botDiv.innerHTML = `
             <span class="chat-label"><i class="fas fa-robot me-2"></i>챗봇</span>
-            <div>${output.simpleText.text}</div>
+            <div>${output.simpleText.text.replace(/\n/g, '<br>')}</div>
           `;
           chatbox.appendChild(botDiv);
         } else if (output.carousel) {
@@ -415,11 +417,17 @@
                       <p class="card-text small text-muted">${card.description}</p>
                     </div>
                     <div class="text-end">
-                      ${card.buttons?.[0] ? `
-                        <button class="btn btn-outline-primary btn-sm" onclick="sendPredefined('${card.buttons[0].messageText}')">
-                          ${card.buttons[0].label}
-                        </button>
-                      ` : ""}
+                      ${
+                        card.buttons
+                          ? card.buttons.map(
+                              btn => `
+                                <button class="btn btn-outline-primary btn-sm me-1" onclick="sendPredefined('${btn.messageText}')">
+                                  ${btn.label}
+                                </button>
+                              `
+                            ).join('')
+                          : ""
+                      }
                     </div>
                   </div>
                 </div>
