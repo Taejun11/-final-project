@@ -64,6 +64,7 @@ public class SecurityConfig {
                                 "/departments/list",
                                 "/board/press_writeForm",
                                 "/guide/faqWrite",
+                                "/guide/faqUpdate",
                                 "/guide/qnaAnswer",
                                 "/guide/qnaAnswerDetail/**",
                                 "/volunteer/volunteerWrite"

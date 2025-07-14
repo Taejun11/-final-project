@@ -7,7 +7,6 @@ import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.service.FaQService;
 import THE_JEONG.Hospital.service.QnAAnswerService;
 import THE_JEONG.Hospital.service.QnAService;
-import THE_JEONG.Hospital.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -19,9 +18,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -32,19 +30,16 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.Principal;
 import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
 public class QnAController {
     private final QnAService qnaService;
-    private final FaQService faQService;
+    private final FaQService faqService;
     private final QnAAnswerService qnaAnswerService;
-//    private final UserService userService;
 
 //    FaQ 페이지 이동
     @GetMapping("/guide/faq")
@@ -57,12 +52,11 @@ public class QnAController {
 
 //        카테고리 필터링 기능
         if ("all".equals(category)){
-            faqPage = faQService.findAllPage(pageable);
+            faqPage = faqService.findAllPage(pageable);
         } else {
-            faqPage = faQService.findByCategory(category, pageable);
+            faqPage = faqService.findByCategory(category, pageable);
         }
 
-//        List<FaQ> faqList = faQService.findAllList();
         model.addAttribute("faqPage", faqPage);
         model.addAttribute("currentCategory", category);
         return "guide/faq";
@@ -77,9 +71,35 @@ public class QnAController {
 //    FaQ 작성
     @PostMapping("/guide/faqWrite")
     public String faqPost(@Valid @ModelAttribute FaQDto faqDto){
-        faQService.save(faqDto);
+        faqService.save(faqDto);
         return "redirect:/guide/faq";
     }
+//    FaQ 수정 페이지 이동
+    @GetMapping("/guide/faqUpdate/{id}")
+    public String faqUpdateForm(@PathVariable Integer id, Model model){
+        FaQ faq = faqService.findById(id);
+        FaQDto faqDto = faqService.convertDto(faq);
+        model.addAttribute("faqForm", faqDto);
+        return "guide/faqUpdate";
+    }
+//    FaQ 수정
+    @Secured("ROLE_ADMIN")
+    @PostMapping("/guide/faqUpdate/{id}")
+        public String faqUpdate(@PathVariable Integer id,
+                                @ModelAttribute("faqForm") FaQDto faqDto){
+            faqService.updateFaQ(faqDto, id);
+            return "redirect:/guide/faq";
+        }
+//    FaQ 삭제
+    @Secured("ROLE_ADMIN")
+    @PostMapping("/guide/faqDelete/{id}")
+        public String faqDelete(@PathVariable Integer id){
+            FaQ faq = faqService.findById(id);
+            if (faq != null){
+                faqService.deleteById(id);
+            }
+            return "redirect:/guide/faq";
+        }
 
 //    QnA 홈페이지 이동
     @GetMapping("/guide/consult")
@@ -185,15 +205,12 @@ public class QnAController {
         QnAAnswer qnaAnswer = qnaAnswerService.findByQnAId(qnaId);
         if (qnaAnswer != null){ //답변이 이미 존재할 경우
             QnAAnswerDto answerDto = new QnAAnswerDto(qnaAnswer);
-            model.addAttribute("qnaAnswer", answerDto);
-//            존재하는 답변 출력
+            model.addAttribute("qnaAnswer", answerDto); //존재하는 답변 출력
         } else { //답변이 존재하지 않을 경우
             QnAAnswerDto qnaAnswerDto = new QnAAnswerDto();
             qnaAnswerDto.setQnaId(qnaId);
-            model.addAttribute("qnaAnswerForm", qnaAnswerDto);
-//            답변 입력 폼 출력
+            model.addAttribute("qnaAnswerForm", qnaAnswerDto); //답변 입력 폼 출력
         }
-
 
         return "guide/qnaAnswerDetail";
     }

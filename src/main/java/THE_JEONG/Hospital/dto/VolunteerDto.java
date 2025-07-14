@@ -17,6 +17,8 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class VolunteerDto {
+    private Long volunteerId;
+
     @NotBlank(message = "제목을 입력해주세요.")
     private String title; //봉사활동 제목
     @NotBlank(message = "내용을 입력해주세요.")
@@ -48,6 +50,7 @@ public class VolunteerDto {
 
     public Volunteer createVolunteer(){
         return Volunteer.builder()
+                .volunteerId(this.volunteerId)
                 .title(this.title)
                 .content(this.content)
                 .applyStartTime(this.applyStartTime)
