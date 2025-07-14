@@ -80,8 +80,9 @@ public class DoctorController {
         DoctorDto dto = new DoctorDto();
         dto.setId(doctor.getId());
         dto.setName(doctor.getName());
-        dto.setDepartment(doctor.getDepartment().getName()); // ✅ name만
+        dto.setDepartment(doctor.getDepartment().getName());
         dto.setProfileImage(doctor.getProfileImage());
+        dto.setPosition(doctor.getPosition());
         dto.setDescription(doctor.getDescription());
         return dto;
     }
