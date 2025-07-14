@@ -41,7 +41,10 @@ public class NoticeController {
         this.noticeService = noticeService;
     }
 
-    private final String uploadDir = new File("src/main/resources/static/images/notice").getAbsolutePath();
+    private final String uploadDir = Paths.get("src", "main", "resources", "static", "images", "notice")
+            .toFile()
+            .getAbsolutePath();
+
 
 
     // 리스트 (모든 사용자 접근 허용)
@@ -90,18 +93,12 @@ public class NoticeController {
 
     @GetMapping("/notice/download/{fileName:.+}")
     public ResponseEntity<Resource> downloadFile(@PathVariable String fileName) throws IOException {
-        File file = new File(uploadDir, fileName);
-        if (!file.exists()) {
-            return ResponseEntity.notFound().build();
-        }
+        File file = new File("src/main/resources/static/images/notice", fileName);
+        if (!file.exists()) return ResponseEntity.notFound().build();
 
         Resource resource = new InputStreamResource(new FileInputStream(file));
-
         String encodedFilename = URLEncoder.encode(file.getName(), StandardCharsets.UTF_8)
                 .replaceAll("\\+", "%20");
-
-        log.info("요청 파일명: {}", fileName);
-        log.info("절대 경로: {}", file.getAbsolutePath());
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)

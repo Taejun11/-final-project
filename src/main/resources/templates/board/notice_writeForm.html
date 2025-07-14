@@ -17,21 +17,31 @@
             toolbar: 'undo redo | bold italic underline | alignleft aligncenter alignright | bullist numlist | image link | code table',
             branding: false,
             promotion: false,
-            images_upload_url: '/board/upload/image',
+            images_upload_url: '/upload/image',
             images_upload_handler: function (blobInfo, success, failure) {
                 const formData = new FormData();
-                formData.append('file', blobInfo.blob());
+                formData.append('file', blobInfo.blob(), blobInfo.filename());
 
-                fetch('/board/upload/image', {
+                return fetch('/upload/image', {
                     method: 'POST',
                     body: formData
                 })
-                .then(response => response.text())
-                .then(url => success(url))
-                .catch(error => failure(error.message));
+                .then(response => response.json())
+                .then(data => {
+                    console.log("서버 응답 데이터:", data); // 여기에 실제 응답 로그 출력
+            console.log("🟦 location:", data.location);
+            console.log("📘 타입:", typeof data.location);
+
+                    if (!data.location) throw new Error("서버 응답에 'location' 키 없음");
+
+                    success(data.location);  // ✅ 핵심 포인트
+                })
+                .catch(error => {
+                    alert('에디터 이미지 업로드 실패: ' + error.message);
+                    failure(error.message);
+                });
             },
             setup: function (editor) {
-                // 유효성 검사 (내용 입력 안 했을 때 알림 + 포커스 이동)
                 document.querySelector('form').addEventListener('submit', function (e) {
                     const content = tinymce.get('content').getContent({ format: 'text' }).trim();
                     if (!content) {
@@ -43,6 +53,7 @@
             }
         });
     </script>
+
 
     <style>
         .burgundy-btn {
