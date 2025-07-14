@@ -23,6 +23,10 @@ public class WebConfig implements WebMvcConfigurer {
         //volunteer 파일 경로 추가
         registry.addResourceHandler("/files/**")
                 .addResourceLocations("file:///C:/upload/volunteer/");
+
+        //volunteer 파일 경로 추가
+        registry.addResourceHandler("/notice/**")
+                .addResourceLocations("classpath:/static/images/notice/");
     }
 //    날짜 형식 지정
     @Override
