@@ -18,8 +18,8 @@
         tinymce.init({
             selector: '#content',
             language: 'ko_KR',
-            plugins: 'image code link lists table',
-            toolbar: 'undo redo | styles | bold italic underline | alignleft aligncenter alignright | bullist numlist | image link table code',
+            plugins: 'code link lists table',
+            toolbar: 'undo redo | styles | bold italic underline | alignleft aligncenter alignright | bullist numlist | link table code',
             images_upload_url: '/board/upload/image',
             automatic_uploads: true,
             file_picker_types: 'image',
@@ -44,7 +44,7 @@
 <form th:action="@{|/board/notice/edit/${notice.id}|}" method="post" enctype="multipart/form-data" th:object="${notice}">
     <div class="mb-3">
         <label for="category" class="form-label">카테고리</label>
-        <select th:field="*{category}" class="form-select" id="category" required>
+        <select th:field="*{category}" class="form-select" id="category" style="width: 240px;" required>
             <option value="" disabled>-- 선택하세요 --</option>
             <option value="일반공지">일반공지</option>
             <option value="이벤트">이벤트</option>
@@ -66,10 +66,12 @@
 
     <div class="mb-3">
         <label for="file" class="form-label">파일 첨부</label>
-        <input type="file" name="file" class="form-control">
+        <input type="file" name="files" class="form-control" multiple>
         <div th:if="${notice.filename}">
-            <p class="mt-2">현재 파일: <span th:text="${notice.filename}"></span></p>
-            <img th:src="@{'/images/notice/' + ${notice.filename}}" alt="첨부 이미지" style="max-width: 300px;">
+            <p class="mt-2">현재 파일명: <span th:text="${notice.filename}"></span></p>
+            <div th:each="fileName : ${#strings.arraySplit(notice.storedFilename, ',')}">
+                <img th:src="@{'/images/notice/' + ${fileName}}" alt="첨부 이미지" class="img-thumbnail mt-2 me-2" style="max-width: 200px;">
+            </div>
         </div>
     </div>
 
