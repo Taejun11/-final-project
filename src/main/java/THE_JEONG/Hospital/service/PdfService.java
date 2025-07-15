@@ -7,6 +7,7 @@ import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -18,8 +19,8 @@ public class PdfService {
         this.templateEngine = templateEngine;
     }
 
-    public byte[] generateDiagnosisPdf(String templateName, Map<String, Object> data) {
-        Context context = new Context();
+    public byte[] generateDiagnosisPdf(String templateName, Map<String, Object> data, Locale locale) {
+        Context context = new Context(locale);
         context.setVariables(data);
 
         String html = templateEngine.process(templateName, context);
@@ -38,5 +39,10 @@ public class PdfService {
         } catch (Exception e) {
             throw new RuntimeException("PDF 생성 중 오류", e);
         }
+    }
+
+    // 기존 시그니처도 유지 (호환성)
+    public byte[] generateDiagnosisPdf(String templateName, Map<String, Object> data) {
+        return generateDiagnosisPdf(templateName, data, Locale.KOREAN);
     }
 }

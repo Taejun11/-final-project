@@ -22,11 +22,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 @Controller
 @RequiredArgsConstructor
@@ -124,7 +126,9 @@ public class DiagnosisController {
 
     @GetMapping("/pdf/{reservationId}")
     public ResponseEntity<byte[]> downloadDiagnosisPdf(@PathVariable Long reservationId,
-                                                       Authentication authentication) {
+                                                      Authentication authentication,
+                                                      @RequestHeader(name = "Accept-Language", required = false) String acceptLanguage,
+                                                      @RequestParam(value = "lang", required = false) String lang) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -163,7 +167,25 @@ public class DiagnosisController {
                 "user", reservation.getUser()
         );
 
-        byte[] pdfBytes = pdfService.generateDiagnosisPdf("diagnosis/diagnosis_pdf", data);
+        Locale locale = Locale.KOREAN;
+        if (lang != null) {
+            if (lang.equalsIgnoreCase("en")) {
+                locale = Locale.ENGLISH;
+            } else if (lang.equalsIgnoreCase("ko")) {
+                locale = Locale.KOREAN;
+            }
+        } else if (acceptLanguage != null && !acceptLanguage.isBlank()) {
+            String firstLang = acceptLanguage.split(",")[0].toLowerCase();
+            if (firstLang.startsWith("en")) {
+                locale = Locale.ENGLISH;
+            } else if (firstLang.startsWith("ko")) {
+                locale = Locale.KOREAN;
+            } else {
+                locale = Locale.forLanguageTag(firstLang);
+            }
+        }
+
+        byte[] pdfBytes = pdfService.generateDiagnosisPdf("diagnosis/diagnosis_pdf", data, locale);
 
         String patientName = reservation.getUser().getName().replaceAll("\\s+", "");
         String fileName = URLEncoder.encode(patientName + "_진단서.pdf", StandardCharsets.UTF_8)

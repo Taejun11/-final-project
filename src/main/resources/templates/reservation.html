@@ -388,20 +388,32 @@
       });
     }
 
-    function render() {
-      document.getElementById('selectedDept').innerText = selected.dept || '-';
-      document.getElementById('selectedDoctor').innerText = selected.doctorName || '-';
-      document.getElementById('selectedDateTime').innerText =
-        selected.date && selected.time ? `${selected.date} ${selected.time}` : '-';
+  function render() {
+  console.log('render called, selected:', selected);
 
-      updateStepIndicators();
+  document.getElementById('selectedDept').innerText = selected.dept || '-';
+  document.getElementById('selectedDoctor').innerText = selected.doctorName || '-';
+  document.getElementById('selectedDateTime').innerText =
+    selected.date && selected.time ? `${selected.date} ${selected.time}` : '-';
 
-      if (!selected.dept) return renderDepartments();
-      if (!selected.doctorId) return renderDoctors();
-      if (!selected.date) return renderDateTime();
-      if (!selected.time) return;
-      renderConfirm();
-    }
+  updateStepIndicators();
+
+  if (!selected.dept) {
+    return renderDepartments();
+  }
+  if (!selected.doctorId) {
+    return renderDoctors();
+  }
+
+  // ✅ 날짜가 없거나, 날짜는 있지만 시간만 아직 없으면 → 시간 선택 UI 실행
+  if (!selected.date || (selected.date && !selected.time)) {
+    return renderDateTime();
+  }
+
+  // ✅ 날짜 + 시간 모두 선택된 경우 → 최종 예약 확인
+  renderConfirm();
+}
+
 
     function renderDepartments() {
       content.innerHTML = `
@@ -473,8 +485,8 @@
       selected.doctorImage = image;
       render();
     }
-function renderDateTime() {
-  // ✅ 날짜가 이미 파라미터로 넘어온 경우 → 시간만 선택 UI
+    function renderDateTime() {
+  // ✅ 날짜가 이미 URL 파라미터로 넘어온 경우 → 달력 생략하고 시간만 표시
   if (selected.date) {
     content.innerHTML = `
       <h5 class="section-title">
@@ -482,11 +494,11 @@ function renderDateTime() {
       </h5>
       <div id="timeSlots" class="row row-cols-3 g-3"></div>
     `;
-    loadTimeSlots(); // 바로 시간 슬롯만 로드
-    return;
+    loadTimeSlots(); // 바로 시간 슬롯 로드
+    return; // 더 이상 달력 로딩하지 않음
   }
 
-  // ✅ 날짜가 없을 경우 기존 달력 + 시간 UI
+  // ✅ 날짜가 없으면 기존처럼 달력 + 시간 선택 UI 렌더
   content.innerHTML = `
     <h5 class="section-title">
       <i class="fas fa-calendar-alt me-2"></i>예약 날짜 선택
@@ -506,16 +518,6 @@ function renderDateTime() {
         minDate: "today",
         dateFormat: "Y-m-d",
         disable: disabledDates,
-        onDayCreate: function(_, __, ___, dayElem) {
-          const kstDateObj = new Date(dayElem.dateObj.getTime() + 9 * 60 * 60 * 1000);
-          const date = kstDateObj.toISOString().split("T")[0];
-          if (disabledDates.includes(date)) {
-            dayElem.setAttribute("title", "의사 휴가입니다");
-            dayElem.style.backgroundColor = "#f8d7da";
-            dayElem.style.color = "#721c24";
-            dayElem.style.cursor = "not-allowed";
-          }
-        },
         onChange: function(selectedDates) {
           const jsDate = selectedDates[0];
           const localISODate = new Date(jsDate.getTime() - jsDate.getTimezoneOffset() * 60000)
@@ -526,6 +528,7 @@ function renderDateTime() {
       });
     });
 }
+
 
 
     function generateTimeSlots() {
@@ -549,6 +552,7 @@ function renderDateTime() {
     }
 
     function loadTimeSlots() {
+      console.log('loadTimeSlots called, doctorId:', selected.doctorId, 'date:', selected.date);
       const times = generateTimeSlots();
       fetch(`/reservation/doctor-availability?doctorId=${selected.doctorId}&date=${selected.date}`)
         .then(res => res.json())
@@ -593,6 +597,12 @@ function renderDateTime() {
             col.appendChild(btn);
             container.appendChild(col);
           });
+        })
+        .catch(error => {
+          console.error("Error fetching time slots:", error);
+          container.innerHTML = `<div class="col-12 text-center alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>시간 슬롯을 불러오지 못했습니다.
+          </div>`;
         });
     }
 
@@ -639,6 +649,7 @@ function renderDateTime() {
       selected.doctorName = document.getElementById('initialDoctorName')?.value || urlParams.get('doctorName') || '';
       selected.doctorImage = document.getElementById('initialDoctorImage')?.value || urlParams.get('doctorImage') || '';
       selected.date = urlParams.get('date') || '';
+      console.log('selected:', selected);
       render();
     });
 </script>
