@@ -13,4 +13,6 @@ public interface DisableScheduleRepository extends JpaRepository<DisableSchedule
     boolean existsByDoctorAndDate(Doctor doctor, LocalDate date);
 
     boolean existsByDoctorIdAndDate(Long doctorId, LocalDate date);
+
+    void deleteByDoctor(Doctor doctor);
 }

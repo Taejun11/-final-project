@@ -8,6 +8,7 @@ import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.repository.DepartmentRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
+import THE_JEONG.Hospital.repository.DisableScheduleRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,9 @@ public class DoctorService {
 
     @Autowired
     private DepartmentRepository departmentRepository;
+
+    @Autowired
+    private DisableScheduleRepository disableScheduleRepository;
 
     private final String uploadDir = "C:/upload/profile/";
 
@@ -90,8 +94,15 @@ public class DoctorService {
 
     @Transactional
     public void deleteDoctorById(Long id) {
-        userRepository.deleteByEmail(doctorRepository.findById(id).get().getEmail());
-        doctorRepository.deleteById(id);
+        Doctor doctor = doctorRepository.findById(id).orElse(null);
+        if (doctor != null) {
+            // 1. 휴가일(DisableSchedule) 삭제
+            disableScheduleRepository.deleteByDoctor(doctor);
+            // 2. User 삭제
+            userRepository.deleteByEmail(doctor.getEmail());
+            // 3. Doctor 삭제
+            doctorRepository.deleteById(id);
+        }
     }
     public List<Doctor> findAll() {
         return doctorRepository.findAll();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>진단서</title>
+  <title th:text="#{medical.certificate.title}">진단서</title>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
   <style>
     body {
@@ -97,75 +97,75 @@
 
 <div class="container">
   <div class="header">
-    <h1>진 단 서</h1>
+    <h1 th:text="#{medical.certificate.header}">진 단 서</h1>
   </div>
 
   <form action="/doctors/submitMedicalCertificate" method="POST">
     <input type="hidden" name="reservationId" th:value="${reservation.id}">
 
     <!-- 안내 메시지 -->
-    <div class="alert-info" th:if="${diagnosis == null}">
+    <div class="alert-info" th:if="${diagnosis == null}" th:text="#{medical.certificate.alert.empty}">
       아직 작성되지 않은 진단서입니다. 아래 항목을 모두 입력한 뒤 제출해 주세요.
     </div>
-    <div class="alert-info" th:if="${diagnosis != null}">
+    <div class="alert-info" th:if="${diagnosis != null}" th:text="#{medical.certificate.alert.exist}">
       이 예약에 작성된 진단서가 있습니다. 내용을 수정할 수 있습니다.
     </div>
 
     <!-- 환자 정보 -->
-    <div class="section-title">1. 환자 정보</div>
+    <div class="section-title" th:text="#{medical.certificate.section.patient}">1. 환자 정보</div>
     <div class="form-row">
-      <label>환자 성명</label>
+      <label th:text="#{medical.certificate.patient.name}">환자 성명</label>
       <input type="text" th:value="${user.name}" readonly>
     </div>
     <div class="form-group">
       <div class="input-half">
-        <label>성별</label>
-        <input type="text" th:value="${user.gender == 'M' ? '남성' : '여성'}" readonly>
+        <label th:text="#{medical.certificate.patient.gender}">성별</label>
+        <input type="text" th:value="${user.gender == 'M' ? #messages.msg('medical.certificate.patient.gender.male') : #messages.msg('medical.certificate.patient.gender.female')}" readonly>
       </div>
       <div class="input-half">
-        <label>생년월일</label>
+        <label th:text="#{medical.certificate.patient.birth}">생년월일</label>
         <input type="text" th:value="${user.birthDate}" readonly>
       </div>
     </div>
     <div class="form-row">
-      <label>주소</label>
+      <label th:text="#{medical.certificate.patient.address}">주소</label>
       <input type="text" th:value="${user.address}" readonly>
     </div>
     <div class="form-row">
-      <label>전화번호</label>
+      <label th:text="#{medical.certificate.patient.phone}">전화번호</label>
       <input type="text" th:value="${user.phone}" readonly>
     </div>
 
     <!-- 진단 정보 -->
-    <div class="section-title">2. 진단 정보</div>
+    <div class="section-title" th:text="#{medical.certificate.section.diagnosis}">2. 진단 정보</div>
     <div class="form-row">
-      <label>진단명</label>
-      <textarea name="diagnosis" placeholder="진단명을 입력하세요." th:text="${diagnosis?.diagnosis}" required></textarea>
+      <label th:text="#{medical.certificate.diagnosis}">진단명</label>
+      <textarea name="diagnosis" th:placeholder="#{medical.certificate.diagnosis.placeholder}" th:text="${diagnosis?.diagnosis}" required></textarea>
     </div>
 
     <!-- 치료 정보 -->
-    <div class="section-title">3. 치료 내용</div>
+    <div class="section-title" th:text="#{medical.certificate.section.treatment}">3. 치료 내용</div>
     <div class="form-row">
-      <label>치료 방법</label>
-      <textarea name="treatment" placeholder="치료 방법을 입력하세요." th:text="${diagnosis?.treatment}" required></textarea>
+      <label th:text="#{medical.certificate.treatment}">치료 방법</label>
+      <textarea name="treatment" th:placeholder="#{medical.certificate.treatment.placeholder}" th:text="${diagnosis?.treatment}" required></textarea>
     </div>
     <div class="form-row">
-      <label>치료 기간</label>
-      <input type="text" name="treatmentPeriod" placeholder="예: 2025.07.01 ~ 2025.07.07" th:value="${diagnosis?.treatmentPeriod}" required>
+      <label th:text="#{medical.certificate.treatment.period}">치료 기간</label>
+      <input type="text" name="treatmentPeriod" th:placeholder="#{medical.certificate.treatment.period.placeholder}" th:value="${diagnosis?.treatmentPeriod}" required>
     </div>
 
     <!-- 진단 기간 -->
-    <div class="section-title">4. 진단 기간</div>
+    <div class="section-title" th:text="#{medical.certificate.section.diagnosis.period}">4. 진단 기간</div>
     <div class="form-row">
-      <label>진단 기간</label>
+      <label th:text="#{medical.certificate.diagnosis.period}">진단 기간</label>
       <input type="date" name="diagnosisPeriod" th:value="${diagnosis?.diagnosisPeriod}" required>
     </div>
 
     <!-- 의사 소견 -->
-    <div class="section-title">5. 의사의 소견</div>
+    <div class="section-title" th:text="#{medical.certificate.section.opinion}">5. 의사의 소견</div>
     <div class="form-row">
-      <label>의사의 소견</label>
-      <textarea name="doctorOpinion" placeholder="의사의 소견을 입력하세요." th:text="${diagnosis?.doctorOpinion}" required></textarea>
+      <label th:text="#{medical.certificate.opinion}">의사의 소견</label>
+      <textarea name="doctorOpinion" th:placeholder="#{medical.certificate.opinion.placeholder}" th:text="${diagnosis?.doctorOpinion}" required></textarea>
     </div>
 
     <!-- 버튼 그룹 -->
@@ -173,28 +173,30 @@
       <button type="submit" class="btn btn-primary"
               name="state"
               value="I"
-              th:text="${diagnosis == null ? '작성하기' : '수정하기'}"
-              onclick="return confirm('정말 진단서를 제출하시겠습니까?');"></button>
+              th:text="${diagnosis == null ? #messages.msg('medical.certificate.button.write') : #messages.msg('medical.certificate.button.edit')}"
+              onclick="return confirm([[#{medical.certificate.confirm.submit}]]);"></button>
 
       <button type="submit" class="btn btn-danger"
               name="state"
               value="C"
-              onclick="return confirm('정말 예약을 취소하시겠습니까?');">예약 취소</button>
+              onclick="return confirm([[#{medical.certificate.confirm.cancel}]]);"
+              th:text="#{medical.certificate.button.cancel}">예약 취소</button>
 
       <button type="submit" class="btn btn-success"
               name="state"
               value="D"
               th:if="${reservation.state.name() != 'R'}"
-              onclick="return confirm('정말 진료를 완료 처리하시겠습니까?');">진료 완료</button>
+              onclick="return confirm([[#{medical.certificate.confirm.done}]]);"
+              th:text="#{medical.certificate.button.done}">진료 완료</button>
     </div>
 
     <!-- 완료 상태 메시지 -->
     <div th:if="${reservation.state.name() == 'D'}" class="text-center mt-4">
-      <p class="text-success fw-bold">이 진료는 이미 완료되었습니다.</p>
+      <p class="text-success fw-bold" th:text="#{medical.certificate.state.done}">이 진료는 이미 완료되었습니다.</p>
     </div>
 
     <div th:if="${reservation.state.name() == 'C'}" class="text-center mt-4">
-      <p class="text-danger fw-bold">이 예약은 취소된 상태입니다. 진단서를 작성하거나 수정할 수 없습니다.</p>
+      <p class="text-danger fw-bold" th:text="#{medical.certificate.state.cancel}">이 예약은 취소된 상태입니다. 진단서를 작성하거나 수정할 수 없습니다.</p>
     </div>
   </form>
 </div>

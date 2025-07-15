@@ -17,6 +17,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.context.MessageSource;
+import org.springframework.web.servlet.LocaleResolver;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -35,6 +38,8 @@ public class DoctorController {
     private final DisableScheduleRepository disableScheduleRepository;
     private final DoctorReservationRepository doctorReservationRepository;
     private final DiagnosisRepository diagnosisRepository;
+    private final MessageSource messageSource;
+    private final LocaleResolver localeResolver;
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
@@ -194,7 +199,7 @@ public class DoctorController {
     }
 
     @GetMapping("/reservationDisability")
-    public String showDisabilityForm(Authentication authentication, Model model) {
+    public String showDisabilityForm(Authentication authentication, Model model, HttpServletRequest request) {
         if (authentication == null) return "redirect:/login";
 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
@@ -207,8 +212,14 @@ public class DoctorController {
                 .map(s -> s.getDate().toString())
                 .toList();
 
+        // 다국어 메시지 내려주기
+        var locale = localeResolver.resolveLocale(request);
+        String msgSelectDate = messageSource.getMessage("doctors.reservationDisability.selectDate", null, locale);
+        String msgAlreadyDisabled = messageSource.getMessage("doctors.reservationDisability.alreadyDisabled", null, locale);
         model.addAttribute("disableDates", disableDates);
         model.addAttribute("doctor", doctor);
+        model.addAttribute("msgSelectDate", msgSelectDate);
+        model.addAttribute("msgAlreadyDisabled", msgAlreadyDisabled);
         return "doctors/reservation_disability";
     }
 

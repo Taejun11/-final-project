@@ -62,30 +62,30 @@
 </head>
 <body>
 
-  <h1>진단서</h1>
+  <h1 th:text="#{diagnosis.pdf.title}">진단서</h1>
 
   <!-- 1. 환자 정보 -->
   <div class="section">
-    <div class="section-title">1. 환자 정보</div>
+    <div class="section-title" th:text="#{diagnosis.pdf.section.patient}">1. 환자 정보</div>
     <table class="info-table">
       <tr>
-        <td class="label">이름</td>
+        <td class="label" th:text="#{diagnosis.pdf.patient.name}">이름</td>
         <td th:text="${user.name}"></td>
       </tr>
       <tr>
-        <td class="label">성별</td>
-        <td th:text="${user.gender == 'M' ? '남성' : '여성'}"></td>
+        <td class="label" th:text="#{diagnosis.pdf.patient.gender}">성별</td>
+        <td th:text="${user.gender == 'M' ? #messages.msg('diagnosis.pdf.patient.gender.male') : #messages.msg('diagnosis.pdf.patient.gender.female')}"></td>
       </tr>
       <tr>
-        <td class="label">생년월일</td>
+        <td class="label" th:text="#{diagnosis.pdf.patient.birth}">생년월일</td>
         <td th:text="${#temporals.format(user.birthDate, 'yyyy-MM-dd')}"></td>
       </tr>
       <tr>
-        <td class="label">주소</td>
+        <td class="label" th:text="#{diagnosis.pdf.patient.address}">주소</td>
         <td th:text="${user.address}"></td>
       </tr>
       <tr>
-        <td class="label">전화번호</td>
+        <td class="label" th:text="#{diagnosis.pdf.patient.phone}">전화번호</td>
         <td th:text="${user.phone}"></td>
       </tr>
     </table>
@@ -93,27 +93,27 @@
 
   <!-- 2. 진단 정보 -->
   <div class="section">
-    <div class="section-title">2. 진단 내용</div>
+    <div class="section-title" th:text="#{diagnosis.pdf.section.diagnosis}">2. 진단 내용</div>
 
     <table class="info-table">
       <tr>
-        <td class="label">진단명</td>
+        <td class="label" th:text="#{diagnosis.pdf.diagnosis}">진단명</td>
         <td><div class="value-box" th:text="${diagnosis.diagnosis}"></div></td>
       </tr>
       <tr>
-        <td class="label">치료 방법</td>
+        <td class="label" th:text="#{diagnosis.pdf.treatment}">치료 방법</td>
         <td><div class="value-box" th:text="${diagnosis.treatment}"></div></td>
       </tr>
       <tr>
-        <td class="label">치료 기간</td>
+        <td class="label" th:text="#{diagnosis.pdf.treatment.period}">치료 기간</td>
         <td th:text="${diagnosis.treatmentPeriod}"></td>
       </tr>
       <tr>
-        <td class="label">진단 기간</td>
+        <td class="label" th:text="#{diagnosis.pdf.diagnosis.period}">진단 기간</td>
         <td th:text="${diagnosis.diagnosisPeriod}"></td>
       </tr>
       <tr>
-        <td class="label">의사의 소견</td>
+        <td class="label" th:text="#{diagnosis.pdf.opinion}">의사의 소견</td>
         <td><div class="value-box" th:text="${diagnosis.doctorOpinion}"></div></td>
       </tr>
     </table>
