@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class HomeController {
@@ -17,7 +18,7 @@ public class HomeController {
     private UserRepository userRepository;
 
     @GetMapping("/")
-    public String home(Model model, @AuthenticationPrincipal UserDetails userDetails) {
+    public String home(Model model, @AuthenticationPrincipal UserDetails userDetails, HttpSession session) {
         if (userDetails != null) {
             String email = userDetails.getUsername(); // 기본적으로 email이 username이라 가정
             User user = userRepository.findByEmail(email);
@@ -29,13 +30,16 @@ public class HomeController {
 
                 model.addAttribute("showChangeInfoPopup", true);
             }
+            
+            // 현재 사용자 정보를 모델에 추가
+            model.addAttribute("currentUser", user);
         }
 
         return "index";
     }
     // ✅ 추가된 챗봇 페이지 라우팅
     @GetMapping("/chat")
-    public String chatPage() {
+    public String chatPage(@AuthenticationPrincipal UserDetails userDetails, HttpSession session) {
         return "chat"; // => templates/chat.html 렌더링
     }
 }

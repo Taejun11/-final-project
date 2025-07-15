@@ -9,12 +9,24 @@ import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.*;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import THE_JEONG.Hospital.repository.UserRepository;
+import THE_JEONG.Hospital.entity.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
+
+    @Autowired
+    private UserRepository userRepository;
 
     // ✅ 정적 이미지 리소스 매핑
     @Override
@@ -61,5 +73,40 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
+        registry.addInterceptor(new SocialSignupInterceptor(userRepository))
+                .addPathPatterns("/**")
+                .excludePathPatterns(
+                    "/social_signup/**", "/logout", "/login", "/css/**", "/js/**", "/images/**", "/error"
+                );
+    }
+
+    // 소셜 로그인 추가 정보 미입력 사용자 리다이렉트 Interceptor
+    public static class SocialSignupInterceptor implements HandlerInterceptor {
+        private final UserRepository userRepository;
+        public SocialSignupInterceptor(UserRepository userRepository) {
+            this.userRepository = userRepository;
+        }
+        @Override
+        public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+            String uri = request.getRequestURI();
+            if (uri.startsWith("/social_signup") || uri.startsWith("/logout") || uri.startsWith("/login") || uri.startsWith("/css") || uri.startsWith("/js") || uri.startsWith("/images")) {
+                return true;
+            }
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
+                String email = authentication.getName();
+                User user = userRepository.findByEmail(email);
+                if (user != null && user.getProvider() != null && !user.getProvider().isEmpty() &&
+                    (user.getAddress() == null || user.getAddress().isBlank() ||
+                     user.getGender() == null || user.getGender().isBlank() ||
+                     user.getBirthDate() == null)) {
+                    HttpSession session = request.getSession();
+                    session.setAttribute("oauthUser", user);
+                    response.sendRedirect("/social_signup");
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 }
