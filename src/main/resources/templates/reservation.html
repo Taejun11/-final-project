@@ -473,54 +473,70 @@
       selected.doctorImage = image;
       render();
     }
+function renderDateTime() {
+  // ✅ 날짜가 이미 파라미터로 넘어온 경우 → 시간만 선택 UI
+  if (selected.date) {
+    content.innerHTML = `
+      <h5 class="section-title">
+        <i class="fas fa-clock me-2"></i>${selected.date} 예약 시간 선택
+      </h5>
+      <div id="timeSlots" class="row row-cols-3 g-3"></div>
+    `;
+    loadTimeSlots(); // 바로 시간 슬롯만 로드
+    return;
+  }
 
-    function renderDateTime() {
-      content.innerHTML = `
-        <h5 class="section-title">
-          <i class="fas fa-calendar-alt me-2"></i>예약 날짜 선택
-        </h5>
-        <input type="text" id="datePicker" class="form-control mb-4" placeholder="날짜를 선택해주세요" style="border-radius: 8px; border: 2px solid #e9ecef; padding: 0.75rem;">
-        <h5 class="section-title">
-          <i class="fas fa-clock me-2"></i>시간 선택
-        </h5>
-        <div id="timeSlots" class="row row-cols-3 g-3"></div>
-      `;
+  // ✅ 날짜가 없을 경우 기존 달력 + 시간 UI
+  content.innerHTML = `
+    <h5 class="section-title">
+      <i class="fas fa-calendar-alt me-2"></i>예약 날짜 선택
+    </h5>
+    <input type="text" id="datePicker" class="form-control mb-4" placeholder="날짜를 선택해주세요" style="border-radius: 8px; border: 2px solid #e9ecef; padding: 0.75rem;">
+    <h5 class="section-title">
+      <i class="fas fa-clock me-2"></i>시간 선택
+    </h5>
+    <div id="timeSlots" class="row row-cols-3 g-3"></div>
+  `;
 
-      fetch(`/doctors/${selected.doctorId}/disable-dates`)
-        .then(res => res.json())
-        .then(disabledDates => {
-          flatpickr("#datePicker", {
-            locale: "ko",
-            minDate: "today",
-            dateFormat: "Y-m-d",
-            disable: disabledDates,
-            onDayCreate: function(_, __, ___, dayElem) {
-              const kstDateObj = new Date(dayElem.dateObj.getTime() + 9 * 60 * 60 * 1000);
-              const date = kstDateObj.toISOString().split("T")[0];
-              if (disabledDates.includes(date)) {
-                dayElem.setAttribute("title", "의사 휴가입니다");
-                dayElem.style.backgroundColor = "#f8d7da";
-                dayElem.style.color = "#721c24";
-                dayElem.style.cursor = "not-allowed";
-              }
-            },
-            onChange: function(selectedDates) {
-              const jsDate = selectedDates[0];
-              const localISODate = new Date(jsDate.getTime() - jsDate.getTimezoneOffset() * 60000)
-                .toISOString().split("T")[0];
-              selected.date = localISODate;
-              loadTimeSlots();
-            }
-          });
-        });
-    }
+  fetch(`/doctors/${selected.doctorId}/disable-dates`)
+    .then(res => res.json())
+    .then(disabledDates => {
+      const fp = flatpickr("#datePicker", {
+        locale: "ko",
+        minDate: "today",
+        dateFormat: "Y-m-d",
+        disable: disabledDates,
+        onDayCreate: function(_, __, ___, dayElem) {
+          const kstDateObj = new Date(dayElem.dateObj.getTime() + 9 * 60 * 60 * 1000);
+          const date = kstDateObj.toISOString().split("T")[0];
+          if (disabledDates.includes(date)) {
+            dayElem.setAttribute("title", "의사 휴가입니다");
+            dayElem.style.backgroundColor = "#f8d7da";
+            dayElem.style.color = "#721c24";
+            dayElem.style.cursor = "not-allowed";
+          }
+        },
+        onChange: function(selectedDates) {
+          const jsDate = selectedDates[0];
+          const localISODate = new Date(jsDate.getTime() - jsDate.getTimezoneOffset() * 60000)
+            .toISOString().split("T")[0];
+          selected.date = localISODate;
+          loadTimeSlots();
+        }
+      });
+    });
+}
+
 
     function generateTimeSlots() {
       const slots = [];
-      for (let hour = 10; hour <= 18; hour++) {
+      for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
+          // 점심시간(12:00~13:59) 제외
+          if (hour === 12 || hour === 13) continue;
+          // 오전/오후 진료시간만 생성
           if (
-            (hour >= 10 && hour < 12) ||  // 오전 10:00~11:30
+            (hour >= 9 && hour < 12) ||  // 오전 09:00~11:30
             (hour >= 14 && hour < 18) || (hour === 18 && minute === 0) // 오후 14:00~18:00
           ) {
             const hh = String(hour).padStart(2, '0');
@@ -617,10 +633,12 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      selected.dept = document.getElementById('initialDept')?.value || '';
-      selected.doctorId = document.getElementById('initialDoctorId')?.value || '';
-      selected.doctorName = document.getElementById('initialDoctorName')?.value || '';
-      selected.doctorImage = document.getElementById('initialDoctorImage')?.value || '';
+      const urlParams = new URLSearchParams(window.location.search);
+      selected.dept = document.getElementById('initialDept')?.value || urlParams.get('dept') || '';
+      selected.doctorId = document.getElementById('initialDoctorId')?.value || urlParams.get('doctorId') || '';
+      selected.doctorName = document.getElementById('initialDoctorName')?.value || urlParams.get('doctorName') || '';
+      selected.doctorImage = document.getElementById('initialDoctorImage')?.value || urlParams.get('doctorImage') || '';
+      selected.date = urlParams.get('date') || '';
       render();
     });
 </script>
