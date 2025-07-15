@@ -15,4 +15,6 @@ public interface QnARepository extends JpaRepository<QnA, Integer> {
     List<QnA> findByQnaCategoryOrderByQnaIdDesc(String qnaCategory); // 카테고리 + 최신순
 //    내 qna를 리스트로 반환하는 부분 (user 엔티티 자체로 찾는 부분)
     List<QnA> findAllByUserOrderByQnaIdDesc(User user);
+    
+    void deleteByUser(User user);
 }

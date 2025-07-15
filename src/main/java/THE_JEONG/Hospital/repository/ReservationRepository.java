@@ -32,4 +32,5 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<String> findTimeByDoctorIdAndDate(@org.springframework.data.repository.query.Param("doctorId") Long doctorId,
                                            @org.springframework.data.repository.query.Param("date") LocalDate date);
 
+    void deleteByUser(User user);
 }

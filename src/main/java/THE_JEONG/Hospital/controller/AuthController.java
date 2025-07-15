@@ -3,7 +3,12 @@ package THE_JEONG.Hospital.controller;
 import THE_JEONG.Hospital.constant.Role;
 import THE_JEONG.Hospital.dto.UserDto;
 import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.repository.DiagnosisRepository;
+import THE_JEONG.Hospital.repository.QnAAnswerRepository;
+import THE_JEONG.Hospital.repository.QnARepository;
+import THE_JEONG.Hospital.repository.ReservationRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
+import THE_JEONG.Hospital.repository.VolunteerRepository;
 import THE_JEONG.Hospital.service.EmailService;
 import THE_JEONG.Hospital.service.UserService;
 import jakarta.servlet.http.HttpSession;
@@ -14,6 +19,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -31,6 +37,11 @@ public class AuthController {
     private final EmailService emailService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final DiagnosisRepository diagnosisRepository;
+    private final ReservationRepository reservationRepository;
+    private final QnARepository qnaRepository;
+    private final QnAAnswerRepository qnaAnswerRepository;
+    private final VolunteerRepository volunteerRepository;
 
     @GetMapping("/login")
     public String loginPage(Authentication authentication) {
@@ -313,5 +324,76 @@ public class AuthController {
         // 소셜 계정 여부
 
         return "mypage";  // mypage.html로 이동
+    }
+
+    @GetMapping("/withdraw")
+    public String withdrawPage(Authentication authentication, Model model) {
+        if (authentication == null) return "redirect:/login";
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email);
+        
+        model.addAttribute("user", user);
+        return "withdraw";
+    }
+
+    @PostMapping("/withdraw")
+    @Transactional
+    public String withdraw(@RequestParam(required = false) String password,
+                          Authentication authentication,
+                          Model model,
+                          RedirectAttributes redirectAttributes) {
+        
+        if (authentication == null) {
+            return "redirect:/login";
+        }
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email);
+
+        // 소셜 로그인 계정인지 확인
+        if (user.getProvider() != null && !user.getProvider().isEmpty()) {
+                    // 소셜 로그인 계정은 비밀번호 확인 없이 탈퇴 처리
+        deleteUserData(user);
+        userRepository.delete(user);
+        redirectAttributes.addFlashAttribute("message", "회원 탈퇴가 완료되었습니다.");
+        return "redirect:/logout";
+        }
+
+        // 일반 계정인 경우 비밀번호 확인
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            model.addAttribute("error", "비밀번호가 일치하지 않습니다.");
+            model.addAttribute("user", user);
+            return "withdraw";
+        }
+
+        // 회원 탈퇴 처리
+        deleteUserData(user);
+        userRepository.delete(user);
+        redirectAttributes.addFlashAttribute("message", "회원 탈퇴가 완료되었습니다.");
+        
+        return "redirect:/logout";
+    }
+
+    // 사용자 관련 데이터 삭제 메서드
+    @Transactional
+    private void deleteUserData(User user) {
+        // 1. 진단서 삭제
+        diagnosisRepository.deleteByUser(user);
+        
+        // 2. 예약 삭제
+        reservationRepository.deleteByUser(user);
+        
+        // 3. QnA 관련 데이터 삭제 (QnAAnswer 먼저 삭제)
+        qnaRepository.findAllByUserOrderByQnaIdDesc(user).forEach(qna -> {
+            qnaAnswerRepository.deleteByQna(qna);
+        });
+        qnaRepository.deleteByUser(user);
+        
+        // 4. 봉사활동 신청 관계 삭제 (ManyToMany 관계)
+        volunteerRepository.findAllByApplicantsContaining(user).forEach(volunteer -> {
+            volunteer.getApplicants().remove(user);
+            volunteerRepository.save(volunteer);
+        });
     }
 }

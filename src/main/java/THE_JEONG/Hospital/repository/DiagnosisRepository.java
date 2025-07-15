@@ -24,4 +24,5 @@ public interface DiagnosisRepository extends JpaRepository<Diagnosis,Long> {
 """)
     Page<Diagnosis> searchByPatientNameAndReservationStateD(@Param("name") String name, Pageable pageable);
 
+    void deleteByUser(User user);
 }

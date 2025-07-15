@@ -2,12 +2,9 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>회원가입 - 더조은 병원</title>
+    <title th:text="#{signup.title}">회원가입 - 더조은 병원</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -384,8 +381,8 @@
 
 <div class="signup-container">
     <div class="signup-header">
-        <h3><i class="bi bi-person-plus-fill text-primary me-2"></i>회원가입</h3>
-        <p>더조은 병원의 회원이 되어 편리한 서비스를 이용하세요</p>
+        <h3><i class="bi bi-person-plus-fill text-primary me-2"></i><span th:text="#{signup}">회원가입</span></h3>
+        <p th:text="#{signup.guide}">더조은 병원의 회원이 되어 편리한 서비스를 이용하세요</p>
     </div>
 
     <!-- 진행률 표시 -->
@@ -403,20 +400,20 @@
         <!-- 이름 -->
         <div class="mb-4">
             <label class="form-label required">
-                <i class="bi bi-person me-2"></i>이름
+                <i class="bi bi-person me-2"></i><span th:text="#{name}">이름</span>
             </label>
-            <input type="text" name="name" class="form-control" placeholder="실명을 입력해주세요" required>
+            <input type="text" name="name" class="form-control" th:placeholder="#{name.real.placeholder}" placeholder="실명을 입력해주세요" required>
         </div>
 
         <!-- 이메일 -->
         <div class="mb-4">
             <label class="form-label required">
-                <i class="bi bi-envelope me-2"></i>이메일
+                <i class="bi bi-envelope me-2"></i><span th:text="#{email}">이메일</span>
             </label>
             <div class="input-group">
-                <input type="email" id="email" name="email" class="form-control" th:value="${userDto.email}" placeholder="example@email.com" required>
+                <input type="email" id="email" name="email" class="form-control" th:value="${userDto.email}" th:placeholder="#{email.placeholder}" placeholder="example@email.com" required>
                 <button type="button" class="btn btn-outline-secondary" onclick="checkEmail()">
-                    <i class="bi bi-check-circle me-1"></i>중복확인
+                    <i class="bi bi-check-circle me-1"></i><span th:text="#{email.duplicate.check}">중복확인</span>
                 </button>
             </div>
             <div id="emailCheckResult" class="form-text"></div>
@@ -425,44 +422,44 @@
         <!-- 주소 (다음 API) -->
         <div class="address-section">
             <label class="form-label required">
-                <i class="bi bi-geo-alt me-2"></i>주소
+                <i class="bi bi-geo-alt me-2"></i><span th:text="#{address}">주소</span>
             </label>
             <div class="input-group mb-3">
-                <input type="text" id="postcode" class="form-control" placeholder="우편번호" readonly>
+                <input type="text" id="postcode" class="form-control" th:placeholder="#{postcode.placeholder}" placeholder="우편번호" readonly>
                 <button type="button" class="btn btn-outline-secondary" onclick="execDaumPostcode()">
-                    <i class="bi bi-search me-1"></i>우편번호 찾기
+                    <i class="bi bi-search me-1"></i><span th:text="#{postcode.search}">우편번호 찾기</span>
                 </button>
             </div>
-            <input type="text" id="roadAddress" class="form-control mb-3" placeholder="도로명주소" readonly>
-            <input type="text" id="detailAddress" class="form-control mb-3" placeholder="상세주소">
-            <input type="text" id="extraAddress" class="form-control mb-2" placeholder="참고항목" readonly>
+            <input type="text" id="roadAddress" class="form-control mb-3" th:placeholder="#{roadaddress.placeholder}" placeholder="도로명주소" readonly>
+            <input type="text" id="detailAddress" class="form-control mb-3" th:placeholder="#{detailaddress.placeholder}" placeholder="상세주소">
+            <input type="text" id="extraAddress" class="form-control mb-2" th:placeholder="#{extraaddress.placeholder}" placeholder="참고항목" readonly>
             <span id="guide" style="display:none;"></span>
         </div>
 
         <!-- 전화번호 -->
         <div class="mb-4">
             <label class="form-label required">
-                <i class="bi bi-telephone me-2"></i>전화번호
+                <i class="bi bi-telephone me-2"></i><span th:text="#{phone}">전화번호</span>
             </label>
             <div class="phone-inputs">
-                <input type="text" id="phone1" class="form-control only-number" maxlength="3" placeholder="010" required>
-                <input type="text" id="phone2" class="form-control only-number" maxlength="4" placeholder="1234" required>
-                <input type="text" id="phone3" class="form-control only-number" maxlength="4" placeholder="5678" required>
+                <input type="text" id="phone1" class="form-control only-number" maxlength="3" th:placeholder="#{phone1.placeholder}" placeholder="010" required>
+                <input type="text" id="phone2" class="form-control only-number" maxlength="4" th:placeholder="#{phone2.placeholder}" placeholder="1234" required>
+                <input type="text" id="phone3" class="form-control only-number" maxlength="4" th:placeholder="#{phone3.placeholder}" placeholder="5678" required>
             </div>
         </div>
 
         <!-- 비밀번호 -->
         <div class="mb-4">
             <label class="form-label required">
-                <i class="bi bi-lock me-2"></i>비밀번호
+                <i class="bi bi-lock me-2"></i><span th:text="#{password}">비밀번호</span>
             </label>
-            <input type="password" name="password" class="form-control" placeholder="4자 이상 영문, 숫자, 특수문자 조합" required>
+            <input type="password" name="password" class="form-control" th:placeholder="#{password.rule.placeholder}" placeholder="4자 이상 영문, 숫자, 특수문자 조합" required>
         </div>
 
         <!-- 생년월일 -->
         <div class="mb-4">
             <label class="form-label required">
-                <i class="bi bi-calendar me-2"></i>생년월일
+                <i class="bi bi-calendar me-2"></i><span th:text="#{birthdate}">생년월일</span>
             </label>
             <input type="date" name="birthDate" class="form-control" id="birthDate" required>
         </div>
@@ -470,16 +467,16 @@
         <!-- 성별 -->
         <div class="mb-4">
             <label class="form-label required">
-                <i class="bi bi-gender-ambiguous me-2"></i>성별
+                <i class="bi bi-gender-ambiguous me-2"></i><span th:text="#{gender}">성별</span>
             </label>
             <div class="gender-options">
                 <label class="gender-option" onclick="selectGender('M')">
                     <input type="radio" name="gender" value="M" required>
-                    <i class="bi bi-gender-male me-2"></i>남성
+                    <i class="bi bi-gender-male me-2"></i><span th:text="#{gender.male}">남성</span>
                 </label>
                 <label class="gender-option" onclick="selectGender('F')">
                     <input type="radio" name="gender" value="F" required>
-                    <i class="bi bi-gender-female me-2"></i>여성
+                    <i class="bi bi-gender-female me-2"></i><span th:text="#{gender.female}">여성</span>
                 </label>
             </div>
         </div>
@@ -490,14 +487,14 @@
 
         <div class="d-grid">
             <button type="submit" class="btn btn-primary btn-lg">
-                <i class="bi bi-person-plus me-2"></i>회원가입
+                <i class="bi bi-person-plus me-2"></i><span th:text="#{signup}">회원가입</span>
             </button>
         </div>
     </form>
 
     <div class="login-link">
         <a href="/login">
-            <i class="bi bi-arrow-left me-1"></i>이미 계정이 있으신가요? 로그인
+            <i class="bi bi-arrow-left me-1"></i><span th:text="#{already.have.account}">이미 계정이 있으신가요? 로그인</span>
         </a>
     </div>
 </div>
