@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Service
+@Service("noticeService")
 public class NoticeService {
 
     private final NoticeRepository noticeRepository;
@@ -34,6 +34,7 @@ public class NoticeService {
         File directory = new File(uploadDir);
         if (!directory.exists()) directory.mkdirs();
 
+        List<String> originalFilenames = new ArrayList<>();
         List<String> storedFilenames = new ArrayList<>();
         List<String> filePaths = new ArrayList<>();
 
@@ -45,17 +46,29 @@ public class NoticeService {
                     File dest = new File(directory, storedFilename);
                     file.transferTo(dest);
 
+                    originalFilenames.add(originalFilename);
                     storedFilenames.add(storedFilename);
-                    filePaths.add("/images/notice/" + storedFilename);  // 실제 사용될 경로
+                    filePaths.add("/images/notice/" + storedFilename);
                 }
             }
         }
 
-        // 모든 파일 공통적으로 DB에 저장
-        notice.setFilename(String.join(",", storedFilenames));
+        notice.setFilename(String.join(",", originalFilenames));
+        notice.setStoredFilename(String.join(",", storedFilenames));
         notice.setFilePath(String.join(",", filePaths));
         noticeRepository.save(notice);
     }
+
+    // Optional: 파일 사이즈 표시용 (KB)
+    public String getFileSizeDisplay(String storedFileName) {
+        File file = new File(uploadDir, storedFileName);
+        if (file.exists()) {
+            long size = file.length();
+            return size / 1024 + "KB";
+        }
+        return "-";
+    }
+
 
 
     // 전체 조회 (관리자)
