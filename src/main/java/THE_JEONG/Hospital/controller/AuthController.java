@@ -137,14 +137,6 @@ public class AuthController {
             return "redirect:/social_signup"; // 추가 정보 입력 페이지로 리디렉션
         }
 
-        // 유저 정보가 DB에 존재하면, 추가 정보가 없다면 리디렉션
-        String phone = user.getPhone();
-        String address = user.getAddress();
-        if (phone == null || phone.isBlank() || address == null || address.isBlank()) {
-            session.setAttribute("oauthUser", user);
-            return "redirect:/social_signup"; // 전화번호 및 주소 입력 페이지로 리디렉션
-        }
-
         return "redirect:/"; // 이미 모든 정보가 있으면 대시보드나 마이페이지로 이동
     }
 
@@ -213,8 +205,8 @@ public class AuthController {
     }
 
     @GetMapping("/change_password")
-    public String changePasswordPage() {
-
+    public String changePasswordPage(Authentication authentication, HttpSession session) {
+        if (authentication == null) return "redirect:/login";
         return "change_password"; // 위 HTML 뷰
     }
 
@@ -254,7 +246,7 @@ public class AuthController {
         return "redirect:/myPage";
     }
     @GetMapping("/edit_profile")
-    public String editProfilePage(Authentication authentication, Model model) {
+    public String editProfilePage(Authentication authentication, Model model, HttpSession session) {
         if (authentication == null) return "redirect:/login";
 
         String email = authentication.getName();
@@ -299,7 +291,7 @@ public class AuthController {
         return "redirect:/myPage"; // 수정 완료 후 마이페이지로 리디렉션
     }
     @GetMapping("/myPage")
-    public String myPage(Authentication authentication, Model model) {
+    public String myPage(Authentication authentication, Model model, HttpSession session) {
         if (authentication == null) return "redirect:/login";
 
         String email = authentication.getName();
@@ -327,7 +319,7 @@ public class AuthController {
     }
 
     @GetMapping("/withdraw")
-    public String withdrawPage(Authentication authentication, Model model) {
+    public String withdrawPage(Authentication authentication, Model model, HttpSession session) {
         if (authentication == null) return "redirect:/login";
 
         String email = authentication.getName();
