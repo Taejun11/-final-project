@@ -339,22 +339,31 @@
                                 <div class="row justify-content-center">
                                     <div class="col-md-2">
                                         <div class="col-title" th:text="#{header.menu.intro.sub}">소개</div>
-                                        <a class="dropdown-item" th:href="@{/about/greeting}" th:text="#{header.menu.greeting}">병원장 인사말</a>
+                                        <a class="dropdown-item" th:href="@{/about/greeting}"
+                                           th:text="#{header.menu.greeting}">병원장 인사말</a>
                                         <a class="dropdown-item" th:href="@{/about/org}" th:text="#{header.menu.org}">조직도</a>
-                                        <a class="dropdown-item" th:href="@{/about/history}" th:text="#{header.menu.history}">연혁</a>
-                                        <a class="dropdown-item" th:href="@{/about/mission}" th:text="#{header.menu.mission}">미션/비전</a>
+                                        <a class="dropdown-item" th:href="@{/about/history}"
+                                           th:text="#{header.menu.history}">연혁</a>
+                                        <a class="dropdown-item" th:href="@{/about/mission}"
+                                           th:text="#{header.menu.mission}">미션/비전</a>
                                     </div>
                                     <div class="col-md-2">
                                         <div class="col-title" th:text="#{header.menu.share}">나눔과 봉사</div>
-                                        <a class="dropdown-item" th:href="@{/volunteer/social}" th:text="#{header.menu.social}">사회공헌</a>
-                                        <a class="dropdown-item" th:href="@{/volunteer/volunteerHome}" th:text="#{header.menu.volunteer}">자원봉사 신청</a>
+                                        <a class="dropdown-item" th:href="@{/volunteer/social}"
+                                           th:text="#{header.menu.social}">사회공헌</a>
+                                        <a class="dropdown-item" th:href="@{/volunteer/volunteerHome}"
+                                           th:text="#{header.menu.volunteer}">자원봉사 신청</a>
                                     </div>
                                     <div class="col-md-2">
                                         <div class="col-title" th:text="#{header.menu.news}">병원소식</div>
-                                        <a class="dropdown-item" th:href="@{/board/notice}" th:text="#{header.menu.notice}">공지사항</a>
-                                        <a class="dropdown-item" th:href="@{/board/news}" th:text="#{header.menu.newsitem}">뉴스</a>
-                                        <a class="dropdown-item" th:href="@{/board/recruit}" th:text="#{header.menu.recruit}">채용</a>
-                                        <a class="dropdown-item" th:href="@{/board/press}" th:text="#{header.menu.press}">언론보도</a>
+                                        <a class="dropdown-item" th:href="@{/board/notice}"
+                                           th:text="#{header.menu.notice}">공지사항</a>
+                                        <a class="dropdown-item" th:href="@{/board/news}"
+                                           th:text="#{header.menu.newsitem}">뉴스</a>
+                                        <a class="dropdown-item" th:href="@{/board/recruit}"
+                                           th:text="#{header.menu.recruit}">채용</a>
+                                        <a class="dropdown-item" th:href="@{/board/press}"
+                                           th:text="#{header.menu.press}">언론보도</a>
                                     </div>
                                 </div>
                             </div>
@@ -369,15 +378,21 @@
                                 <div class="row justify-content-center">
                                     <div class="col-md-3">
                                         <div class="col-title" th:text="#{header.menu.department.sub}">진료과</div>
-                                        <a class="dropdown-item" th:href="@{/doctors(department='내과')}" th:text="#{header.menu.internal}">내과</a>
-                                        <a class="dropdown-item" th:href="@{/doctors(department='외과')}" th:text="#{header.menu.surgery}">외과</a>
-                                        <a class="dropdown-item" th:href="@{/doctors(department='소아청소년과')}" th:text="#{header.menu.pediatrics}">소아청소년과</a>
-                                        <a class="dropdown-item" th:href="@{/doctors(department='정형외과')}" th:text="#{header.menu.ortho}">정형외과</a>
+                                        <a class="dropdown-item" th:href="@{/doctors(department='내과')}"
+                                           th:text="#{header.menu.internal}">내과</a>
+                                        <a class="dropdown-item" th:href="@{/doctors(department='외과')}"
+                                           th:text="#{header.menu.surgery}">외과</a>
+                                        <a class="dropdown-item" th:href="@{/doctors(department='소아청소년과')}"
+                                           th:text="#{header.menu.pediatrics}">소아청소년과</a>
+                                        <a class="dropdown-item" th:href="@{/doctors(department='정형외과')}"
+                                           th:text="#{header.menu.ortho}">정형외과</a>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="col-title" th:text="#{header.menu.doctor}">의료진</div>
-                                        <a class="dropdown-item" th:href="@{/doctors}" th:text="#{header.menu.doctor.all}">전체 의료진</a>
-                                        <a class="dropdown-item" th:href="@{/doctors/Search}" th:text="#{header.menu.doctor.search}">전문의 검색</a>
+                                        <a class="dropdown-item" th:href="@{/doctors}"
+                                           th:text="#{header.menu.doctor.all}">전체 의료진</a>
+                                        <a class="dropdown-item" th:href="@{/doctors/Search}"
+                                           th:text="#{header.menu.doctor.search}">전문의 검색</a>
                                     </div>
                                 </div>
                             </div>
@@ -386,18 +401,22 @@
 
                     <!-- 예약/발급 -->
                     <div class="dropdown-mega">
-                        <a href="#" class="fw-semibold text-dark text-nowrap" th:text="#{header.menu.reservation}">예약/발급</a>
+                        <a href="#" class="fw-semibold text-dark text-nowrap"
+                           th:text="#{header.menu.reservation}">예약/발급</a>
                         <div class="dropdown-menu">
                             <div class="container-xl">
                                 <div class="row justify-content-center">
                                     <div class="col-md-3">
                                         <div class="col-title" th:text="#{header.menu.reservation.sub}">진료예약</div>
-                                        <a class="dropdown-item" th:href="@{/reservation}" th:text="#{header.menu.reservation.first}">첫 방문</a>
-                                        <a class="dropdown-item" th:href="@{/reservation/my}" th:text="#{header.menu.reservation.my}">나의 예약</a>
+                                        <a class="dropdown-item" th:href="@{/reservation}"
+                                           th:text="#{header.menu.reservation.first}">첫 방문</a>
+                                        <a class="dropdown-item" th:href="@{/reservation/my}"
+                                           th:text="#{header.menu.reservation.my}">나의 예약</a>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="col-title" th:text="#{header.menu.certificate}">증명서</div>
-                                        <a class="dropdown-item" th:href="@{/diagnosis/list}" th:text="#{header.menu.certificate.issue}">진단서 발급</a>
+                                        <a class="dropdown-item" th:href="@{/diagnosis/list}"
+                                           th:text="#{header.menu.certificate.issue}">진단서 발급</a>
                                     </div>
                                 </div>
                             </div>
@@ -412,15 +431,20 @@
                                 <div class="row justify-content-center">
                                     <div class="col-md-3">
                                         <div class="col-title" th:text="#{header.menu.visit}">방문/입원</div>
-                                        <a class="dropdown-item" th:href="@{/guide/visit}" th:text="#{header.menu.visit.way}">오시는 길</a>
-                                        <a class="dropdown-item" th:href="@{/guide/parking}" th:text="#{header.menu.visit.parking}">주차안내</a>
-                                        <a class="dropdown-item" th:href="@{/guide/room}" th:text="#{header.menu.visit.room}">병실안내</a>
-                                        <a class="dropdown-item" th:href="@{/guide/pharmacy_map}" th:text="#{header.menu.visit.pharmacy}">주변 약국 안내</a>
+                                        <a class="dropdown-item" th:href="@{/guide/visit}"
+                                           th:text="#{header.menu.visit.way}">오시는 길</a>
+                                        <a class="dropdown-item" th:href="@{/guide/parking}"
+                                           th:text="#{header.menu.visit.parking}">주차안내</a>
+                                        <a class="dropdown-item" th:href="@{/guide/room}"
+                                           th:text="#{header.menu.visit.room}">병실안내</a>
+                                        <a class="dropdown-item" th:href="@{/guide/pharmacy_map}"
+                                           th:text="#{header.menu.visit.pharmacy}">주변 약국 안내</a>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="col-title" th:text="#{header.menu.service}">고객서비스</div>
                                         <a class="dropdown-item" th:href="@{/guide/faq}" th:text="#{header.menu.faq}">FAQ</a>
-                                        <a class="dropdown-item" th:href="@{/guide/consult}" th:text="#{header.menu.voice}">고객의 소리</a>
+                                        <a class="dropdown-item" th:href="@{/guide/consult}"
+                                           th:text="#{header.menu.voice}">고객의 소리</a>
                                     </div>
                                 </div>
                             </div>
@@ -442,12 +466,17 @@
 
                 <!-- 언어 변경 드롭다운 -->
                 <div class="dropdown" style="margin-left: 1rem;">
-                    <button class="btn btn-light border-0" type="button" id="langDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Change Language">
+                    <button class="btn btn-light border-0" type="button" id="langDropdown" data-bs-toggle="dropdown"
+                            aria-expanded="false" title="Change Language">
                         <span th:text="#{header.menu.language}">언어</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
-                        <li><a class="dropdown-item" href="?lang=ko">KOR</a></li>
-                        <li><a class="dropdown-item" href="?lang=en">ENG</a></li>
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="changeLang(event, 'ko')">KOR</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="changeLang(event, 'en')">ENG</a>
+                        </li>
                     </ul>
                 </div>
 
@@ -455,34 +484,51 @@
             </div>
         </div>
     </header>
+
+
     <script>
+        // ✅ 언어 변경 함수 (드롭다운에서 클릭 시 실행)
+        function changeLang(event, lang) {
+          event.preventDefault(); // 기본 <a href="#"> 동작 방지
+
+          // 현재 페이지 URL 객체 생성
+          const url = new URL(window.location.href);
+
+          // lang 파라미터 추가/변경 (기존 파라미터 유지)
+          url.searchParams.set('lang', lang);
+
+          // 새 URL로 이동 (스프링 LocaleChangeInterceptor가 감지)
+          window.location.href = url.toString();
+        }
+
+        // ✅ 페이지 로딩 후 드롭다운 초기화
         document.addEventListener("DOMContentLoaded", function () {
-         const dropdowns = document.querySelectorAll(".dropdown-mega");
-         let openDropdown = null;
-         let timeout;
+          const dropdowns = document.querySelectorAll(".dropdown-mega");
+          let openDropdown = null;
+          let timeout;
 
-         dropdowns.forEach(dropdown => {
-             dropdown.addEventListener("mouseenter", () => {
-                 clearTimeout(timeout);
+          dropdowns.forEach(dropdown => {
+            dropdown.addEventListener("mouseenter", () => {
+              clearTimeout(timeout);
 
-                 // 이전 열려있는 메뉴 닫기
-                 if (openDropdown && openDropdown !== dropdown) {
-                     openDropdown.classList.remove("show");
-                 }
+              // 이전 열려있는 메뉴 닫기
+              if (openDropdown && openDropdown !== dropdown) {
+                openDropdown.classList.remove("show");
+              }
 
-                 dropdown.classList.add("show");
-                 openDropdown = dropdown;
-             });
+              dropdown.classList.add("show");
+              openDropdown = dropdown;
+            });
 
-             dropdown.addEventListener("mouseleave", () => {
-                 timeout = setTimeout(() => {
-                     dropdown.classList.remove("show");
-                     openDropdown = null;
-                 }, 200);
-             });
-         });
-     });
-
+            dropdown.addEventListener("mouseleave", () => {
+              timeout = setTimeout(() => {
+                dropdown.classList.remove("show");
+                openDropdown = null;
+              }, 200);
+            });
+          });
+        });
     </script>
+
 
 </div>
