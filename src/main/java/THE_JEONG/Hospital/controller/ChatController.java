@@ -111,6 +111,12 @@ public class ChatController {
                             }
                         }
                         reply.append("\n────────────────────");
+
+                        String reservationUrl = String.format(
+                                "/reservation?dept=%s&doctorId=%d&doctorName=%s&doctorImage=%s&date=%s",
+                                doctor.getDepartment().getName(), doctor.getId(), doctor.getName(), doctor.getProfileImage(), date.toString()
+                        );
+                        reply.append(String.format("\n<a href='%s'>%s 선생님 예약하기</a>", reservationUrl, doctor.getName()));
                     }
                     Map<String, Object> response = Map.of(
                             "template", Map.of(

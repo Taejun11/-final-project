@@ -39,4 +39,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                                            @org.springframework.data.repository.query.Param("date") LocalDate date);
 
     void deleteByUser(User user);
+
+    boolean existsByDoctorIdAndDateAndTimeAndStateIn(Long doctorId, LocalDate date, String time, List<ReservationState> state);
 }
