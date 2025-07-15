@@ -35,32 +35,30 @@ public class ChatController {
     @PostMapping("/chat")
     public ResponseEntity<?> chatWithGPT(@RequestBody Map<String, Object> request) {
         String userMessage = extractUserMessage(request);
+        String normalizedMsg = userMessage.replaceAll("\\s+", ""); // 모든 공백 제거
 
-        // [우선순위 상향] 2. 예약 가능 시간 안내 (예: "김민수 16일 진료 가능 시간" 또는 "김민수 2025-07-18 예약 가능 시간")
+        // [우선순위 상향] 2. 예약 가능 시간 안내 (예: "김민수16일진료가능시간" 등 띄어쓰기 없이도 인식)
         LocalDate today = LocalDate.now();
-        if ((userMessage.contains("예약 가능 시간") || userMessage.contains("진료 가능 시간")) && userMessage.matches(".*\\d{1,2}일.*|.*\\d{4}-\\d{2}-\\d{2}.*|.*\\d{1,2}시.*|.*\\d{1,2}:\\d{2}.*|.*\\d{1,2}시.*")) {
+        if (normalizedMsg.contains("예약가능시간") || normalizedMsg.contains("진료가능시간")) {
             String doctorName = null;
-            LocalDate date = null;
             for (Doctor doc : doctorService.findAll()) {
-                if (userMessage.contains(doc.getName())) {
+                if (normalizedMsg.contains(doc.getName())) {
                     doctorName = doc.getName();
                     break;
                 }
             }
             // 날짜 파싱: yyyy-MM-dd 또는 n일
-            String[] tokens = userMessage.split(" ");
-            for (String token : tokens) {
-                try {
-                    date = LocalDate.parse(token); // yyyy-MM-dd
-                } catch (Exception ignored) {}
-                if (token.matches("\\d{1,2}일")) {
-                    int day = Integer.parseInt(token.replace("일", ""));
-                    date = LocalDate.of(today.getYear(), today.getMonthValue(), day);
-                }
+            LocalDate date = null;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2})일").matcher(normalizedMsg);
+            if (m.find()) {
+                int day = Integer.parseInt(m.group(1));
+                date = LocalDate.of(today.getYear(), today.getMonthValue(), day);
             }
-            if (date == null) {
-                date = LocalDate.now();
+            java.util.regex.Matcher m2 = java.util.regex.Pattern.compile("(\\d{4}-\\d{2}-\\d{2})").matcher(normalizedMsg);
+            if (m2.find()) {
+                date = LocalDate.parse(m2.group(1));
             }
+            if (date == null) date = today;
             if (doctorName != null && date != null) {
                 Optional<Doctor> doctorOpt = doctorService.findByContainedName(doctorName);
                 if (doctorOpt.isPresent()) {
@@ -88,7 +86,7 @@ public class ChatController {
                     // 6. 안내 메시지 생성
                     StringBuilder reply = new StringBuilder();
                     reply.append(doctor.getName()).append(" 선생님 ").append(date).append(" 예약 가능 시간\n");
-                    reply.append("(🟢 예약 가능, 🔴 예약 불가)\n");
+                    reply.append("(🟢 예약 가능, 🔴 예약 불가, 🔵 점심시간)\n");
                     reply.append("────────────────────\n");
                     if (allSlots.isEmpty() || isHoliday) {
                         reply.append("🔴 예약 가능한 시간이 없습니다(휴가 또는 모두 예약됨).");
@@ -96,12 +94,18 @@ public class ChatController {
                         int col = 4;
                         for (int i = 0; i < allSlots.size(); i++) {
                             String slot = allSlots.get(i);
-                            if (availableTimes.contains(slot)) {
+                            int hour = Integer.parseInt(slot.substring(0, 2));
+                            boolean isLunch = (hour == 12 || hour == 13);
+                            if (isLunch) {
+                                reply.append("🔵 ");
+                                reply.append(String.format("%-5s", slot));
+                            } else if (availableTimes.contains(slot)) {
                                 reply.append("🟢 ");
+                                reply.append(String.format("%-5s", slot));
                             } else {
                                 reply.append("🔴 ");
+                                reply.append(String.format("%-5s", slot));
                             }
-                            reply.append(String.format("%-5s", slot));
                             if ((i + 1) % col == 0) {
                                 reply.append("\n");
                             }
@@ -156,6 +160,17 @@ public class ChatController {
         }
 
         // 3. 특정 의사 이름 포함 → 예약 링크 응답
+        // 날짜 파싱
+        LocalDate linkDate = null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2})일").matcher(normalizedMsg);
+        if (m.find()) {
+            int day = Integer.parseInt(m.group(1));
+            linkDate = LocalDate.of(today.getYear(), today.getMonthValue(), day);
+        }
+        java.util.regex.Matcher m2 = java.util.regex.Pattern.compile("(\\d{4}-\\d{2}-\\d{2})").matcher(normalizedMsg);
+        if (m2.find()) {
+            linkDate = LocalDate.parse(m2.group(1));
+        }
         Optional<Doctor> doctorOpt = doctorService.findByContainedName(userMessage);
         if (doctorOpt.isPresent()) {
             Doctor doctor = doctorOpt.get();
@@ -163,6 +178,9 @@ public class ChatController {
                     "/reservation?dept=%s&doctorId=%d&doctorName=%s&doctorImage=%s",
                     doctor.getDepartment().getName(), doctor.getId(), doctor.getName(), doctor.getProfileImage()
             );
+            if (linkDate != null) {
+                reservationUrl += "&date=" + linkDate.toString();
+            }
             Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(

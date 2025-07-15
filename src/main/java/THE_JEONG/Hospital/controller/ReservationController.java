@@ -67,6 +67,17 @@ public class ReservationController {
                 Integer.parseInt(parts[2])
         );
 
+        // 점심시간(12:00~13:59) 예약 불가
+        try {
+            String[] timeParts = dto.getTime().split(":");
+            int hour = Integer.parseInt(timeParts[0]);
+            if (hour == 12 || hour == 13) {
+                return Map.of("status", "fail", "message", "점심시간(12:00~13:59)에는 예약이 불가합니다.");
+            }
+        } catch (Exception e) {
+            return Map.of("status", "fail", "message", "시간 형식이 올바르지 않습니다.");
+        }
+
         reservationService.reserveWithDoctorAndTime(
                 date,
                 dto.getTime(),
