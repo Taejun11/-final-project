@@ -1,12 +1,8 @@
 package THE_JEONG.Hospital.entity;
 
 import THE_JEONG.Hospital.dto.NoticeDto;
-import THE_JEONG.Hospital.dto.PressDto;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -15,10 +11,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "notice")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 public class Notice {
 
@@ -27,28 +21,28 @@ public class Notice {
     private Long id;
 
     @Column(nullable = false)
-    private String category;   // 분류: 공지, 이벤트, 기능추가 등
+    private String category;
 
     @Column(nullable = false)
-    private String title;      // 제목
+    private String title;
 
     @Lob
-    @Column(nullable = false)
-    private String content;    // 내용
+    @Column(columnDefinition = "TEXT")
+    private String content;
 
     @CreatedDate
     @Column(updatable = false)
-    private LocalDateTime createdDate;  // 등록일 (최초 한 번만 설정)
+    private LocalDateTime createdDate;
 
     @LastModifiedDate
-    private LocalDateTime modifiedDate; // 수정일 (수정 시마다 갱신)
+    private LocalDateTime modifiedDate;
 
     @Column(nullable = false)
     private boolean deleted = false;
 
-    // 파일 업로드 관련
-    private String filename;   // 원본 파일명
-    private String filePath;   // 서버 저장 경로
+    private String filename;        // 원본 파일명 목록 (콤마 구분)
+    private String storedFilename;  // 저장된 UUID 파일명 목록
+    private String filePath;        // 서버 경로 목록
 
     public static NoticeDto fromEntity(Notice notice) {
         return new NoticeDto(
@@ -60,8 +54,9 @@ public class Notice {
                 notice.getModifiedDate(),
                 notice.isDeleted(),
                 notice.getFilename(),
+                notice.getStoredFilename(),
                 notice.getFilePath()
         );
     }
-}
 
+}

@@ -13,7 +13,7 @@
             background-color: #a31630;
         }
     </style>
-    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="https://cdn.tiny.cloud/1/mktlb20x7afe52w9skphx1w443hawazmj76tgnrvwzl7a606/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
     <script>
         tinymce.init({
             selector: '#content',
@@ -27,7 +27,7 @@
                 let formData = new FormData();
                 formData.append('file', blobInfo.blob(), blobInfo.filename());
 
-                fetch('/board/upload/image', {
+                fetch('/upload/notice', {
                     method: 'POST',
                     body: formData
                 })

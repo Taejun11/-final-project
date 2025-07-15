@@ -2,12 +2,9 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>로그인 - 더조은 병원</title>
+    <title th:text="#{login.title}">로그인 - 더조은 병원</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -348,17 +345,17 @@
 
 <div class="login-container">
     <div class="login-header">
-        <h3><i class="bi bi-heart-pulse-fill text-danger me-2"></i>더조은 병원</h3>
-        <p>안전하고 편리한 진료 서비스를 이용하세요</p>
+        <h3><i class="bi bi-heart-pulse-fill text-danger me-2"></i><span th:text="#{hospital.name}">더조은 병원</span></h3>
+        <p th:text="#{login.guide}">안전하고 편리한 진료 서비스를 이용하세요</p>
     </div>
 
     <form method="post" action="/login">
         <div class="mb-4">
             <label for="email" class="form-label">
-                <i class="bi bi-envelope me-2"></i>이메일
+                <i class="bi bi-envelope me-2"></i><span th:text="#{email}">이메일</span>
             </label>
             <div class="input-group">
-                <input type="text" class="form-control" id="email" name="email" placeholder="example@email.com" required>
+                <input type="text" class="form-control" id="email" name="email" th:placeholder="#{email.placeholder}" placeholder="example@email.com" required>
                 <span class="input-group-text">
                         <i class="bi bi-envelope"></i>
                     </span>
@@ -367,10 +364,10 @@
 
         <div class="mb-4">
             <label for="password" class="form-label">
-                <i class="bi bi-lock me-2"></i>비밀번호
+                <i class="bi bi-lock me-2"></i><span th:text="#{password}">비밀번호</span>
             </label>
             <div class="input-group">
-                <input type="password" class="form-control" id="password" name="password" placeholder="비밀번호를 입력하세요" required>
+                <input type="password" class="form-control" id="password" name="password" th:placeholder="#{password.placeholder}" placeholder="비밀번호를 입력하세요" required>
                 <span class="input-group-text">
                         <i class="bi bi-lock"></i>
                     </span>
@@ -379,27 +376,27 @@
 
         <div class="d-grid mb-4">
             <button type="submit" class="btn btn-primary">
-                <i class="bi bi-box-arrow-in-right me-2"></i>로그인
+                <i class="bi bi-box-arrow-in-right me-2"></i><span th:text="#{login}">로그인</span>
             </button>
         </div>
     </form>
 
     <div class="login-links">
         <a href="/signup">
-            <i class="bi bi-person-plus me-1"></i>회원가입
+            <i class="bi bi-person-plus me-1"></i><span th:text="#{signup}">회원가입</span>
         </a>
         <span class="text-muted">|</span>
         <a data-bs-toggle="modal" data-bs-target="#findIdModal">
-            <i class="bi bi-search me-1"></i>아이디 찾기
+            <i class="bi bi-search me-1"></i><span th:text="#{find.id}">아이디 찾기</span>
         </a>
         <span class="text-muted">|</span>
         <a data-bs-toggle="modal" data-bs-target="#findPwModal">
-            <i class="bi bi-key me-1"></i>비밀번호 찾기
+            <i class="bi bi-key me-1"></i><span th:text="#{find.password}">비밀번호 찾기</span>
         </a>
     </div>
 
     <div class="social-login">
-        <h6><i class="bi bi-shield-check me-2"></i>소셜 계정으로 간편 로그인</h6>
+        <h6><i class="bi bi-shield-check me-2"></i><span th:text="#{social.login.guide}">소셜 계정으로 간편 로그인</span></h6>
         <div class="social-buttons">
             <a href="/oauth2/authorization/google" class="btn btn-social btn-google">
                 <i class="bi bi-google"></i>Google
@@ -418,33 +415,33 @@
             <form id="findIdForm">
                 <div class="modal-header">
                     <h5 class="modal-title" id="findIdLabel">
-                        <i class="bi bi-search me-2"></i>아이디 찾기
+                        <i class="bi bi-search me-2"></i><span th:text="#{find.id}">아이디 찾기</span>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{close}" aria-label="닫기"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="find_name" class="form-label">
-                            <i class="bi bi-person me-2"></i>이름
+                            <i class="bi bi-person me-2"></i><span th:text="#{name}">이름</span>
                         </label>
-                        <input type="text" class="form-control" id="find_name" name="name" placeholder="가입 시 등록한 이름을 입력하세요" required>
+                        <input type="text" class="form-control" id="find_name" name="name" th:placeholder="#{name.placeholder}" placeholder="가입 시 등록한 이름을 입력하세요" required>
                     </div>
                     <div class="mb-3">
                         <label for="phone1" class="form-label">
-                            <i class="bi bi-telephone me-2"></i>전화번호
+                            <i class="bi bi-telephone me-2"></i><span th:text="#{phone}">전화번호</span>
                         </label>
                         <div class="d-flex gap-2">
-                            <input type="text" id="phone1" class="form-control only-number" maxlength="3" placeholder="010" required>
-                            <input type="text" id="phone2" class="form-control only-number" maxlength="4" placeholder="1234" required>
-                            <input type="text" id="phone3" class="form-control only-number" maxlength="4" placeholder="5678" required>
+                            <input type="text" id="phone1" class="form-control only-number" maxlength="3" th:placeholder="#{phone1.placeholder}" placeholder="010" required>
+                            <input type="text" id="phone2" class="form-control only-number" maxlength="4" th:placeholder="#{phone2.placeholder}" placeholder="1234" required>
+                            <input type="text" id="phone3" class="form-control only-number" maxlength="4" th:placeholder="#{phone3.placeholder}" placeholder="5678" required>
                         </div>
                     </div>
                     <div id="findIdResult" class="text-center mt-3"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span th:text="#{cancel}">취소</span></button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-search me-2"></i>아이디 찾기
+                        <i class="bi bi-search me-2"></i><span th:text="#{find.id}">아이디 찾기</span>
                     </button>
                 </div>
             </form>
@@ -459,28 +456,28 @@
             <form method="post" action="/find_password">
                 <div class="modal-header">
                     <h5 class="modal-title" id="findPwLabel">
-                        <i class="bi bi-key me-2"></i>비밀번호 찾기
+                        <i class="bi bi-key me-2"></i><span th:text="#{find.password}">비밀번호 찾기</span>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{close}" aria-label="닫기"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="find_email" class="form-label">
-                            <i class="bi bi-envelope me-2"></i>이메일
+                            <i class="bi bi-envelope me-2"></i><span th:text="#{email}">이메일</span>
                         </label>
-                        <input type="email" class="form-control" id="find_email" name="email" placeholder="가입 시 등록한 이메일을 입력하세요" required>
+                        <input type="email" class="form-control" id="find_email" name="email" th:placeholder="#{email.registered.placeholder}" placeholder="가입 시 등록한 이메일을 입력하세요" required>
                     </div>
                     <div class="mb-3">
                         <label for="find_name2" class="form-label">
-                            <i class="bi bi-person me-2"></i>이름
+                            <i class="bi bi-person me-2"></i><span th:text="#{name}">이름</span>
                         </label>
-                        <input type="text" class="form-control" id="find_name2" name="name" placeholder="가입 시 등록한 이름을 입력하세요" required>
+                        <input type="text" class="form-control" id="find_name2" name="name" th:placeholder="#{name.placeholder}" placeholder="가입 시 등록한 이름을 입력하세요" required>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span th:text="#{cancel}">취소</span></button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-key me-2"></i>비밀번호 찾기
+                        <i class="bi bi-key me-2"></i><span th:text="#{find.password}">비밀번호 찾기</span>
                     </button>
                 </div>
             </form>

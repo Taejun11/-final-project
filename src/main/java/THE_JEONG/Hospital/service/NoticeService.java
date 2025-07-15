@@ -11,9 +11,11 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
-@Service
+@Service("noticeService")
 public class NoticeService {
 
     private final NoticeRepository noticeRepository;
@@ -28,25 +30,46 @@ public class NoticeService {
         this.noticeRepository = articleRepository;
     }
 
-    public void saveNotice(Notice notice, MultipartFile file) throws IOException {
+    public void saveNotice(Notice notice, List<MultipartFile> files) throws IOException {
         File directory = new File(uploadDir);
-        if (!directory.exists()) {
-            directory.mkdirs();
+        if (!directory.exists()) directory.mkdirs();
+
+        List<String> originalFilenames = new ArrayList<>();
+        List<String> storedFilenames = new ArrayList<>();
+        List<String> filePaths = new ArrayList<>();
+
+        if (files != null && !files.isEmpty()) {
+            for (MultipartFile file : files) {
+                if (!file.isEmpty()) {
+                    String originalFilename = file.getOriginalFilename();
+                    String storedFilename = UUID.randomUUID() + "_" + originalFilename;
+                    File dest = new File(directory, storedFilename);
+                    file.transferTo(dest);
+
+                    originalFilenames.add(originalFilename);
+                    storedFilenames.add(storedFilename);
+                    filePaths.add("/images/notice/" + storedFilename);
+                }
+            }
         }
 
-        if (file != null && !file.isEmpty()) {
-            String originalFilename = file.getOriginalFilename();
-            String storedFilename = UUID.randomUUID() + "_" + originalFilename;
-
-            File dest = new File(directory, storedFilename);
-            file.transferTo(dest);
-
-            notice.setFilename(storedFilename);
-            notice.setFilePath("/images/notice/" + storedFilename);  // 웹 접근 경로
-        }
-
+        notice.setFilename(String.join(",", originalFilenames));
+        notice.setStoredFilename(String.join(",", storedFilenames));
+        notice.setFilePath(String.join(",", filePaths));
         noticeRepository.save(notice);
     }
+
+    // Optional: 파일 사이즈 표시용 (KB)
+    public String getFileSizeDisplay(String storedFileName) {
+        File file = new File(uploadDir, storedFileName);
+        if (file.exists()) {
+            long size = file.length();
+            return size / 1024 + "KB";
+        }
+        return "-";
+    }
+
+
 
     // 전체 조회 (관리자)
     public Page<NoticeDto> getPagedNotice(Pageable pageable) {

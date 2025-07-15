@@ -22,6 +22,7 @@ public class NoticeDto {
     private LocalDateTime modifiedDate;
     private boolean deleted;
     private String filename;
+    private String storedFilename;
     private String filePath;
 
     // Entity → DTO
@@ -37,6 +38,7 @@ public class NoticeDto {
                 notice.getModifiedDate(),
                 notice.isDeleted(),
                 notice.getFilename(),
+                notice.getStoredFilename(),
                 notice.getFilePath()
         );
     }
@@ -50,6 +52,7 @@ public class NoticeDto {
         notice.setContent(this.content);
         notice.setDeleted(this.deleted);
         notice.setFilename(this.filename);
+        notice.setStoredFilename(this.storedFilename);
         notice.setFilePath(this.filePath);
         // createdDate, modifiedDate는 Auditing에 의해 자동 처리됨
         return notice;

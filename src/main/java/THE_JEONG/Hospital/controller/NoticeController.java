@@ -3,23 +3,36 @@ package THE_JEONG.Hospital.controller;
 import THE_JEONG.Hospital.dto.NoticeDto;
 import THE_JEONG.Hospital.entity.Notice;
 import THE_JEONG.Hospital.service.NoticeService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.util.UriUtils;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Paths;
+import java.util.List;
 import java.util.UUID;
 
 @Controller
 @RequestMapping("/board")
+@Slf4j
 public class NoticeController {
 
     private final NoticeService noticeService;
@@ -27,6 +40,12 @@ public class NoticeController {
     public NoticeController(NoticeService noticeService) {
         this.noticeService = noticeService;
     }
+
+    private final String uploadDir = Paths.get("src", "main", "resources", "static", "images", "notice")
+            .toFile()
+            .getAbsolutePath();
+
+
 
     // 리스트 (모든 사용자 접근 허용)
     @GetMapping("/notice")
@@ -72,13 +91,30 @@ public class NoticeController {
         return "board/notice_writeForm";
     }
 
+    @GetMapping("/notice/download/{fileName:.+}")
+    public ResponseEntity<Resource> downloadFile(@PathVariable String fileName) throws IOException {
+        File file = new File("src/main/resources/static/images/notice", fileName);
+        if (!file.exists()) return ResponseEntity.notFound().build();
+
+        Resource resource = new InputStreamResource(new FileInputStream(file));
+        String encodedFilename = URLEncoder.encode(file.getName(), StandardCharsets.UTF_8)
+                .replaceAll("\\+", "%20");
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(resource);
+    }
+
+
     // 등록 처리 (admin만 접근)
     @PostMapping("/notice/new")
     @PreAuthorize("hasRole('A')")
     public String submitForm(@ModelAttribute("notice") NoticeDto noticeDto,
-                             @RequestParam("file") MultipartFile file) throws IOException {
+                             @RequestParam("files") List<MultipartFile> files) throws IOException {
         Notice notice = noticeDto.toEntity(); // DTO를 엔티티로 변환
-        noticeService.saveNotice(notice, file); // 파일 저장 + DB 저장
+        noticeService.saveNotice(notice, files); // 파일 저장 + DB 저장
         System.out.println("이 파일 이름은????????"+notice.getFilename());
         System.out.println("이 파일 경로는????????"+notice.getFilePath());
         return "redirect:/board/notice";
@@ -87,11 +123,25 @@ public class NoticeController {
     // 글 보기 폼 불러오기
     @GetMapping("/notice_view/{id}")
     public String viewForm(@PathVariable Long id, Model model) {
-        Notice notice = noticeService.getNoticeById(id); // Entity 그대로 받아옴
-        NoticeDto noticeDto = Notice.fromEntity(notice); // Entity → DTO 변환
-        model.addAttribute("notice", noticeDto);
-        return "board/notice_view";
+        try {
+            Notice notice = noticeService.getNoticeById(id);
+            if (notice == null) {
+                return "redirect:/board/notice";
+            }
+
+            NoticeDto noticeDto = NoticeDto.fromEntity(notice);
+            model.addAttribute("imageExts", List.of("jpg", "jpeg", "png", "gif", "webp"));  // ✅ 여기!
+            model.addAttribute("notice", noticeDto);
+            return "board/notice_view";
+        } catch (Exception e) {
+            log.error("공지사항 조회 중 오류 발생", e);
+            return "redirect:/error";
+        }
     }
+
+
+
+
 
     // 관리자 게시글 삭제(안보이게)
     @PreAuthorize("hasRole('A')")
@@ -129,11 +179,11 @@ public class NoticeController {
     @PostMapping("notice/edit/{id}")
     @PreAuthorize("hasRole('A')")
     public String submitEditForm(@ModelAttribute("notice") NoticeDto noticeDto,
-                                 @RequestParam("file") MultipartFile file) throws IOException {
+                                 @RequestParam("files") List<MultipartFile> files) throws IOException {
         Notice notice = noticeDto.toEntity(); // DTO → Entity 변환
         notice.setId(noticeDto.getId()); // id 설정 (edit이므로)
 
-        noticeService.saveNotice(notice, file); // 파일 포함 저장
+        noticeService.saveNotice(notice, files); // 파일 포함 저장
         return "redirect:/board/notice";
     }
 

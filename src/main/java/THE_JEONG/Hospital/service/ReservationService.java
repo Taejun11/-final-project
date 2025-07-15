@@ -3,23 +3,27 @@ package THE_JEONG.Hospital.service;
 import THE_JEONG.Hospital.constant.ReservationState;
 import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.entity.Reservation;
+import THE_JEONG.Hospital.entity.Schedule;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.DisableScheduleRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.ReservationRepository;
+import THE_JEONG.Hospital.repository.ScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class ReservationService {
 
+    private final ScheduleRepository scheduleRepository;
     private final ReservationRepository reservationRepository;
     private final DoctorRepository doctorRepository;
     private final DisableScheduleRepository disableScheduleRepository;
@@ -71,27 +75,65 @@ public class ReservationService {
 
 
 
-
     public Map<String, Object> getAvailabilityByDoctorAndDate(Long doctorId, LocalDate date) {
-        Doctor doctor = doctorRepository.findById(doctorId).orElse(null);
-        if (doctor == null) return Map.of("error", "Doctor not found");
+        Map<String, Object> result = new HashMap<>();
 
-        boolean isDisabled = disableScheduleRepository.existsByDoctorAndDate(doctor, date);
-        if (isDisabled) {
-            return Map.of("disabled", true);
+        // 1. 휴가 여부 확인
+        boolean isHoliday = disableScheduleRepository.existsByDoctorIdAndDate(doctorId, date);
+        result.put("isHoliday", isHoliday);
+        if (isHoliday) {
+            result.put("times", Collections.emptyList());
+            return result;
         }
 
-        List<Reservation> reservations = reservationRepository.findByDoctorIdAndDate(doctorId, date);
-        Map<String, Integer> times = new HashMap<>();
-        for (Reservation r : reservations) {
-            // "10:00:00" → "10:00" 로 변환
-            String formattedTime = r.getTime().substring(0, 5);
-            times.put(formattedTime, times.getOrDefault(formattedTime, 0) + 1);
+        // 2. 요일 구하기
+        String dayOfWeek = getKoreanDayOfWeek(date.getDayOfWeek());
+
+        // 3. 의사 스케줄 조회
+        List<Schedule> schedules = scheduleRepository.findByDoctorIdAndDayOfWeek(doctorId, dayOfWeek);
+
+        // 4. 해당 날짜 예약된 시간 조회
+        List<String> reservedTimes = reservationRepository.findTimeByDoctorIdAndDate(doctorId, date);
+
+        // 5. 가능한 시간 계산
+        List<String> availableTimes = new ArrayList<>();
+        for (Schedule s : schedules) {
+            LocalTime start = s.getStartTime();
+            LocalTime end = s.getEndTime();
+            for (LocalTime t = start; t.isBefore(end); t = t.plusMinutes(30)) {
+                String timeStr = t.toString().substring(0,5);
+                if (!reservedTimes.contains(timeStr)) {
+                    availableTimes.add(timeStr);
+                }
+            }
         }
 
-        return Map.of("disabled", false, "times", times);
+        result.put("times", availableTimes);
+        return result;
     }
 
+    // 기존 private -> public 으로 변경
+    public String getKoreanDayOfWeek(DayOfWeek dayOfWeek) {
+        return switch (dayOfWeek) {
+            case MONDAY -> "월";
+            case TUESDAY -> "화";
+            case WEDNESDAY -> "수";
+            case THURSDAY -> "목";
+            case FRIDAY -> "금";
+            case SATURDAY -> "토";
+            case SUNDAY -> "일";
+        };
+    }
+
+    // 의사 휴가 여부 public 메서드
+    public boolean isHoliday(Long doctorId, LocalDate date) {
+        return disableScheduleRepository.existsByDoctorIdAndDate(doctorId, date);
+    }
+
+    // 예약된 시간 리스트 반환
+    public List<String> getReservedTimes(Long doctorId, LocalDate date) {
+        return reservationRepository.findTimeByDoctorIdAndDate(doctorId, date);
+    }
 
 
     public boolean isFullyBooked(LocalDate date, Long doctorId) {
@@ -130,5 +172,44 @@ public class ReservationService {
 
     public List<Reservation> getAllReservations() {
         return reservationRepository.findAll(); // 모든 예약 상태 포함 (R, C 등)
+    }
+    public List<String> getAvailableTimes(Long doctorId, LocalDate date) {
+        // 1. 휴가 체크
+        boolean isHoliday = disableScheduleRepository.existsByDoctorIdAndDate(doctorId, date);
+        if (isHoliday) {
+            return List.of(); // 휴가면 예약 불가
+        }
+
+        // 2. 요일 구하기
+        String dayOfWeek = getKoreanDayOfWeek(date.getDayOfWeek());
+
+        // 3. 진료 가능 시간 구간 조회
+        List<Schedule> schedules = scheduleRepository.findByDoctorIdAndDayOfWeek(doctorId, dayOfWeek);
+
+        // 4. 이미 예약된 시간 조회 (state='R'만)
+        List<String> reservedTimes = reservationRepository.findTimeByDoctorIdAndDate(doctorId, date);
+
+        // 5. 대한민국 현지 시간 기준 3시간 이전 마감 처리
+        ZoneId seoulZone = ZoneId.of("Asia/Seoul");
+        ZonedDateTime nowKST = ZonedDateTime.now(seoulZone);
+        boolean isToday = date.equals(nowKST.toLocalDate());
+        LocalTime cutoffTime = nowKST.toLocalTime().plusHours(3);
+
+        List<String> availableTimes = new ArrayList<>(); // ✅ 선언 위치 주의!
+
+        for (Schedule s : schedules) {
+            LocalTime start = s.getStartTime();
+            LocalTime end = s.getEndTime();
+            for (LocalTime t = start; t.isBefore(end); t = t.plusMinutes(30)) {
+                String timeStr = t.toString().substring(0,5);
+                if (isToday && t.isBefore(cutoffTime)) {
+                    continue;
+                }
+                if (!reservedTimes.contains(timeStr)) {
+                    availableTimes.add(timeStr);
+                }
+            }
+        }
+        return availableTimes;
     }
 }
