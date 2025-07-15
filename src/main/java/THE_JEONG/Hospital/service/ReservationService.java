@@ -82,35 +82,58 @@ public class ReservationService {
         boolean isHoliday = disableScheduleRepository.existsByDoctorIdAndDate(doctorId, date);
         result.put("isHoliday", isHoliday);
         if (isHoliday) {
-            result.put("times", Collections.emptyList());
+            result.put("times", Collections.emptyMap()); // ✅ 빈 Map으로 변경
             return result;
         }
 
-        // 2. 요일 구하기
+        // 2. 요일 구하기 (월~일)
         String dayOfWeek = getKoreanDayOfWeek(date.getDayOfWeek());
 
         // 3. 의사 스케줄 조회
         List<Schedule> schedules = scheduleRepository.findByDoctorIdAndDayOfWeek(doctorId, dayOfWeek);
+        if (schedules.isEmpty()) {
+            // 스케줄이 없으면 전부 예약 불가
+            result.put("times", Collections.emptyMap());
+            return result;
+        }
 
-        // 4. 해당 날짜 예약된 시간 조회
+        // 4. 해당 날짜 예약된 시간 조회 (state=R만 포함)
         List<String> reservedTimes = reservationRepository.findTimeByDoctorIdAndDate(doctorId, date);
+        // ✅ 예약시간 포맷 맞추기 (09:00 형식)
+        Set<String> reservedSet = new HashSet<>();
+        for (String time : reservedTimes) {
+            reservedSet.add(normalizeTime(time)); // 9:00 → 09:00
+        }
 
-        // 5. 가능한 시간 계산
-        List<String> availableTimes = new ArrayList<>();
+        // 5. 전체 가능한 슬롯 생성
+        Map<String, Integer> timeMap = new LinkedHashMap<>();
+
         for (Schedule s : schedules) {
             LocalTime start = s.getStartTime();
             LocalTime end = s.getEndTime();
+
             for (LocalTime t = start; t.isBefore(end); t = t.plusMinutes(30)) {
-                String timeStr = t.toString().substring(0,5);
-                if (!reservedTimes.contains(timeStr)) {
-                    availableTimes.add(timeStr);
-                }
+                String timeStr = String.format("%02d:%02d", t.getHour(), t.getMinute());
+
+                // 점심시간(12:00~13:59) 제외
+                if (t.getHour() == 12 || t.getHour() == 13) continue;
+
+                // 예약된 시간은 1, 아니면 0
+                timeMap.put(timeStr, reservedSet.contains(timeStr) ? 1 : 0);
             }
         }
 
-        result.put("times", availableTimes);
+        result.put("times", timeMap);
         return result;
     }
+
+    private String normalizeTime(String time) {
+        if (time == null) return "";
+        String[] parts = time.split(":");
+        if (parts.length < 2) return time;
+        return String.format("%02d:%02d", Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+    }
+
 
     // 기존 private -> public 으로 변경
     public String getKoreanDayOfWeek(DayOfWeek dayOfWeek) {
@@ -212,4 +235,15 @@ public class ReservationService {
         }
         return availableTimes;
     }
+
+    public boolean existsActiveReservation(Long doctorId, LocalDate date, String time) {
+        // 여기서 로그 출력!
+        System.out.println("doctorId=" + doctorId + ", date=" + date + ", time=" + time);
+
+        List<ReservationState> activeStates = List.of(
+                ReservationState.R, ReservationState.D, ReservationState.I
+        );
+        return reservationRepository.existsByDoctorIdAndDateAndTimeAndStateIn(doctorId, date, time, activeStates);
+    }
+
 }

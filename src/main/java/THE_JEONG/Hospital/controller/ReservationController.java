@@ -15,6 +15,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.*;
 
 @Controller
@@ -59,13 +61,17 @@ public class ReservationController {
         Doctor doctor = doctorRepository.findById(dto.getDoctorId()).orElse(null);
         if (doctor == null) return Map.of("status", "fail", "message", "의사를 찾을 수 없습니다.");
 
-        // 안전하게 날짜 파싱
-        String[] parts = dto.getDate().split("-");
-        LocalDate date = LocalDate.of(
-                Integer.parseInt(parts[0]),
-                Integer.parseInt(parts[1]),
-                Integer.parseInt(parts[2])
-        );
+        // 날짜, 시간 파싱
+        LocalDate date = LocalDate.parse(dto.getDate());
+        LocalTime time = LocalTime.parse(dto.getTime());
+        LocalDateTime reservationDateTime = LocalDateTime.of(date, time);
+
+        LocalDateTime now = LocalDateTime.now();
+
+        // 2시간 이내(현재~2시간 후까지) 예약 불가
+        if (!reservationDateTime.isAfter(now.plusHours(2))) {
+            return Map.of("status", "fail", "message", "임박한 시간(2시간 이내)은 예약이 마감되었습니다.");
+        }
 
         // 점심시간(12:00~13:59) 예약 불가
         try {
@@ -76,6 +82,10 @@ public class ReservationController {
             }
         } catch (Exception e) {
             return Map.of("status", "fail", "message", "시간 형식이 올바르지 않습니다.");
+        }
+
+        if (reservationService.existsActiveReservation(doctor.getId(), date, dto.getTime())) {
+            return Map.of("status", "fail", "message", "이미 해당 시간에 예약이 존재합니다. (예약 마감)");
         }
 
         reservationService.reserveWithDoctorAndTime(
@@ -179,9 +189,6 @@ public class ReservationController {
     }
 
 
-
-
-
     @GetMapping("/reservation/complete")
     public String reservationCompletePage(
             @RequestParam String name,
@@ -189,6 +196,7 @@ public class ReservationController {
             @RequestParam String time,
             @RequestParam String department,
             @RequestParam String doctorName,
+            @RequestParam(required = false) String doctorImage,
             Model model
     ) {
         model.addAttribute("name", name);
@@ -196,7 +204,10 @@ public class ReservationController {
         model.addAttribute("time", time);
         model.addAttribute("department", department);
         model.addAttribute("doctorName", doctorName);
+        model.addAttribute("doctorImage", doctorImage != null ? doctorImage : "/images/default-doctor.jpg");
+
         return "reservationComplete";
     }
+
 
 }
