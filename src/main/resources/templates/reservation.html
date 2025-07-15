@@ -569,29 +569,39 @@
 
           const reservedTimes = data.times || {};
           const now = new Date();
-          const isToday = selected.date === now.toISOString().split("T")[0];
+          const nowPlus2 = new Date(now.getTime() + 2 * 60 * 60 * 1000);
 
-          times.forEach(time => {
-            const reserved = reservedTimes[time] || 0;
-            const selectedDateTime = new Date(`${selected.date}T${time}:00`);
-            const isPast = isToday && selectedDateTime <= now;
+          times.forEach(slot => {
+            const reserved = reservedTimes[slot] || 0;
+            const slotDate = new Date(`${selected.date}T${slot}:00`);
+            const isToday = selected.date === now.toISOString().split("T")[0];
+            const isPast = isToday && slotDate <= nowPlus2;
 
             const btn = document.createElement('button');
             btn.className = 'btn time-btn';
 
-            if (isPast || reserved >= 1) {
+            let disabledReason = '';
+            if (reserved >= 1) {
               btn.classList.add('btn-secondary');
               btn.disabled = true;
-              btn.innerHTML = `<i class="fas fa-times me-1"></i>${time}<br><small>예약 마감</small>`;
+              btn.innerHTML = `<i class="fas fa-times me-1"></i>${slot}<br><small>예약 마감</small>`;
+              disabledReason = '이미 예약된 시간입니다.';
+            } else if (isPast) {
+              btn.classList.add('btn-secondary');
+              btn.disabled = true;
+              btn.innerHTML = `<i class="fas fa-times me-1"></i>${slot}<br><small>예약 마감</small>`;
+              disabledReason = '임박한 시간(2시간 이내) 예약 불가';
             } else {
               btn.classList.add('btn-primary');
-              btn.innerHTML = `<i class="fas fa-check me-1"></i>${time}`;
+              btn.innerHTML = `<i class="fas fa-check me-1"></i>${slot}`;
               btn.onclick = () => {
-                selected.time = time;
+                selected.time = slot;
                 render();
               };
             }
-
+            if (disabledReason) {
+              btn.title = disabledReason;
+            }
             const col = document.createElement('div');
             col.className = 'col';
             col.appendChild(btn);
@@ -635,7 +645,9 @@
         body: JSON.stringify({ date: selected.date, time: selected.time, doctorId: selected.doctorId })
       }).then(res => {
         if (res.ok) {
-          window.location.href = `/reservation/complete?name=${encodeURIComponent("홍길동")}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}`;
+          // 실제 사용자 이름을 input에서 읽어서 넘김
+          const userName = document.getElementById('sessionUserName')?.value || '고객';
+          window.location.href = `/reservation/complete?name=${encodeURIComponent(userName)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}&doctorImage=${encodeURIComponent(selected.doctorImage)}`;
         } else {
           alert("예약 실패");
         }

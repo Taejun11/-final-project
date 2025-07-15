@@ -7,7 +7,7 @@
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
-<div class="container mt-5">
+<div class="container" style="margin-top: 150px !important;">
   <h2 class="mb-4 text-center" th:text="#{diagnosis.list.title}">나의 진단서 목록</h2>
   <form th:if="${currentUser.role.name() == 'A'}"
         method="get" th:action="@{/diagnosis/list}" class="d-flex mb-3 gap-2">
@@ -59,7 +59,7 @@
     </ul>
   </div>
 
-  <div class="text-center mt-4">
+  <div class="text-center mt-4 mb-4">
     <a href="/myPage" class="btn btn-secondary" th:text="#{diagnosis.list.mypage}">← 마이페이지</a>
   </div>
 </div>
