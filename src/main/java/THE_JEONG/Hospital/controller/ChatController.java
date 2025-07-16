@@ -37,9 +37,70 @@ public class ChatController {
         String userMessage = extractUserMessage(request);
         String normalizedMsg = userMessage.replaceAll("\\s+", ""); // 모든 공백 제거
 
-        // [우선순위 상향] 2. 예약 가능 시간 안내 (예: "김민수16일진료가능시간" 등 띄어쓰기 없이도 인식)
+        // "예약" 관련 키워드 안내
+        if (normalizedMsg.contains("예약")) {
+            String reservationUrl = "/reservation";
+            String reply =
+                    "🩺 <b>진료 예약 안내</b>\n\n" +
+                    "진료 예약은 아래 링크에서 간편하게 하실 수 있습니다.\n" +
+                    "👉 <a href='" + reservationUrl + "'>예약 바로가기</a>\n\n" +
+                    "<b>예약 방법 안내</b>\n" +
+                    "1️⃣ 진료과, 의사, 날짜를 선택해 주세요.\n" +
+                    "2️⃣ <b>예약 가능한 시간</b>만 선택할 수 있습니다.\n" +
+                    "3️⃣ 예약 완료 후 <b>마이페이지</b>에서 예약 내역을 확인하실 수 있습니다.\n" +
+                    "4️⃣ 예약 취소도 마이페이지에서 가능합니다.\n" +
+                    "5️⃣ 예약 시간은 <b>30분 단위</b>로만 가능합니다.\n" +
+                    "6️⃣ <b>현재 시각 기준 2시간 이내</b>의 시간은 예약이 마감됩니다.\n\n" +
+                    "예시) <b>김민수 선생님 18일 진료표</b>처럼 입력하시면 빠르게 진료가능 시간을 안내받으실 수 있습니다.";
+            Map<String, Object> response = Map.of(
+                    "template", Map.of(
+                            "outputs", List.of(
+                                    Map.of("simpleText", Map.of("text", reply))
+                            )
+                    )
+            );
+            return ResponseEntity.ok(response);
+        }
+
+        // "주차" 키워드 안내
+        if (normalizedMsg.contains("주차")) {
+            String parkingUrl = "/guide/parking";
+            String reply =
+                    "🚗 <b>병원 주차 안내</b>\n\n" +
+                    "병원 방문 시 주차장 이용이 가능합니다.\n" +
+                    "👉 <a href='" + parkingUrl + "'>주차 안내 바로가기</a>\n\n" +
+                    "• 주차 위치, 이용 시간, 요금 등 자세한 정보는 안내 페이지를 참고해 주세요.";
+            Map<String, Object> response = Map.of(
+                    "template", Map.of(
+                            "outputs", List.of(
+                                    Map.of("simpleText", Map.of("text", reply))
+                            )
+                    )
+            );
+            return ResponseEntity.ok(response);
+        }
+
+        // "약국" 또는 "약" 키워드 안내
+        if (normalizedMsg.contains("약국")) {
+            String pharmacyUrl = "/pharmacy";
+            String reply =
+                    "💊 <b>인근 약국 안내</b>\n\n" +
+                    "진료 후 편리하게 이용하실 수 있는 인근 약국 정보를 안내해 드립니다.\n" +
+                    "👉 <a href='" + pharmacyUrl + "'>약국 안내 바로가기</a>\n\n" +
+                    "• 위치, 운영 시간 등 상세 정보는 안내 페이지에서 확인해 주세요.";
+            Map<String, Object> response = Map.of(
+                    "template", Map.of(
+                            "outputs", List.of(
+                                    Map.of("simpleText", Map.of("text", reply))
+                            )
+                    )
+            );
+            return ResponseEntity.ok(response);
+        }
+
+        // [우선순위 상향] 2. 진료시간표 시간 안내 (예: "김민수16일 진료표" 등 띄어쓰기 없이도 인식)
         LocalDate today = LocalDate.now();
-        if (normalizedMsg.contains("예약가능시간") || normalizedMsg.contains("진료가능시간")) {
+        if (normalizedMsg.contains("진료표")) {
             String doctorName = null;
             for (Doctor doc : doctorService.findAll()) {
                 if (normalizedMsg.contains(doc.getName())) {
@@ -85,11 +146,12 @@ public class ChatController {
                     List<String> availableTimes = reservationService.getAvailableTimes(doctor.getId(), date);
                     // 6. 안내 메시지 생성
                     StringBuilder reply = new StringBuilder();
-                    reply.append(doctor.getName()).append(" 선생님 ").append(date).append(" 예약 가능 시간\n");
+                    reply.append("⏰ <b>진료 가능 시간 안내</b>\n\n");
+                    reply.append(doctor.getName()).append(" 선생님의 ").append(date).append(" 예약 가능 시간표입니다.\n");
                     reply.append("(🟢 예약 가능, 🔴 예약 불가, 🔵 점심시간)\n");
                     reply.append("────────────────────\n");
                     if (allSlots.isEmpty() || isHoliday) {
-                        reply.append("🔴 예약 가능한 시간이 없습니다(휴가 또는 모두 예약됨).");
+                        reply.append("🔴 예약 가능한 시간이 없습니다(휴가 또는 모두 예약됨).\n");
                     } else {
                         int col = 4;
                         for (int i = 0; i < allSlots.size(); i++) {
@@ -111,12 +173,11 @@ public class ChatController {
                             }
                         }
                         reply.append("\n────────────────────");
-
                         String reservationUrl = String.format(
                                 "/reservation?dept=%s&doctorId=%d&doctorName=%s&doctorImage=%s&date=%s",
                                 doctor.getDepartment().getName(), doctor.getId(), doctor.getName(), doctor.getProfileImage(), date.toString()
                         );
-                        reply.append(String.format("\n<a href='%s'>%s 선생님 예약하기</a>", reservationUrl, doctor.getName()));
+                        reply.append(String.format("\n👉 <a href='%s'>%s 선생님 예약하기</a>", reservationUrl, doctor.getName()));
                     }
                     Map<String, Object> response = Map.of(
                             "template", Map.of(

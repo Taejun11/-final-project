@@ -13,8 +13,8 @@
             language: 'ko',
             language_url: '/js/notice_ko.js',
             height: 400,
-            plugins: 'image link lists code table',
-            toolbar: 'undo redo | bold italic underline | alignleft aligncenter alignright | bullist numlist | image link | code table',
+            plugins: 'link lists code table',
+            toolbar: 'undo redo | bold italic underline | alignleft aligncenter alignright | bullist numlist | code table',
             branding: false,
             promotion: false,
             images_upload_url: '/upload/image',
@@ -29,8 +29,8 @@
                 .then(response => response.json())
                 .then(data => {
                     console.log("서버 응답 데이터:", data); // 여기에 실제 응답 로그 출력
-            console.log("🟦 location:", data.location);
-            console.log("📘 타입:", typeof data.location);
+                    console.log("🟦 location:", data.location);
+                    console.log("📘 타입:", typeof data.location);
 
                     if (!data.location) throw new Error("서버 응답에 'location' 키 없음");
 

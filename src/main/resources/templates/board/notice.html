@@ -5,39 +5,83 @@
   <title>공지사항</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
-    .burgundy-header {
-      background-color: #87001c;
-      color: white;
-    }
-    .burgundy-btn {
-      background-color: #87001c;
-      color: white;
-    }
-    .burgundy-btn:hover {
-      background-color: #a31630;
-    }
-    .btn-primary {
-      background-color: #87001c;
-      border-color: #87001c;
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f4f8ff;
+      color: #333;
+      margin-top: 0;
     }
 
-    .btn-primary:hover {
+    .container {
+      margin: 120px auto;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 40px;
+      font-weight: bold;
+    }
+
+    table.table {
+      font-size: 0.95rem;
+      background-color: #fff;
+      border-collapse: collapse;
+      border-top: 2px solid #87001c;
+    }
+
+    table.table th, table.table td {
+      text-align: center;
+      vertical-align: middle;
+      border-bottom: 1px solid #ccc;
+      padding: 12px 8px;
+    }
+
+    table.table thead th {
+      background-color: #f8f1f3;
+      font-weight: 600;
+      color: #87001c;
+    }
+
+    table.table tbody tr:hover {
+      background-color: #fff5f7;
+    }
+
+    table.table td a {
+      color: black;
+      text-decoration: none;
+    }
+
+    table.table td a:hover {
+      text-decoration: underline;
+    }
+
+    .burgundy-btn, .btn-primary {
+      background-color: #87001c;
+      border-color: #87001c;
+      color: white;
+    }
+
+    .btn-primary:hover, .burgundy-btn:hover {
       background-color: #6b0016;
       border-color: #6b0016;
     }
+
     .text-end {
       margin-top: 20px;
     }
+
     .pagination .page-item.active .page-link {
       background-color: #87001c;
       border-color: #87001c;
       color: white;
     }
+
     .pagination .page-item.disabled .page-link {
       color: #ccc;
       pointer-events: none;
       background-color: #f8f9fa;
     }
+
     form.d-flex select,
     form.d-flex input {
       min-width: 160px;
@@ -45,79 +89,115 @@
   </style>
 </head>
 
+<body>
 <div th:replace="fragments/header :: header"></div>
 
-<body class="container mt-5">
-<h2 class="text-center mb-4">공지사항</h2>
+<div class="container">
+  <h2>공지사항</h2>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="mb-3">
+      <span th:text="'게시글 수 : ' + ${noticePage.totalElements}"></span>
+    </div>
 
-  <!-- 총 게시글 수 -->
-  <div class="mb-3">
-    <span th:text="'게시글 수 : ' + ${noticePage.totalElements}"></span>
+    <form class="d-flex justify-content-end mb-3" method="get" th:action="@{/board/notice}">
+      <select name="searchType" class="form-select w-auto me-2" id="searchType">
+        <option value="title" th:selected="${searchType == 'title'}">제목</option>
+        <option value="category" th:selected="${searchType == 'category'}">카테고리</option>
+      </select>
+
+      <div id="keywordContainer" class="me-2">
+        <input type="text" name="keyword" class="form-control"
+               th:if="${searchType == null or searchType == 'title'}"
+               th:value="${keyword}">
+        <select name="keyword" class="form-select"
+                th:if="${searchType == 'category'}">
+          <option value="일반공지" th:selected="${keyword == '일반공지'}">일반공지</option>
+          <option value="이벤트" th:selected="${keyword == '이벤트'}">이벤트</option>
+          <option value="사이트안내" th:selected="${keyword == '사이트안내'}">사이트안내</option>
+          <option value="의료상식" th:selected="${keyword == '의료상식'}">의료상식</option>
+          <option value="이달의 우수사원" th:selected="${keyword == '이달의 우수사원'}">이달의 우수사원</option>
+        </select>
+      </div>
+
+      <button class="btn burgundy-btn" type="submit">검색</button>
+    </form>
   </div>
 
-  <form class="d-flex justify-content-end mb-3" method="get" th:action="@{/board/notice}">
-    <select name="searchType" class="form-select w-auto me-2">
-      <option value="title" th:selected="${searchType == 'title'}">제목</option>
-      <option value="category" th:selected="${searchType == 'category'}">카테고리</option>
-    </select>
-    <input type="text" name="keyword" th:value="${keyword}" class="form-control w-25 me-2">
-    <button class="btn burgundy-btn" type="submit">검색</button>
-  </form>
+  <div class="mb-3 text-end" sec:authorize="hasRole('A')">
+    <a th:href="@{/board/notice_writeForm}" class="btn btn-primary">글쓰기</a>
+    <a th:href="@{/board/notice_trash}" class="btn btn-outline-secondary ms-2">삭제된 글 보기</a>
+  </div>
+
+  <table class="table table-hover text-center align-middle">
+    <thead>
+    <tr>
+      <th>번호</th>
+      <th>분류</th>
+      <th>제목</th>
+      <th>등록일</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="notice, stat : ${noticePage.content}">
+      <td th:text="${stat.count}">1</td>
+      <td th:text="${notice.category}">공지</td>
+      <td>
+        <a th:href="@{'/board/notice_view/' + ${notice.id}}" th:text="${notice.title}">제목</a>
+      </td>
+      <td th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd')}">2025-07-10</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <nav th:if="${noticePage.totalPages > 0}" aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:classappend="${noticePage.first} ? 'disabled'">
+        <a th:href="@{/board/notice(page=${noticePage.number == 0 ? 0 : noticePage.number - 1})}" class="page-link">이전</a>
+      </li>
+      <li th:each="i : ${#numbers.sequence(1, noticePage.totalPages)}"
+          class="page-item"
+          th:classappend="${i == noticePage.number + 1} ? 'active'">
+        <a th:href="@{/board/notice(page=${i - 1})}" th:text="${i}" class="page-link"></a>
+      </li>
+      <li class="page-item" th:classappend="${noticePage.last} ? 'disabled'">
+        <a th:href="@{/board/notice(page=${noticePage.number + 1})}" class="page-link">다음</a>
+      </li>
+    </ul>
+  </nav>
 </div>
-
-<div class="mb-3 text-end" sec:authorize="hasRole('A')">
-  <a th:href="@{/board/notice_writeForm}" class="btn btn-primary">글쓰기</a>
-  <a th:href="@{/board/notice_trash}" class="btn btn-outline-secondary ms-2">삭제된 글 보기</a>
-</div>
-
-<table class="table table-hover text-center align-middle">
-  <thead class="burgundy-header">
-  <tr>
-    <th>번호</th>
-    <th>분류</th>
-    <th>제목</th>
-    <th>등록일</th>
-  </tr>
-  </thead>
-  <tbody>
-  <tr th:each="notice, stat : ${noticePage.content}">
-    <td th:text="${stat.count}">1</td>
-    <td th:text="${notice.category}">공지</td>
-    <td>
-      <a th:href="@{'/board/notice_view/' + ${notice.id}}" th:text="${notice.title}">제목</a>
-    </td>
-    <td th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd')}">2025-07-10</td>
-  </tr>
-  </tbody>
-</table>
-
-<!-- ✅ 페이징 네비게이션: 페이지 수 2개 이상일 때만 표시 -->
-<nav th:if="${noticePage.totalPages > 0}" aria-label="Page navigation" class="mt-4">
-  <ul class="pagination justify-content-center" style="list-style: none; padding: 0; margin: 0;">
-
-    <!-- 이전 버튼 -->
-    <li class="page-item" th:classappend="${noticePage.first} ? 'disabled'">
-      <a th:href="@{/board/notice(page=${noticePage.number == 0 ? 0 : noticePage.number - 1})}" class="page-link">이전</a>
-    </li>
-
-    <!-- 페이지 번호 버튼 -->
-    <li th:each="i : ${#numbers.sequence(1, noticePage.totalPages)}"
-        class="page-item"
-        th:classappend="${i == noticePage.number + 1} ? 'active'">
-      <a th:href="@{/board/notice(page=${i - 1})}" th:text="${i}" class="page-link"></a>
-    </li>
-
-    <!-- 다음 버튼 -->
-    <li class="page-item" th:classappend="${noticePage.last} ? 'disabled'">
-      <a th:href="@{/board/notice(page=${noticePage.number + 1})}" class="page-link">다음</a>
-    </li>
-
-  </ul>
-</nav>
 
 <div th:replace="fragments/footer :: footer"></div>
 
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchTypeSelect = document.getElementById("searchType");
+    const keywordContainer = document.getElementById("keywordContainer");
+
+    function renderKeywordField(type) {
+      let html = '';
+      if (type === 'category') {
+        html = `
+          <select name="keyword" class="form-select" style="width: 241px">
+            <option value="일반공지">일반공지</option>
+            <option value="이벤트">이벤트</option>
+            <option value="사이트안내">사이트안내</option>
+            <option value="의료상식">의료상식</option>
+            <option value="이달의 우수사원">이달의 우수사원</option>
+          </select>
+        `;
+      } else {
+        html = `<input type="text" name="keyword" class="form-control">`;
+      }
+      keywordContainer.innerHTML = html;
+    }
+
+    renderKeywordField(searchTypeSelect.value);
+
+    searchTypeSelect.addEventListener("change", function () {
+      renderKeywordField(this.value);
+    });
+  });
+</script>
 </body>
 </html>

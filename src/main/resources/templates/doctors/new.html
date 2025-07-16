@@ -78,7 +78,7 @@
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label for="position" class="form-label" th:text="#{doctors.new.position}">직책</label>
-                        <input type="text" class="form-control" id="position" name="position">
+                        <input type="text" class="form-control" id="position" name="position" required>
                     </div>
                     <div class="col-md-6">
                         <label for="email" class="form-label" th:text="#{email}">이메일</label>
@@ -102,7 +102,7 @@
 
                 <div class="mb-3">
                     <label for="description" class="form-label" th:text="#{doctors.new.intro}">자기소개</label>
-                    <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
                 </div>
 
                 <div class="mb-3">
@@ -176,6 +176,28 @@
     });
 
     function validateForm() {
+        // 성별 선택 확인
+        const genderInputs = document.querySelectorAll('input[name="gender"]');
+        const genderSelected = Array.from(genderInputs).some(input => input.checked);
+        if (!genderSelected) {
+            alert("[[#{doctors.new.error.missingGender}]]");
+            return false;
+        }
+
+        // 직책 입력 확인
+        const position = document.getElementById("position").value.trim();
+        if (!position) {
+            alert("[[#{doctors.new.error.missingPosition}]]");
+            return false;
+        }
+
+        // 자기소개 입력 확인
+        const description = document.getElementById("description").value.trim();
+        if (!description) {
+            alert("[[#{doctors.new.error.missingIntro}]]");
+            return false;
+        }
+
         // 이메일 중복 체크 확인
         const emailChecked = document.getElementById("emailChecked").value;
         if (emailChecked !== "true") {
