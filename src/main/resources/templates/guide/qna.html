@@ -2,9 +2,8 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>1:1 고객문의 홈</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <title th:text="#{qna.title}">1:1 고객문의 홈</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
             background: #f7fafd;
@@ -77,21 +76,21 @@
 <div class="container my-5 qna-home-container">
     <div class="qna-home-card card">
         <div class="card-body">
-            <h4 class="qna-home-title">문의 안내</h4>
-            <p class="qna-home-text">
+            <h4 class="qna-home-title" th:text="#{qna.guide.title}">문의 안내</h4>
+            <p class="qna-home-text" th:utext="#{qna.guide.content}">
                 저희 병원은 언제나 고객님의 소리에 귀 기울이고 있습니다.<br>
                 병원에 궁금한 점을 문의하거나 개선됐으면 하는 것을 건의해주세요.<br>
                 가능한 신속하게 해결해드리겠습니다.
             </p>
             <div class="mt-4 d-flex flex-wrap gap-2 qna-home-btns">
-                <a th:href="@{/guide/qnaWrite}" class="btn btn-primary">문의하러 가기</a>
-                <a th:href="@{/guide/myQnA}" class="btn btn-outline-secondary">내 문의 확인하기</a>
-                <a th:href="@{/guide/qnaAnswer}" sec:authorize="hasRole('A')" class="btn btn-warning">접수된 문의 확인하기</a>
+                <a th:href="@{/guide/qnaWrite}" class="btn btn-primary" th:text="#{qna.write}">문의하러 가기</a>
+                <a th:href="@{/guide/myQnA}" class="btn btn-outline-secondary" th:text="#{qna.my.check}">내 문의 확인하기</a>
+                <a th:href="@{/guide/qnaAnswer}" sec:authorize="hasRole('A')" class="btn btn-warning" th:text="#{qna.admin.check}">접수된 문의 확인하기</a>
             </div>
         </div>
     </div>
 </div>
-</body>
-<!-- 푸터 (항상 화면 하단) -->
 <div th:replace="fragments/footer :: footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>

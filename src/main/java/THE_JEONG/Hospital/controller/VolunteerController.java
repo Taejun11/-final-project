@@ -1,7 +1,6 @@
 package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.dto.VolunteerDto;
-import THE_JEONG.Hospital.entity.CustomUserDetails;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.entity.Volunteer;
 import THE_JEONG.Hospital.service.VolunteerService;
@@ -16,7 +15,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -27,10 +25,10 @@ import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 
 @Controller
@@ -199,6 +197,8 @@ public class VolunteerController {
         }
 
         List<Volunteer> myVolunteers = volunteerService.findByApplicant(user);
+//        최신 봉사활동 순으로 정렬
+        Collections.reverse(myVolunteers);
         model.addAttribute("myVolunteers", myVolunteers);
         return "/volunteer/volunteerMy";
     }
