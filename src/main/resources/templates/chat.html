@@ -55,7 +55,7 @@ body {
     }
 
     #chatbox {
-      height: 600px;
+      height: 600px; /* 원하는 높이로 변경 */
       overflow-y: auto;
       padding: 1.5rem;
       background-color: #fafbfc;
@@ -209,12 +209,7 @@ body {
       }
     }
 
-    .card {
-      border: 1px solid #e9ecef;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      transition: all 0.3s ease;
-    }
+
 
     .card:hover {
       transform: translateY(-2px);
@@ -249,6 +244,109 @@ body {
       transform: translateY(-1px);
     }
 
+    .chatbot-card-btn {
+      border: 2px solid #1976d2;
+      background: #fff;
+      color: #1976d2;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 8px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .chatbot-card-btn:last-child {
+      margin-right: 0;
+    }
+    .chatbot-card-btn:hover {
+      background: #1976d2;
+      color: #fff;
+    }
+
+    .card {
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+
+      width: 100%;
+      padding: 1.5rem 1rem;
+      display: flex;
+      align-items: stretch; /* stretch로 세로 공간 채움 */
+    }
+
+    .card img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-text {
+      font-size: 0.9rem;
+      color: #6c757d;
+      margin-bottom: 0;
+    }
+
+    .dept-card {
+      padding: 1.5rem 1rem;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .dept-img-wrap {
+      width: 90px;
+      min-width: 90px;
+      height: 90px;
+      background: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dept-img {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+    }
+
+    .dept-title {
+      font-size: 1.0rem;
+      font-weight: 700;
+      color: #222;
+      display: flex;
+      align-items: center;
+      gap: 0.3em;
+    }
+
+    .dept-desc {
+      font-size: 0.95rem;
+      color: #6c757d;
+      margin-top: 0.2rem;
+    }
+
+    .doctor-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 0.2rem;
+    }
+    .doctor-dept {
+      font-size: 0.95rem;
+      color: #05be43;
+      font-weight: 500;
+    }
+
     @media (max-width: 768px) {
       .main-container {
         margin: 1rem;
@@ -259,10 +357,6 @@ body {
         font-size: 2rem;
       }
 
-      #chatbox {
-        height: 400px;
-        padding: 1rem;
-      }
 
       .chat-message {
         max-width: 90%;
@@ -373,7 +467,7 @@ body {
     chatbox.scrollTop = chatbox.scrollHeight;
 
     try {
-      const res = await fetch("https://d4f882204144.ngrok-free.app/chat", {
+      const res = await fetch("https://b10f0d857214.ngrok-free.app/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -398,7 +492,7 @@ body {
           chatbox.appendChild(botDiv);
         } else if (output.carousel) {
           const row = document.createElement("div");
-          row.className = "row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mt-2 fade-in";
+          row.className = "row row-cols-1 row-cols-md-2 row-cols-lg-2 g-3 mt-2 fade-in";
 
           output.carousel.items.forEach(card => {
             const col = document.createElement("div");
@@ -406,22 +500,24 @@ body {
 
             const imageUrl = card.thumbnail?.imageUrl || "https://via.placeholder.com/80x80?text=이미지";
             col.innerHTML = `
-              <div class="card h-100 p-2">
-                <div class="d-flex align-items-center">
-                  <div class="me-3">
-                    <img src="${imageUrl}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 6px;">
+              <div class="card dept-card h-100 p-2">
+                <div class="d-flex w-100 align-items-stretch">
+                  <!-- 왼쪽: 이미지/아이콘 -->
+                  <div class="dept-img-wrap d-flex align-items-center justify-content-center">
+                    <img src="${imageUrl}" alt="" class="dept-img">
                   </div>
-                  <div class="flex-grow-1 d-flex flex-column justify-content-center">
-                    <div>
-                      <h5 class="card-title mb-1">${card.title}</h5>
-                      <p class="card-text small text-muted">${card.description}</p>
+                  <!-- 오른쪽: 텍스트/버튼 -->
+                  <div class="flex-grow-1 d-flex flex-column justify-content-between ps-3">
+                    <div class="d-flex flex-column align-items-end">
+                      <div class="doctor-name">${card.title.split(' (')[0]}</div>
+                      ${card.dept ? `<div class="doctor-dept">${card.dept}</div>` : ""}
                     </div>
-                    <div class="text-end">
+                    <div class="d-flex justify-content-end mt-2">
                       ${
                         card.buttons
                           ? card.buttons.map(
                               btn => `
-                                <button class="btn btn-outline-primary btn-sm me-1" onclick="sendPredefined('${btn.messageText}')">
+                                <button class="btn btn-outline-primary btn-sm" onclick="sendPredefined('${btn.messageText}')">
                                   ${btn.label}
                                 </button>
                               `
