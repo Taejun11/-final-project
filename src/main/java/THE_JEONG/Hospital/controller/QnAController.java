@@ -32,6 +32,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Collections;
 import java.util.List;
 
 @Controller
@@ -160,9 +161,14 @@ public class QnAController {
         if (user == null) {
             return "redirect:/login";
         }
-
-        List<QnA> qnaList = qnaService.findAllByUserId(user.getUserId());
-        model.addAttribute("qnaList", qnaList);
+        try {
+            List<QnA> qnaList = qnaService.findAllByUserId(user.getUserId());
+            model.addAttribute("qnaList", qnaList != null ? qnaList : Collections.emptyList());
+        } catch (Exception e) {
+            e.printStackTrace();
+            model.addAttribute("qnaList", Collections.emptyList());
+            // 필요시 에러 페이지 리턴 or 에러 메시지 전달
+        }
         return "guide/myQnA";
     }
 
