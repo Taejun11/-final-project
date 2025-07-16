@@ -17,7 +17,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import static THE_JEONG.Hospital.constant.VolunteerStatus.CLOSED;
 import static THE_JEONG.Hospital.constant.VolunteerStatus.RECRUITING;
@@ -108,7 +107,7 @@ private String saveFile(MultipartFile file) {
 
         // 원본 파일명 그대로 사용
         Path savePath = Paths.get(uploadDir, originalFilename);
-        // 기존 파일 덮어쓰기 주의!
+
         file.transferTo(savePath.toFile());
 
         // 원본 파일 이름을 반환 (DB에는 원본 이름 저장)
@@ -133,7 +132,7 @@ private String saveFile(MultipartFile file) {
                 .filename(volunteer.getFilename())
                 .build();
     }
-
+//    내가 신청한 봉사활동 목록 받아오는 부분
     public List<Volunteer> findByApplicant(User user) {
         return volunteerRepository.findAllByApplicantsContaining(user);
     }
