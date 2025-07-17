@@ -106,18 +106,20 @@
 
 <body class="container mt-5">
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 <div th:replace="fragments/header :: header"></div>
 
-<h5 class="title">공지사항</h5>
+<h5 class="title" th:text="#{notice.list.title}">공지사항</h5>
 <h2 class="text-left mb-4" th:text="${notice.title}">공지 제목</h2>
 
 <div class="mb-3">
   <label class="form-label"></label>
-  <span class="category-badge" th:text="${notice.category}">카테고리</span>
+  <span class="category-badge" th:text="#{notice.view.category}" th:attr="data-category=${notice.category}">카테고리</span>
 </div>
 
 <div class="mb-3">
-  <label class="form-label">작성일:</label>
+  <label class="form-label" th:text="#{notice.view.createdDate}">작성일:</label>
   <span th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd HH:mm')}">2025-07-10</span>
 </div>
 
@@ -160,7 +162,7 @@
 <!-- ✅ 첨부 문서 다운로드 -->
 <div class="border p-3 notice-download mt-4">
   <div th:if="${notice.filename != null and notice.storedFilename != null}">
-    <h5>첨부 파일</h5>
+    <h5 th:text="#{notice.view.fileDownload}">첨부 파일</h5>
     <ul class="list-unstyled">
       <li th:each="fileName, iterStat : ${#strings.arraySplit(notice.filename, ',')}">
         <span th:with="storedFileName=${#strings.arraySplit(notice.storedFilename, ',')[iterStat.index]}">
@@ -195,8 +197,8 @@
   <script>
     // ✅ 카테고리 배지 색상 추가
     document.querySelectorAll('.category-badge').forEach(el => {
-      const text = el.textContent.trim();
-      switch (text) {
+      const category = el.getAttribute('data-category');
+      switch (category) {
         case '일반공지': el.classList.add('badge-general'); break;
         case '이벤트': el.classList.add('badge-event'); break;
         case '사이트안내': el.classList.add('badge-guide'); break;
@@ -205,9 +207,6 @@
       }
     });
   </script>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
 
 </body>
 </html>
