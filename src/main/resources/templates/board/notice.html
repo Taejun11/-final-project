@@ -86,6 +86,23 @@
     form.d-flex input {
       min-width: 160px;
     }
+
+    .category-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 50px;
+      color: white;
+      margin-bottom: 12px;
+    }
+
+    .badge-general { background-color: #6f42c1; }       /* 일반공지 - 보라색 */
+    .badge-event { background-color: #0d6efd; }         /* 이벤트 - 파란색 */
+    .badge-guide { background-color: #ffc107; color: black; } /* 사이트안내 - 노란색 */
+    .badge-health { background-color: #20c997; }        /* 의료상식 - 청록색 */
+    .badge-staff { background-color: #fd7e14; }         /* 이달의 우수사원 - 주황색 */
+
   </style>
 </head>
 
@@ -141,7 +158,9 @@
     <tbody>
     <tr th:each="notice, stat : ${noticePage.content}">
       <td th:text="${stat.count}">1</td>
-      <td th:text="${notice.category}">공지</td>
+      <td>
+        <span class="category-badge" th:text="${notice.category}"></span>
+      </td>
       <td>
         <a th:href="@{'/board/notice_view/' + ${notice.id}}" th:text="${notice.title}">제목</a>
       </td>
@@ -197,6 +216,18 @@
     searchTypeSelect.addEventListener("change", function () {
       renderKeywordField(this.value);
     });
+        // ✅ 카테고리 배지 색상 추가
+    document.querySelectorAll('.category-badge').forEach(el => {
+      const text = el.textContent.trim();
+      switch (text) {
+        case '일반공지': el.classList.add('badge-general'); break;
+        case '이벤트': el.classList.add('badge-event'); break;
+        case '사이트안내': el.classList.add('badge-guide'); break;
+        case '의료상식': el.classList.add('badge-health'); break;
+        case '이달의 우수사원': el.classList.add('badge-staff'); break;
+      }
+    });
+
   });
 </script>
 </body>

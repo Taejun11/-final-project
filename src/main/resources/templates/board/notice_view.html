@@ -85,6 +85,22 @@
     form.d-flex select, form.d-flex input { min-width: 160px; }
 
     .text-end { margin-top: 20px; }
+
+    .category-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 50px;
+    color: white;
+    margin-bottom: 12px;
+  }
+
+  .badge-general { background-color: #6f42c1; }   /* 일반공지 - 보라색 */
+  .badge-event { background-color: #0d6efd; }     /* 이벤트 - 파란색 */
+  .badge-guide { background-color: #ffc107; color: black; } /* 사이트안내 - 노란색 */
+  .badge-health { background-color: #20c997; }    /* 의료상식 - 청록색 */
+  .badge-staff { background-color: #fd7e14; }     /* 이달의 우수사원 - 주황색 */
   </style>
 </head>
 
@@ -97,7 +113,7 @@
 
 <div class="mb-3">
   <label class="form-label"></label>
-  <span th:text="${notice.category}">카테고리</span>
+  <span class="category-badge" th:text="${notice.category}">카테고리</span>
 </div>
 
 <div class="mb-3">
@@ -175,6 +191,20 @@
 </div>
 
 <div th:replace="fragments/footer :: footer"></div>
+
+  <script>
+    // ✅ 카테고리 배지 색상 추가
+    document.querySelectorAll('.category-badge').forEach(el => {
+      const text = el.textContent.trim();
+      switch (text) {
+        case '일반공지': el.classList.add('badge-general'); break;
+        case '이벤트': el.classList.add('badge-event'); break;
+        case '사이트안내': el.classList.add('badge-guide'); break;
+        case '의료상식': el.classList.add('badge-health'); break;
+        case '이달의 우수사원': el.classList.add('badge-staff'); break;
+      }
+    });
+  </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
