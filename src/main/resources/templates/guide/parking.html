@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>실시간 주차관리</title>
+    <title th:text="#{parking.title}">실시간 주차관리</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
@@ -107,22 +107,32 @@
     </style>
 </head>
 <body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <div th:replace="fragments/header :: header"></div>
 
 
 <!-- 주차안내 설명 영역 -->
 <div class="container mt-5 mb-10">
-    <h1 class="text-center fw-bold">주차안내</h1>
+    <h1 class="text-center fw-bold" th:text="parking.head">주차안내</h1>
     <div class="border p-4 my-4" style="border-left: 5px solid #f57c00; background-color: #fff8e1;">
+        <p th:text="#{parking.timeInfo}">
+            주차장은 고객님의 편의를 위해 24시간 운영됩니다.</p><br>
         <p>
-            주차장은 고객님의 편의를 위해 24시간 운영됩니다.<br>
-            요금은 <strong>입차 후 30분 이내 2,000원</strong>, 이후 <strong>매 1~10분 초과 시마다 500원</strong>씩 가산됩니다.<br>
-            <small class="text-danger">※ 장애인은 50% 할인됩니다. (장애인증 소지자, 복지카드, 국가유공자 카드 소지자 본인에 한함)</small>
+            <span th:text="#{parking.feeInfo}">요금은 </span>
+            <strong th:text="#{parking.feeInfo2}">입차 후 30분 이내 2,000원</strong>,
+            <span th:text="#{parking.feeInfo3}">이후 </span>
+            <strong th:text="#{parking.feeInfo4}">매 1~10분 초과 시마다 500원</strong>
+            <span th:text="#{parking.feeInfo5}">씩 가산됩니다.</span>
+        </p><br>
+        <p>
+            <small th:text="#{parking.disable}" class="text-danger">
+                ※ 장애인은 50% 할인됩니다. (장애인증 소지자, 복지카드, 국가유공자 카드 소지자 본인에 한함)
+            </small>
         </p>
         <p>
-            <strong class="text-danger">차량번호 인식시스템 변경</strong><br>
-            차량번호 자동인식 전체를 꼭 기억해 주세요!
+            <strong th:text="#{parking.autoSystem}" class="text-danger">차량번호 인식시스템</strong><br>
+            <span th:text="#{parking.autoSystemInfo}" >차량번호 자동인식 전체를 꼭 기억해 주세요!</span>
         </p>
         <p>
             <strong>📞 문의전화: <span class="text-danger">02-920-5038</span></strong>
@@ -145,10 +155,8 @@
     </ul>
 </div>
 
-
-
 <div class="container text-center mt-5">
-    <h1 class="fw-bold mt-5">실시간 주차관리 시스템</h1>
+    <h1 class="fw-bold mt-5" th:text="#{parking.title2}">실시간 주차관리 시스템</h1>
 
     <!-- 범례 영역 -->
     <div class="legend-box d-flex justify-content-center align-items-center gap-4 mt-3">
