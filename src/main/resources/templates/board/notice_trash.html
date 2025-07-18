@@ -65,6 +65,23 @@
             background-color: #f8f9fa;
         }
 
+        .category-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 50px;
+      color: white;
+      margin-bottom: 12px;
+    }
+
+    .badge-general { background-color: #6f42c1; }       /* 일반공지 - 보라색 */
+    .badge-event { background-color: #0d6efd; }         /* 이벤트 - 파란색 */
+    .badge-guide { background-color: #ffc107; color: black; } /* 사이트안내 - 노란색 */
+    .badge-health { background-color: #20c997; }        /* 의료상식 - 청록색 */
+    .badge-staff { background-color: #fd7e14; }         /* 이달의 우수사원 - 주황색 */
+
+
     </style>
 </head>
 <body>
@@ -78,18 +95,22 @@
         <thead>
         <tr>
             <th>번호</th>
-            <th>보도기관</th>
-            <th>기사제목</th>
-            <th>보도일자</th>
+            <th>카테고리</th>
+            <th>제목</th>
+            <th>작성일자</th>
             <th>복구</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="notice, stat : ${noticePage.content}">
             <td th:text="${noticePage.totalElements - (noticePage.number * noticePage.size + stat.index)}"></td>
-            <td th:text="${notice.mediaName}"></td>
-            <td><a th:href="${notice.link}" th:text="${notice.title}" target="_blank"></a></td>
-            <td th:text="${#temporals.format(notice.publishedDate, 'yyyy-MM-dd')}"></td>
+            <td>
+                <span class="category-badge" th:text="${notice.category}"></span>
+            </td>
+            <td>
+                <a th:href="@{'/board/notice_view/' + ${notice.id}}" th:text="${notice.title}">제목</a>
+            </td>
+            <td th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd')}"></td>
             <td>
                 <form th:action="@{/board/notice/restore/{id}(id=${notice.id})}" method="post" style="display:inline;">
                     <button class="btn btn-secondary btn-sm" onclick="return confirm('복구하시겠습니까?')">복구</button>
@@ -97,7 +118,7 @@
             </td>
         </tr>
         <tr th:if="${noticePage.content.isEmpty()}">
-            <td colspan="5">삭제된 보도자료가 없습니다.</td>
+            <td colspan="5">삭제된 게시글이 없습니다.</td>
         </tr>
         </tbody>
     </table>
@@ -123,4 +144,17 @@
 
 <div th:replace="fragments/footer :: footer"></div>
 </body>
+
+<script>
+    document.querySelectorAll('.category-badge').forEach(el => {
+      const text = el.textContent.trim();
+      switch (text) {
+        case '일반공지': el.classList.add('badge-general'); break;
+        case '이벤트': el.classList.add('badge-event'); break;
+        case '사이트안내': el.classList.add('badge-guide'); break;
+        case '의료상식': el.classList.add('badge-health'); break;
+        case '이달의 우수사원': el.classList.add('badge-staff'); break;
+      }
+    });
+</script>
 </html>

@@ -42,16 +42,16 @@ public class ChatController {
             String reservationUrl = "/reservation";
             String reply =
                     "🩺 <b>진료 예약 안내</b>\n\n" +
-                    "진료 예약은 아래 링크에서 간편하게 하실 수 있습니다.\n" +
-                    "👉 <a href='" + reservationUrl + "'>예약 바로가기</a>\n\n" +
-                    "<b>예약 방법 안내</b>\n" +
-                    "1️⃣ 진료과, 의사, 날짜를 선택해 주세요.\n" +
-                    "2️⃣ <b>예약 가능한 시간</b>만 선택할 수 있습니다.\n" +
-                    "3️⃣ 예약 완료 후 <b>마이페이지</b>에서 예약 내역을 확인하실 수 있습니다.\n" +
-                    "4️⃣ 예약 취소도 마이페이지에서 가능합니다.\n" +
-                    "5️⃣ 예약 시간은 <b>30분 단위</b>로만 가능합니다.\n" +
-                    "6️⃣ <b>현재 시각 기준 2시간 이내</b>의 시간은 예약이 마감됩니다.\n\n" +
-                    "예시) <b>김민수 선생님 18일 진료표</b>처럼 입력하시면 빠르게 진료가능 시간을 안내받으실 수 있습니다.";
+                            "진료 예약은 아래 링크에서 간편하게 하실 수 있습니다.\n" +
+                            "👉 <a href='" + reservationUrl + "'>예약 바로가기</a>\n\n" +
+                            "<b>예약 방법 안내</b>\n" +
+                            "1️⃣ 진료과, 의사, 날짜를 선택해 주세요.\n" +
+                            "2️⃣ <b>예약 가능한 시간</b>만 선택할 수 있습니다.\n" +
+                            "3️⃣ 예약 완료 후 <b>마이페이지</b>에서 예약 내역을 확인하실 수 있습니다.\n" +
+                            "4️⃣ 예약 취소도 마이페이지에서 가능합니다.\n" +
+                            "5️⃣ 예약 시간은 <b>30분 단위</b>로만 가능합니다.\n" +
+                            "6️⃣ <b>현재 시각 기준 2시간 이내</b>의 시간은 예약이 마감됩니다.\n\n" +
+                            "예시) <b>김민수 선생님 18일 진료표</b>처럼 입력하시면 빠르게 진료가능 시간을 안내받으실 수 있습니다.";
             Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(
@@ -67,9 +67,9 @@ public class ChatController {
             String parkingUrl = "/guide/parking";
             String reply =
                     "🚗 <b>병원 주차 안내</b>\n\n" +
-                    "병원 방문 시 주차장 이용이 가능합니다.\n" +
-                    "👉 <a href='" + parkingUrl + "'>주차 안내 바로가기</a>\n\n" +
-                    "• 주차 위치, 이용 시간, 요금 등 자세한 정보는 안내 페이지를 참고해 주세요.";
+                            "병원 방문 시 주차장 이용이 가능합니다.\n" +
+                            "👉 <a href='" + parkingUrl + "'>주차 안내 바로가기</a>\n\n" +
+                            "• 주차 위치, 이용 시간, 요금 등 자세한 정보는 안내 페이지를 참고해 주세요.";
             Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(
@@ -85,9 +85,9 @@ public class ChatController {
             String pharmacyUrl = "/pharmacy";
             String reply =
                     "💊 <b>인근 약국 안내</b>\n\n" +
-                    "진료 후 편리하게 이용하실 수 있는 인근 약국 정보를 안내해 드립니다.\n" +
-                    "👉 <a href='" + pharmacyUrl + "'>약국 안내 바로가기</a>\n\n" +
-                    "• 위치, 운영 시간 등 상세 정보는 안내 페이지에서 확인해 주세요.";
+                            "진료 후 편리하게 이용하실 수 있는 인근 약국 정보를 안내해 드립니다.\n" +
+                            "👉 <a href='" + pharmacyUrl + "'>약국 안내 바로가기</a>\n\n" +
+                            "• 위치, 운영 시간 등 상세 정보는 안내 페이지에서 확인해 주세요.";
             Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(
@@ -138,7 +138,7 @@ public class ChatController {
                         LocalTime start = s.getStartTime();
                         LocalTime end = s.getEndTime();
                         for (LocalTime t = start; t.isBefore(end); t = t.plusMinutes(30)) {
-                            allSlots.add(t.toString().substring(0,5));
+                            allSlots.add(t.toString().substring(0, 5));
                         }
                     }
                     // 5. 이미 예약된 시간, 마감 시간 조회
@@ -265,14 +265,17 @@ public class ChatController {
 
         // 4. 진료과 안내 키워드 → 전체 진료과 리스트 출력
         if (userMessage.contains("진료과")) {
+            // ngrok 외부 URL 주소값
+            String baseUrl = "https://b10f0d857214.ngrok-free.app/images/chatbot.png";
+
             List<Department> departments = departmentService.findAll();
             List<Map<String, Object>> cardItems = new ArrayList<>();
+
             for (Department dept : departments) {
                 Map<String, Object> card = Map.of(
                         "title", "🏥 " + dept.getName(),
-                        "description", "의사 목록 보기",
                         "thumbnail", Map.of(
-                                "imageUrl", "https://cdn-icons-png.flaticon.com/512/3209/3209265.png"
+                                "imageUrl", baseUrl // ✅ 외부에서 접근 가능한 URL
                         ),
                         "buttons", List.of(
                                 Map.of(
@@ -284,7 +287,9 @@ public class ChatController {
                 );
                 cardItems.add(card);
             }
+
             Map<String, Object> response = Map.of(
+                    "version", "2.0",
                     "template", Map.of(
                             "outputs", List.of(
                                     Map.of("carousel", Map.of(
@@ -294,18 +299,23 @@ public class ChatController {
                             )
                     )
             );
+
             return ResponseEntity.ok(response);
         }
+
 
         // 5. 특정 진료과 입력 → 해당 의사 목록 출력
         List<Department> allDepartments = departmentService.findAll();
         boolean matchedDepartment = false;
+
         for (Department dept : allDepartments) {
             if (userMessage.contains(dept.getName())) {
                 matchedDepartment = true;
+
                 List<Doctor> doctors = doctorService.findByDepartment(dept);
                 if (doctors == null || doctors.isEmpty()) {
                     Map<String, Object> noDoctorResponse = Map.of(
+                            "version", "2.0",
                             "template", Map.of(
                                     "outputs", List.of(
                                             Map.of("simpleText", Map.of(
@@ -316,34 +326,40 @@ public class ChatController {
                     );
                     return ResponseEntity.ok(noDoctorResponse);
                 }
-                Map<Long, List<Schedule>> scheduleMap = scheduleService.getAllGroupedByDoctor();
+
                 List<Map<String, Object>> cardItems = new ArrayList<>();
+
                 for (Doctor doctor : doctors) {
                     String name = doctor.getName();
-                    Map<String, Object> card = Map.of(
-                            "title", name + " 선생님 (" + dept.getName() + ")",
-                            "description", "", // 예약 가능 시간 텍스트 제거
-                            "thumbnail", Map.of(
-                                    "imageUrl", doctor.getProfileImage() != null && !doctor.getProfileImage().isBlank()
-                                            ? doctor.getProfileImage()
-                                            : "https://via.placeholder.com/80x80?text=의사"
-                            ),
+                    String profileImage = doctor.getProfileImage() != null && !doctor.getProfileImage().isBlank()
+                            ? doctor.getProfileImage()
+                            : "https://via.placeholder.com/80x80?text=의사";
+
+                    Map<String, Object> doctorCard = Map.of(
+                            "title", name + " 선생님",
+                            "name", name,
+                            "dept", dept.getName(),
+                            "description", "", // 필요시 설명 추가
+                            "thumbnail", Map.of("imageUrl", profileImage),
                             "buttons", List.of(
                                     Map.of(
                                             "action", "message",
-                                            "label", "예약하기",
-                                            "messageText", name + " 선생님 예약하고 싶어요"
+                                            "label", "⏰ 진료표",
+                                            "messageText", name + " 선생님 진료표"
                                     ),
                                     Map.of(
                                             "action", "message",
-                                            "label", "진료 가능 시간 보기",
-                                            "messageText", name + " 선생님 진료 가능 시간"
+                                            "label", "📅 예약하기",
+                                            "messageText", name + " 선생님"
                                     )
                             )
                     );
-                    cardItems.add(card);
+                    cardItems.add(doctorCard);
                 }
+
+                // ✅ carousel 응답 생성
                 Map<String, Object> response = Map.of(
+                        "version", "2.0",
                         "template", Map.of(
                                 "outputs", List.of(
                                         Map.of("carousel", Map.of(
@@ -353,11 +369,15 @@ public class ChatController {
                                 )
                         )
                 );
+
                 return ResponseEntity.ok(response);
             }
         }
+
+// ✅ 매칭된 진료과가 없으면 안내
         if (!matchedDepartment && userMessage.matches(".*과.*")) {
             Map<String, Object> noDeptResponse = Map.of(
+                    "version", "2.0",
                     "template", Map.of(
                             "outputs", List.of(
                                     Map.of("simpleText", Map.of(
@@ -369,16 +389,30 @@ public class ChatController {
             return ResponseEntity.ok(noDeptResponse);
         }
 
+
         // 6. 의사 목록 전체 보기
-        if (userMessage.contains("추천") || userMessage.contains("의사 목록")) {
+        if (userMessage.contains("의사 목록")) {
             List<Doctor> doctors = doctorService.findAll();
             Map<Long, List<Schedule>> scheduleMap = scheduleService.getAllGroupedByDoctor();
             List<Map<String, Object>> cardItems = new ArrayList<>();
+
+            // 버튼 label 길이 고정 함수 (한글 8자 기준)
+            java.util.function.Function<String, String> padLabel = (label) -> {
+                int targetLen = 8; // 원하는 글자 수
+                if (label == null) label = "";
+                int len = label.length();
+                if (len >= targetLen) return label;
+                StringBuilder sb = new StringBuilder(label);
+                for (int i = len; i < targetLen; i++) sb.append(" ");
+                return sb.toString();
+            };
+
             for (Doctor doctor : doctors) {
                 String name = doctor.getName();
                 String deptName = doctor.getDepartment().getName();
                 Map<String, Object> card = Map.of(
                         "title", name + " 선생님 (" + deptName + ")",
+                        "dept", deptName, // ← 이 줄 추가!
                         "description", "", // 예약 가능 시간 텍스트 제거
                         "thumbnail", Map.of(
                                 "imageUrl", doctor.getProfileImage() != null && !doctor.getProfileImage().isBlank()
@@ -388,13 +422,13 @@ public class ChatController {
                         "buttons", List.of(
                                 Map.of(
                                         "action", "message",
-                                        "label", "예약하기",
-                                        "messageText", name + " 선생님 예약하고 싶어요"
+                                        "label", padLabel.apply("⏰진료표"),
+                                        "messageText", name + " 선생님 진료표"
                                 ),
                                 Map.of(
                                         "action", "message",
-                                        "label", "진료 가능 시간 보기",
-                                        "messageText", name + " 선생님 진료 가능 시간"
+                                        "label", padLabel.apply("📅예약하기"),
+                                        "messageText", name + " 선생님"
                                 )
                         )
                 );
