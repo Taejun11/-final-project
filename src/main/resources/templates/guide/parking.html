@@ -4,38 +4,63 @@
     <meta charset="UTF-8">
     <title th:text="#{parking.title}">실시간 주차관리</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
+        :root {
+            --hospital-primary: #2563eb;
+            --hospital-secondary: #1e40af;
+            --hospital-accent: #3b82f6;
+            --hospital-success: #059669;
+            --hospital-danger: #dc2626;
+            --hospital-warning: #d97706;
+            --hospital-info: #0891b2;
+            --hospital-light: #f8fafc;
+            --hospital-dark: #1e293b;
+            --hospital-gray: #64748b;
+            --hospital-border: #e2e8f0;
+            --hospital-shadow: rgba(0, 0, 0, 0.1);
+            --hospital-shadow-lg: rgba(0, 0, 0, 0.15);
+        }
+
         body {
-            background-color: #f8f9fa;
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--hospital-light);
+            margin: 0;
+        }
+
+        .container {
+            margin: 120px auto;
         }
 
         .legend-box {
             width: 70%;
             height: 100px;
             margin: 0 auto;
-            border: 1px solid #ccc;
-            border-radius: 12px;
+            border: 1.5px solid var(--hospital-primary);
+            border-radius: 14px;
             padding: 12px 20px;
-            background-color: #ffffff;
+            background-color: #fff;
             display: flex;
             flex-wrap: wrap;
             gap: 24px;
-            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 20px var(--hospital-shadow);
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            font-size: 16px;
-            font-weight: 500;
+            font-size: 1.05rem;
+            font-weight: 600;
             gap: 10px;
+            color: var(--hospital-dark);
         }
 
-        .floor-header{
+        .floor-header {
             max-width: 1100px;
-            margin: 20px auto;
-            margin-top:  60px;
+            margin: 20px auto 0 auto;
+            margin-top: 60px;
         }
 
         .floor-section {
@@ -43,49 +68,56 @@
             padding: 30px;
             margin: 40px auto;
             max-width: 1100px;
-            border-radius: 12px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 14px;
+            box-shadow: 0 4px 20px var(--hospital-shadow);
         }
 
         .floor-title {
-            font-size: 24px;
-            background-color: #dbefff;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #dbefff 60%, #f0f7ff 100%);
             border-radius: 12px;
-            font-weight: bold;
-            padding: 10px;
-            color: #333;
+            font-weight: 800;
+            padding: 10px 24px;
+            color: var(--hospital-primary);
             margin: 0;
+            letter-spacing: -0.5px;
         }
 
         .parking_square {
             width: 180px;
             height: 280px;
-            border: 3px solid #ffffff;
+            border: 3px solid #fff;
             display: inline-block;
             margin: 10px;
-            border-radius: 8px;
-            background-color: #ffffff;
+            border-radius: 10px;
+            background-color: #fff;
             position: relative;
+            box-shadow: 0 2px 8px var(--hospital-shadow);
+            transition: box-shadow 0.2s;
+        }
+        .parking_square:hover {
+            box-shadow: 0 8px 32px var(--hospital-shadow-lg);
         }
 
         .parking_check {
-            width: 30px;
-            height: 30px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             margin: 20px auto;
-            background-color: gray;
-            border: 2px solid #333;
-            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+            background-color: var(--hospital-gray);
+            border: 2px solid var(--hospital-dark);
+            box-shadow: 0 0 5px var(--hospital-shadow);
+            transition: background 0.2s, box-shadow 0.2s;
         }
 
         .parking_check.occupied {
-            background-color: red;
-            box-shadow: 0 0 10px red;
+            background-color: var(--hospital-danger);
+            box-shadow: 0 0 10px var(--hospital-danger);
         }
 
         .parking_check.available {
-            background-color: green;
-            box-shadow: 0 0 10px green;
+            background-color: var(--hospital-success);
+            box-shadow: 0 0 10px var(--hospital-success);
         }
 
         .down_parking {
@@ -96,24 +128,66 @@
         }
 
         .available.car {
-            font-size: 16px;
-            color: #333;
+            font-size: 1.05rem;
+            color: var(--hospital-dark);
             background-color: #fff;
-            padding: 8px 14px;
+            padding: 8px 18px;
             border-radius: 20px;
-            border: 1px solid #ccc;
-            box-shadow: 0 0 3px rgba(0,0,0,0.1);
+            border: 1.5px solid var(--hospital-primary);
+            box-shadow: 0 2px 8px var(--hospital-shadow);
+            font-weight: 700;
+        }
+
+        /* 안내/설명 카드 스타일 */
+        .border.p-4.my-4 {
+            border-left: 5px solid var(--hospital-warning) !important;
+            background: #fff8e1;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px var(--hospital-shadow);
+        }
+        .text-danger {
+            color: var(--hospital-danger) !important;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 991.98px) {
+            .container {
+                margin: 60px 0 0 0;
+                padding: 0 8px;
+            }
+            .legend-box {
+                width: 100%;
+                height: auto;
+                flex-direction: column;
+                gap: 12px;
+                padding: 10px 8px;
+            }
+            .floor-section {
+                padding: 12px;
+            }
+            .parking_square {
+                width: 90px;
+                height: 120px;
+                margin: 4px;
+            }
+            .floor-title {
+                font-size: 1rem;
+                padding: 8px 10px;
+            }
+            .available.car {
+                font-size: 0.95rem;
+                padding: 6px 10px;
+            }
         }
     </style>
 </head>
 <body>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <div th:replace="fragments/header :: header"></div>
 
 
 <!-- 주차안내 설명 영역 -->
-<div class="container mt-5 mb-10">
+<div class="container">
     <h1 class="text-center fw-bold" th:text="#{parking.head}">주차안내</h1>
     <div class="border p-4 my-4" style="border-left: 5px solid #f57c00; background-color: #fff8e1;">
         <p th:text="#{parking.timeInfo}">
@@ -288,7 +362,7 @@
 
 <script>
 
-        function countAvailableSpots() {
+    function countAvailableSpots() {
         // 층별 영역 선택
         const floor1_1 = document.querySelectorAll('#check1_1, #check2_1, #check3_1, #check4_1, #check5_1, #check6_1, #check7_1, #check8_1, #check9_1, #check10_1');
         const floor1 = document.querySelectorAll('#check1, #check2, #check3, #check4, #check5, #check6, #check7, #check8, #check9, #check10');
@@ -305,12 +379,12 @@
         document.getElementById('available_B3').textContent = countAvailable(floor3);
     }
 
-        // 최초 실행
-        countAvailableSpots();
-        // 5초마다 갱신
-        setInterval(countAvailableSpots, 5000);
+    // 최초 실행
+    countAvailableSpots();
+    // 5초마다 갱신
+    setInterval(countAvailableSpots, 5000);
 
-<!--    API사용시 활성화 -->
+    <!--    API사용시 활성화 -->
     // function fetchParkingStatus() {
     //     fetch('/api/parking-status')
     //         .then(response => response.json())
