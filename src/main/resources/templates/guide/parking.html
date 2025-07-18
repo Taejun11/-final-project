@@ -11,7 +11,7 @@
         }
 
         .legend-box {
-            width: 30%;
+            width: 70%;
             height: 100px;
             margin: 0 auto;
             border: 1px solid #ccc;
@@ -114,7 +114,7 @@
 
 <!-- 주차안내 설명 영역 -->
 <div class="container mt-5 mb-10">
-    <h1 class="text-center fw-bold" th:text="parking.head">주차안내</h1>
+    <h1 class="text-center fw-bold" th:text="#{parking.head}">주차안내</h1>
     <div class="border p-4 my-4" style="border-left: 5px solid #f57c00; background-color: #fff8e1;">
         <p th:text="#{parking.timeInfo}">
             주차장은 고객님의 편의를 위해 24시간 운영됩니다.</p><br>
@@ -135,24 +135,34 @@
             <span th:text="#{parking.autoSystemInfo}" >차량번호 자동인식 전체를 꼭 기억해 주세요!</span>
         </p>
         <p>
-            <strong>📞 문의전화: <span class="text-danger">02-920-5038</span></strong>
+            <strong>📞 <span th:text="#{parking.contact}">문의전화</span>: <span class="text-danger">02-920-5038</span></strong>
         </p>
+
     </div>
 
-    <h5 class="mt-4"><span style="color: #d32f2f;">●</span> 주차요금 정산방법</h5>
+    <h5 class="mt-4">
+        <span style="color: #d32f2f;">●</span>
+        <span th:text="#{parking.account}">주차요금 정산방법</span>
+    </h5>
+
     <ul>
-        <li>신관 2층 로비 및 각 지하주차장 로비</li>
-        <li>예: 화물터치 → 차량번호입력 → 요금확인 → 진료번호 및 바코드 입력 → 2차선 이용 출차</li>
-        <li>신관 지하 2층 안내데스크 정산 가능</li>
-        <li>신관 지하 2층(주차관리소) 사전정산소 운영<br>
-            운영시간: 평일 09:00~17:00 / 토요일 09:00~13:00
+        <li th:text="#{parking.lobby}">신관 2층 로비 및 각 지하주차장 로비</li>
+        <li th:text="#{parking.kioskExample}">예: 화물터치 → 차량번호입력 → 요금확인 → 진료번호 및 바코드 입력 → 2차선 이용 출차</li>
+        <li th:text="#{parking.infoDesk}">신관 지하 2층 안내데스크 정산 가능</li>
+        <li th:utext="#{parking.prepayDesk}">신관 지하 2층(주차관리소) 사전정산소 운영<br>운영시간: 평일 09:00~17:00 / 토요일 09:00~13:00</li>
+    </ul>
+
+    <h5 class="mt-4">
+        <span style="color: #d32f2f;">●</span>
+        <span th:text="#{parking.discount}">주차요금 할인</span>
+    </h5>
+
+    <ul>
+        <li th:text="#{parking.discount.consultation}">
+            진료: 수납영수증, 진료카드, 채혈실확인표, 수술확인서, 입원환자유의사항 등 지참하여 정산
         </li>
     </ul>
 
-    <h5 class="mt-4"><span style="color: #d32f2f;">●</span> 주차요금 할인</h5>
-    <ul>
-        <li>진료: 수납영수증, 진료카드, 채혈실확인표, 수술확인서, 입원환자유의사항 등 지참하여 정산</li>
-    </ul>
 </div>
 
 <div class="container text-center mt-5">
@@ -161,21 +171,25 @@
     <!-- 범례 영역 -->
     <div class="legend-box d-flex justify-content-center align-items-center gap-4 mt-3">
         <div class="legend-item d-flex align-items-center gap-2">
-            <div class="parking_check available"></div><span>주차가능</span>
+            <div class="parking_check available"></div><span th:text="#{parking.available}">주차가능</span>
         </div>
         <div class="legend-item d-flex align-items-center gap-2">
-            <div class="parking_check occupied"></div><span>주차중</span>
+            <div class="parking_check occupied"></div><span th:text="#{parking.occupied}">주차중</span>
         </div>
         <div class="legend-item d-flex align-items-center gap-2">
-            <div class="parking_check"></div><span>구급차 전용</span>
+            <div class="parking_check"></div><span th:text="#{parking.ambulance}">구급차 전용</span>
         </div>
     </div>
 </div>
 
 <!-- 지상 1층 -->
 <div class="floor-header d-flex justify-content-between align-items-center">
-    <h3 class="floor-title">지상 1층</h3>
-    <div class="available car">주차 가능 : <span id="available_1"></span>대</div>
+    <h3 class="floor-title" th:text="#{parking.1f}">지상 1층</h3>
+    <div class="available car">
+        <span th:text="#{parking.available}">주차 가능</span> :
+        <span id="available_1" th:text="${carCount}">0</span>
+        <span th:text="#{parking.unit}">대</span>
+    </div>
 </div>
 
 <div class="floor-section">
@@ -195,8 +209,12 @@
 
 <!-- 지하 1층 -->
 <div class="floor-header d-flex justify-content-between align-items-center">
-    <h3 class="floor-title">지하 1층</h3>
-    <div class="available car">주차 가능 : <span id="available_B1"></span>대</div>
+    <h3 class="floor-title" th:text="#{parking.b1}">지하 1층</h3>
+    <div class="available car">
+        <span th:text="#{parking.available}">주차 가능</span> :
+        <span id="available_B1" th:text="${carCount}">0</span>
+        <span th:text="#{parking.unit}">대</span>
+    </div>
 </div>
 
 <div class="floor-section">
@@ -217,8 +235,12 @@
 
 <!-- 지하 2층 -->
 <div class="floor-header d-flex justify-content-between align-items-center">
-    <h3 class="floor-title">지하 2층</h3>
-    <div class="available car">주차 가능 : <span id="available_B2"></span>대</div>
+    <h3 class="floor-title" th:text="#{parking.b2}">지하 1층</h3>
+    <div class="available car">
+        <span th:text="#{parking.available}">주차 가능</span> :
+        <span id="available_B2" th:text="${carCount}">0</span>
+        <span th:text="#{parking.unit}">대</span>
+    </div>
 </div>
 
 <div class="floor-section">
@@ -238,8 +260,13 @@
 
 <!-- 지하 3층 -->
 <div class="floor-header d-flex justify-content-between align-items-center">
-    <h3 class="floor-title">지하 3층</h3>
-    <div class="available car">주차 가능 : <span id="available_B3"></span>대</div>
+    <h3 class="floor-title" th:text="#{parking.b3}">지하 3층</h3>
+    <div class="available car">
+        <span th:text="#{parking.available}">주차 가능</span> :
+        <span id="available_B3" th:text="${carCount}">0</span>
+        <span th:text="#{parking.unit}">대</span>
+    </div>
+
 </div>
 
 <div class="floor-section">
