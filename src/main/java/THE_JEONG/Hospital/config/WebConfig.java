@@ -8,7 +8,7 @@ import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.*;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import org.springframework.web.servlet.i18n.CookieLocaleResolver;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,9 +58,11 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Bean
     public LocaleResolver localeResolver() {
-        SessionLocaleResolver slr = new SessionLocaleResolver();
-        slr.setDefaultLocale(java.util.Locale.KOREAN);
-        return slr;
+        CookieLocaleResolver clr = new CookieLocaleResolver();
+        clr.setDefaultLocale(Locale.KOREAN);
+        clr.setCookieName("lang");
+        clr.setCookieMaxAge(60 * 60 * 24 * 30); // 30일
+        return clr;
     }
 
     @Bean
