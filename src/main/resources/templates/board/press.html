@@ -1,86 +1,122 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <meta charset="UTF-8">
   <style>
-
-    body {
-      font-family: 'Noto Sans KR', sans-serif;
-      background-color: #f4f8ff;
-      margin-top: 0;
-      color: #333;
+    :root {
+      --hospital-primary: #2563eb;
+      --hospital-secondary: #1e40af;
+      --hospital-accent: #3b82f6;
+      --hospital-success: #059669;
+      --hospital-danger: #dc2626;
+      --hospital-warning: #d97706;
+      --hospital-info: #0891b2;
+      --hospital-light: #f8fafc;
+      --hospital-dark: #1e293b;
+      --hospital-gray: #64748b;
+      --hospital-border: #e2e8f0;
+      --hospital-shadow: rgba(0, 0, 0, 0.1);
+      --hospital-shadow-lg: rgba(0, 0, 0, 0.15);
     }
-
-    .container{
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--hospital-light);
+      color: var(--hospital-dark);
+      margin: 0;
+    }
+    .container {
       margin: 120px auto;
     }
-
+    h2 {
+      text-align: center;
+      margin-bottom: 40px;
+      font-weight: 800;
+      color: var(--hospital-primary);
+      font-size: 2rem;
+      letter-spacing: -1px;
+    }
     table.table {
-      font-size: 0.95rem;
+      font-size: 1rem;
       background-color: #fff;
       border-collapse: collapse;
-      border-top: 2px solid #87001c;
+      border-top: 2.5px solid var(--hospital-primary);
+      box-shadow: 0 4px 20px var(--hospital-shadow);
+      border-radius: 12px 12px 0 0;
+      overflow: hidden;
     }
-
     table.table th, table.table td {
       text-align: center;
       vertical-align: middle;
-      border-bottom: 1px solid #ccc;
-      padding: 12px 8px;
+      border-bottom: 1.5px solid var(--hospital-border);
+      padding: 14px 8px;
     }
-
     table.table thead th {
-      background-color: #f8f1f3;
-      font-weight: 600;
-      color: #87001c;
+      background: linear-gradient(135deg, var(--hospital-primary) 60%, var(--hospital-accent) 100%);
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 2px solid var(--hospital-primary);
     }
-
     table.table tbody tr:hover {
-      background-color: #fff5f7;
+      background-color: #e8f0fe;
     }
-
     table.table td a {
-      color: black;
+      color: var(--hospital-dark);
       text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
     }
-
     table.table td a:hover {
+      color: var(--hospital-primary);
       text-decoration: underline;
-
     }
-
-    .btn-primary {
-      background-color: #87001c;
-      border-color: #87001c;
+    .btn, .btn-primary {
+      background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      transition: background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px var(--hospital-shadow);
     }
-
-    .btn-primary:hover {
-      background-color: #6b0016;
-      border-color: #6b0016;
+    .btn:hover, .btn-primary:hover {
+      background: linear-gradient(135deg, var(--hospital-accent), var(--hospital-primary));
+      color: #fff;
+      box-shadow: 0 4px 16px var(--hospital-shadow-lg);
     }
-
-    .text-end {
-      margin-top: 20px;
+    .btn-outline-secondary {
+      background: #fff;
+      color: var(--hospital-primary);
+      border: 1.5px solid var(--hospital-primary);
+      font-weight: 600;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
     }
-
+    .btn-outline-secondary:hover {
+      background: var(--hospital-primary);
+      color: #fff;
+    }
     .pagination .page-item.active .page-link {
-      background-color: #87001c;
-      border-color: #87001c;
-      color: white;
+      background: var(--hospital-primary);
+      border-color: var(--hospital-primary);
+      color: #fff;
     }
-
     .pagination .page-item.disabled .page-link {
       color: #ccc;
       pointer-events: none;
       background-color: #f8f9fa;
     }
-
-form.d-flex select,
-form.d-flex input {
-  min-width: 160px;
-}
+    form.d-flex select,
+    form.d-flex input {
+      min-width: 160px;
+    }
+    .text-end {
+      margin-top: 20px;
+    }
     .og-preview-card {
       opacity: 0;
       transform: translateY(10px);
@@ -92,9 +128,9 @@ form.d-flex input {
       right: 0;
       width: 320px;
       background: #fff;
-      border: 1px solid #ddd;
+      border: 1px solid var(--hospital-border);
       border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 8px var(--hospital-shadow);
       padding: 10px;
       z-index: 999;
     }
@@ -107,23 +143,14 @@ form.d-flex input {
     .og-preview-card img.og-img.hidden {
       display: none;
     }
-
     .hidden {
       display: none;
     }
-
-
     .og-preview-card .og-img {
       width: 100%;
       height: auto;
       border-radius: 4px;
       margin-bottom: 8px;
-    }
-
-    .og-preview-card img.og-img {
-      width: 100%;
-      height: auto;
-      border-radius: 4px;
     }
     .og-title {
       font-weight: bold;
@@ -132,18 +159,26 @@ form.d-flex input {
     }
     .og-desc {
       font-size: 0.85rem;
-      color: #555;
+      color: var(--hospital-gray);
     }
-
-
+    @media (max-width: 991.98px) {
+      .container {
+        margin: 60px 0 0 0;
+        padding: 0 8px;
+      }
+      table.table th, table.table td {
+        padding: 8px 2px;
+        font-size: 0.95rem;
+      }
+      h2 {
+        font-size: 1.2rem;
+      }
+    }
   </style>
 
 
 </head>
 <body>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container">
