@@ -315,23 +315,36 @@
             backdrop-filter: blur(20px);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         }
+        .header-logo {
+            min-width: 180px;
+        }
+        nav.d-flex.gap-4 {
+            flex: 1 1 auto;
+            justify-content: center !important;
+        }
+        .d-flex.align-items-center.ms-4 {
+            min-width: 320px;
+            justify-content: flex-end;
+        }
+        .text-dark {
+            margin: 0 !important;
+            padding: 0.4rem 0.7rem;
+        }
     </style>
     <header class="bg-white shadow-sm border-bottom fixed-top">
         <div class="container-fluid">
-            <div class="d-flex justify-content-between align-items-center py-0">
-                <!-- 로고 -->
-                <div class="d-flex align-items-center">
-                    <div>
-                        <h1 class="mb-0 fw-bold text-danger">
-                            <a href="/">
-                                <img src="/images/로고누끼한국어.png" alt="더조은 병원 로고" style="height:100px; width:170px;">
-                            </a>
-                        </h1>
-                    </div>
+            <div class="d-flex align-items-center" style="height: 100px;">
+                <!-- 로고 (왼쪽) -->
+                <div class="header-logo d-flex align-items-center me-4" style="min-width:180px;">
+                    <a href="/">
+                        <img th:src="${#locale.language == 'en' ? '/images/로고누끼영어.png' : '/images/로고누끼한국어.png'}"
+                             th:alt="${#locale.language == 'en' ? 'The Joeun Hospital Logo' : '더조은 병원 로고'}"
+                             style="height:70px; width:auto;">
+                    </a>
                 </div>
 
-                <!-- 메뉴 -->
-                <nav class="d-flex gap-4 justify-content-center">
+                <!-- 메인 메뉴 (오른쪽으로 이동) -->
+                <nav class="d-flex gap-4 justify-content-center flex-grow-1" style="margin-left:180px;">
                     <!-- 병원소개 -->
                     <div class="dropdown-mega">
                         <a href="#" class="fw-semibold text-dark text-nowrap" th:text="#{header.menu.intro}">병원소개</a>
@@ -453,35 +466,34 @@
                     </div>
                 </nav>
 
-                <div th:if="${currentUser != null}">
-                    <span th:text="#{header.menu.welcome(${currentUser.name})}" class="text-dark ms-3"></span>
-                    <a th:href="@{/logout}" class="text-dark ms-3" th:text="#{header.menu.logout}">로그아웃</a>
-                    <a th:href="@{/myPage}" class="text-dark" th:text="#{header.menu.mypage}">마이페이지</a>
+                <!-- 사용자/언어 메뉴 (오른쪽) -->
+                <div class="d-flex align-items-center justify-content-end" style="min-width:320px; gap:0.5rem;">
+                    <div th:if="${currentUser != null}" class="d-flex align-items-center gap-2">
+                        <span th:text="#{header.menu.welcome(${currentUser.name})}" class="text-dark"></span>
+                        <a th:href="@{/logout}" class="text-dark" th:text="#{header.menu.logout}">로그아웃</a>
+                        <a th:href="@{/myPage}" class="text-dark" th:text="#{header.menu.mypage}">마이페이지</a>
+                    </div>
+                    <div th:unless="${currentUser != null}" class="d-flex align-items-center gap-2">
+                        <a th:href="@{/login}" class="text-dark" th:text="#{header.menu.login}">로그인</a>
+                        <a th:href="@{/signup}" class="text-dark" th:text="#{header.menu.signup}">회원가입</a>
+                        <a th:href="@{/myPage}" class="text-dark" th:text="#{header.menu.mypage}">마이페이지</a>
+                    </div>
+                    <!-- 언어 변경 드롭다운 -->
+                    <div class="dropdown" style="margin-left: 0.5rem;">
+                        <button class="btn btn-light border-0" type="button" id="langDropdown" data-bs-toggle="dropdown"
+                                aria-expanded="false" title="Change Language">
+                            <span th:text="#{header.menu.language}">언어</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
+                            <li>
+                                <a class="dropdown-item" href="#" onclick="changeLang(event, 'ko')">KOR</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" onclick="changeLang(event, 'en')">ENG</a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-
-                <div th:unless="${currentUser != null}">
-                    <a th:href="@{/login}" class="text-dark me-3" th:text="#{header.menu.login}">로그인</a>
-                    <a th:href="@{/signup}" class="text-dark me-3" th:text="#{header.menu.signup}">회원가입</a>
-                    <a th:href="@{/myPage}" class="text-dark" th:text="#{header.menu.mypage}">마이페이지</a>
-                </div>
-
-                <!-- 언어 변경 드롭다운 -->
-                <div class="dropdown" style="margin-left: 1rem;">
-                    <button class="btn btn-light border-0" type="button" id="langDropdown" data-bs-toggle="dropdown"
-                            aria-expanded="false" title="Change Language">
-                        <span th:text="#{header.menu.language}">언어</span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
-                        <li>
-                            <a class="dropdown-item" href="#" onclick="changeLang(event, 'ko')">KOR</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="#" onclick="changeLang(event, 'en')">ENG</a>
-                        </li>
-                    </ul>
-                </div>
-
-
             </div>
         </div>
     </header>
