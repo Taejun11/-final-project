@@ -266,7 +266,7 @@ public class ChatController {
         // 4. 진료과 안내 키워드 → 전체 진료과 리스트 출력
         if (userMessage.contains("진료과")) {
             // ngrok 외부 URL 주소값
-            String baseUrl = "https://1c74521fbd24.ngrok-free.app/images/chatbot.png";
+            String baseUrl = "https://34b76e6c08eb.ngrok-free.app/images/chatbot.png";
 
             List<Department> departments = departmentService.findAll();
             List<Map<String, Object>> cardItems = new ArrayList<>();
