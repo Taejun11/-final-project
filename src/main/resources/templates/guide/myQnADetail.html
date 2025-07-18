@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title th:text="#{myqna.detail.title}">1:1 문의 답변 상태</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
         body {
             margin-top: 100px;
@@ -62,71 +65,73 @@
     </style>
 </head>
 <body>
-<div th:replace="fragments/header :: header"></div>
-<div class="container mt-5 mb-5">
-    <div class="card qna-detail-card">
-        <div class="qna-detail-header">
-            <h4 class="qna-detail-title" th:text="${qna.title}">제목</h4>
-        </div>
-        <div class="card-body p-0">
-            <ul class="list-group list-group-flush qna-detail-list mb-3">
-                <li class="list-group-item">
-                    <strong th:text="#{myqna.detail.category} + ':'">카테고리:</strong>
-                    <span th:switch="${qna.qnaCategory}">
-                        <span th:case="'병원이용안내'" th:text="#{faq.category.hospital.guide}">병원이용안내</span>
-                        <span th:case="'증명서발급'" th:text="#{faq.category.certificate}">증명서발급</span>
-                        <span th:case="'홈페이지이용'" th:text="#{faq.category.website}">홈페이지이용</span>
-                        <span th:case="'기타'" th:text="#{faq.category.etc}">기타</span>
-                        <span th:case="*" th:text="${qna.qnaCategory}">기타</span>
-                    </span>
-                </li>
-                <li class="list-group-item">
-                    <strong th:text="#{myqna.detail.created.date} + ':'">작성일:</strong>
-                    <span th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
-                </li>
-                <li class="list-group-item">
-                    <strong th:text="#{myqna.detail.status} + ':'">답변 상태:</strong>
-                    <span class="qna-detail-badge badge"
-                          th:classappend="${qna.isAnswered} ? 'bg-success' : 'bg-secondary'"
-                          th:text="#{${qna.isAnswered ? 'myqna.detail.status.answered' : 'myqna.detail.status.pending'}}">상태</span>
-                </li>
-            </ul>
-            <div class="qna-detail-section" th:if="${qna.filename != null}">
-                <h5 th:text="#{myqna.detail.attachment}">첨부파일</h5>
-                <div th:with="ext=${#strings.toLowerCase(#strings.substring(qna.filename, qna.filename.lastIndexOf('.') + 1))}">
-                    <div th:if="${ext == 'jpg' or ext == 'jpeg' or ext == 'png' or ext == 'gif' or ext == 'bmp'}">
-                        <img th:src="@{'/guide/qnaDownload/' + ${qna.filename}}" alt="첨부 이미지" style="max-width:100%; border-radius:1rem; margin-bottom:0.7rem;">
-                    </div>
+    <div th:replace="fragments/header :: header"></div>
+
+    <div class="container mt-5 mb-5">
+        <div class="card qna-detail-card">
+            <div class="qna-detail-header">
+                <h4 class="qna-detail-title" th:text="${qna.title}">제목</h4>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush qna-detail-list mb-3">
+                    <li class="list-group-item">
+                        <strong th:text="#{myqna.detail.category} + ':'">카테고리:</strong>
+                        <span th:switch="${qna.qnaCategory}">
+                            <span th:case="'병원이용안내'" th:text="#{faq.category.hospital.guide}">병원이용안내</span>
+                            <span th:case="'증명서발급'" th:text="#{faq.category.certificate}">증명서발급</span>
+                            <span th:case="'홈페이지이용'" th:text="#{faq.category.website}">홈페이지이용</span>
+                            <span th:case="'기타'" th:text="#{faq.category.etc}">기타</span>
+                            <span th:case="*" th:text="${qna.qnaCategory}">기타</span>
+                        </span>
+                    </li>
+                    <li class="list-group-item">
+                        <strong th:text="#{myqna.detail.created.date} + ':'">작성일:</strong>
+                        <span th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+                    </li>
+                    <li class="list-group-item">
+                        <strong th:text="#{myqna.detail.status} + ':'">답변 상태:</strong>
+                        <span class="qna-detail-badge badge"
+                              th:classappend="${qna.isAnswered} ? 'bg-success' : 'bg-secondary'"
+                              th:text="#{${qna.isAnswered ? 'myqna.detail.status.answered' : 'myqna.detail.status.pending'}}">상태</span>
+                    </li>
+                </ul>
+                <div class="qna-detail-section" th:if="${qna.filename != null}">
+                    <h5 th:text="#{myqna.detail.attachment}">첨부파일</h5>
+                    <!--이미지 미리보기 코드-->
+                    <!--<div th:with="ext=${#strings.toLowerCase(#strings.substring(qna.filename, qna.filename.lastIndexOf('.') + 1))}">
+                        <div th:if="${ext == 'jpg' or ext == 'jpeg' or ext == 'png' or ext == 'gif' or ext == 'bmp'}">
+                            <img th:src="@{'/guide/qnaDownload/' + ${qna.filename}}" alt="첨부 이미지" style="max-width:100%; border-radius:1rem; margin-bottom:0.7rem;">
+                        </div>
+                    </div>-->
+                    <a th:href="@{/guide/qnaDownload/{filename}(filename=${qna.filename})}"
+                       th:text="${qna.filename}"
+                       class="btn btn-outline-secondary btn-sm ms-2"
+                       download>
+                    </a>
                 </div>
-                <a th:href="@{/guide/qnaDownload/{filename}(filename=${qna.filename})}"
-                   th:text="${qna.filename}"
-                   class="btn btn-outline-secondary btn-sm ms-2"
-                   download>
-                </a>
-            </div>
-            <div class="qna-detail-section">
-                <h5 th:text="#{myqna.detail.content}">문의 내용</h5>
-                <p th:text="${qna.content}">내용</p>
-            </div>
-            <div th:if="${qnaAnswer != null}" class="qna-detail-answer">
-                <h5 th:text="#{myqna.detail.answer}">답변</h5>
-                <p>
-                    <strong th:text="#{myqna.detail.answer.date} + ':'">답변일:</strong>
-                    <span th:text="${#temporals.format(qnaAnswer.answeredAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
-                </p>
-                <p>
-                    <strong th:text="#{myqna.detail.answer.content} + ':'">답변 내용:</strong><br>
-                    <span th:text="${qnaAnswer.content}">답변 내용</span>
-                </p>
-            </div>
-<!--            목록으로 돌아기기 버튼-->
-            <div class="text-end mt-3">
-                <a th:href="@{/guide/myQnA}" class="btn btn-secondary">이전 화면으로</a>
+                <div class="qna-detail-section">
+                    <h5 th:text="#{myqna.detail.content}">문의 내용</h5>
+                    <p th:text="${qna.content}">내용</p>
+                </div>
+                <div th:if="${qnaAnswer != null}" class="qna-detail-answer">
+                    <h5 th:text="#{myqna.detail.answer}">답변</h5>
+                    <p>
+                        <strong th:text="#{myqna.detail.answer.date} + ':'">답변일:</strong>
+                        <span th:text="${#temporals.format(qnaAnswer.answeredAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+                    </p>
+                    <p>
+                        <strong th:text="#{myqna.detail.answer.content} + ':'">답변 내용:</strong><br>
+                        <span th:text="${qnaAnswer.content}">답변 내용</span>
+                    </p>
+                </div>
+                <!--목록으로 돌아기기 버튼-->
+                <div class="text-end mt-3">
+                    <a th:href="@{/guide/myQnA}" class="btn btn-secondary">이전 화면으로</a>
+                </div>
             </div>
         </div>
     </div>
-</div>
-<div th:replace="fragments/footer :: footer"></div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>
