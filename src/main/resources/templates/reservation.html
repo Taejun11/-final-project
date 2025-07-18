@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>온라인 진료예약</title>
+    <title th:text="#{reservation.title}">온라인 진료예약</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -12,6 +12,7 @@
             background: #f8f9fa;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #333;
+            padding-top: 80px;
         }
 
         .step-header {
@@ -302,7 +303,7 @@
     </style>
 </head>
 <body>
-
+<div th:replace="fragments/header :: header"></div>
 <input type="hidden" id="sessionUserName" th:value="${user.name}">
 <input type="hidden" id="initialDept" th:value="${dept}"/>
 <input type="hidden" id="initialDoctorId" th:value="${doctorId}"/>
@@ -313,26 +314,29 @@
     <div class="step-header">
         <div class="step-box selected" id="step1">
             <div class="step-indicator">1</div>
-            진료과 선택<br>
+            <span th:text="#{reservation.step1}">진료과 선택</span><br>
             <span id="selectedDept">-</span>
             <button class="btn btn-light btn-sm" onclick="resetStep(1)">
-                <i class="fas fa-edit me-1"></i>수정
+                <i class="fas fa-edit me-1"></i>
+                <span th:text="#{reservation.edit}">수정</span>
             </button>
         </div>
         <div class="step-box" id="step2">
             <div class="step-indicator">2</div>
-            의료진선택<br>
+            <span th:text="#{reservation.step2}">의료진선택</span><br>
             <span id="selectedDoctor">-</span>
             <button class="btn btn-light btn-sm" onclick="resetStep(2)">
-                <i class="fas fa-edit me-1"></i>수정
+                <i class="fas fa-edit me-1"></i>
+                <span th:text="#{reservation.edit}">수정</span>
             </button>
         </div>
         <div class="step-box" id="step3">
             <div class="step-indicator">3</div>
-            진료일시 선택<br>
+            <span th:text="#{reservation.step3}">진료일시 선택</span><br>
             <span id="selectedDateTime">-</span>
             <button class="btn btn-light btn-sm" onclick="resetStep(3)">
-                <i class="fas fa-edit me-1"></i>수정
+                <i class="fas fa-edit me-1"></i>
+                <span th:text="#{reservation.edit}">수정</span>
             </button>
         </div>
     </div>
@@ -343,6 +347,28 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+<script th:inline="javascript">
+   // 아래처럼 i18n 객체를 만들어서 JS에서 사용
+   var i18n = {
+     selectDepartment: /*[[#{reservation.select.department}]]*/ '진료과를 선택하세요',
+     loadDepartmentError: /*[[#{reservation.load.department.error}]]*/ '진료과 목록을 불러오지 못했습니다.',
+     selectDoctor: /*[[#{reservation.select.doctor}]]*/ '의료진 선택',
+     loadDoctorError: /*[[#{reservation.load.doctor.error}]]*/ '의료진 정보를 불러오지 못했습니다.',
+     noDoctor: /*[[#{reservation.no.doctor}]]*/ '해당하는 과 선생님이 안계십니다',
+     noDoctorDesc: /*[[#{reservation.no.doctor.desc}]]*/ '다른 진료과를 선택해주시거나, 나중에 다시 확인해주세요.',
+     noDoctorButton: /*[[#{reservation.no.doctor.button}]]*/ '진료과 다시 선택',
+     selectDate: /*[[#{reservation.select.date}]]*/ '예약 날짜 선택',
+     selectTime: /*[[#{reservation.select.time}]]*/ '시간 선택',
+     loadTimeError: /*[[#{reservation.load.time.error}]]*/ '시간 슬롯을 불러오지 못했습니다.',
+     disabledDate: /*[[#{reservation.disabled.date}]]*/ '해당 날짜는 의료진 휴무일입니다. 다른 날짜를 선택해주세요.',
+     timeClosed: /*[[#{reservation.time.closed}]]*/ '예약 마감',
+     timeReserved: /*[[#{reservation.time.reserved}]]*/ '이미 예약된 시간입니다.',
+     timeSoon: /*[[#{reservation.time.soon}]]*/ '임박한 시간(2시간 이내) 예약 불가',
+     confirmTitle: /*[[#{reservation.confirm.title}]]*/ '진료예약 하시겠습니까?',
+     confirmButton: /*[[#{reservation.confirm.button}]]*/ '예약하기',
+     confirmFail: /*[[#{reservation.confirm.fail}]]*/ '예약에 실패했습니다. 다시 시도해주세요.'
+   };
+   </script>
 <script>
     let selected = {
       dept: '',
@@ -418,7 +444,7 @@
     function renderDepartments() {
       content.innerHTML = `
         <h5 class="section-title">
-          <i class="fas fa-hospital me-2"></i>진료과를 선택하세요
+          <i class="fas fa-hospital me-2"></i>${i18n.selectDepartment}
         </h5>
         <div class="row row-cols-2 g-3" id="deptContainer"></div>
       `;
@@ -436,7 +462,7 @@
         })
         .catch(() => {
           content.innerHTML += `<div class="alert alert-danger">
-            <i class="fas fa-exclamation-triangle me-2"></i>진료과 목록을 불러오지 못했습니다.
+            <i class="fas fa-exclamation-triangle me-2"></i>${i18n.loadDepartmentError}
           </div>`;
         });
     }
@@ -449,7 +475,7 @@
     function renderDoctors() {
       content.innerHTML = `
         <h5 class="section-title">
-          <i class="fas fa-user-md me-2"></i>${selected.dept} 의료진 선택
+          <i class="fas fa-user-md me-2"></i>${selected.dept} <span>${i18n.selectDoctor}</span>
         </h5>
         <div class="row row-cols-1 row-cols-md-3 g-4" id="doctorGrid"></div>
       `;
@@ -457,6 +483,25 @@
         .then(res => res.json())
         .then(data => {
           const grid = document.getElementById('doctorGrid');
+
+          // 의사가 없는 경우
+          if (!data || data.length === 0) {
+            grid.innerHTML = `
+              <div class="col-12">
+                <div class="alert alert-info text-center" style="background: #e3f2fd; border: 1px solid #90caf9; color: #1565c0; border-radius: 12px; padding: 2rem;">
+                  <i class="fas fa-user-md me-2" style="font-size: 2rem; color: #1976d2;"></i>
+                  <h5 class="mt-2 mb-3">${i18n.noDoctor}</h5>
+                  <p class="mb-0">${i18n.noDoctorDesc}</p>
+                  <button class="btn btn-outline-primary mt-3" onclick="resetStep(1)">
+                    <i class="fas fa-arrow-left me-2"></i>${i18n.noDoctorButton}
+                  </button>
+                </div>
+              </div>
+            `;
+            return;
+          }
+
+          // 의사가 있는 경우 기존 로직
           grid.innerHTML = data.map(doc => `
             <div class="col">
               <div class="doctor-card" onclick="selectDoctor('${doc.id}', '${doc.name}', '${doc.profileImage || ''}')">
@@ -474,7 +519,7 @@
         })
         .catch(() => {
           content.innerHTML += `<div class="alert alert-danger">
-            <i class="fas fa-exclamation-triangle me-2"></i>의료진 정보를 불러오지 못했습니다.
+            <i class="fas fa-exclamation-triangle me-2"></i>${i18n.loadDoctorError}
           </div>`;
         });
     }
@@ -490,7 +535,7 @@
   if (selected.date) {
     content.innerHTML = `
       <h5 class="section-title">
-        <i class="fas fa-clock me-2"></i>${selected.date} 예약 시간 선택
+        <i class="fas fa-clock me-2"></i>${selected.date} <span>${i18n.selectDoctor}</span>
       </h5>
       <div id="timeSlots" class="row row-cols-3 g-3"></div>
     `;
@@ -501,11 +546,11 @@
   // ✅ 날짜가 없으면 기존처럼 달력 + 시간 선택 UI 렌더
   content.innerHTML = `
     <h5 class="section-title">
-      <i class="fas fa-calendar-alt me-2"></i>예약 날짜 선택
+      <i class="fas fa-calendar-alt me-2"></i><span>${i18n.selectDate}</span>
     </h5>
-    <input type="text" id="datePicker" class="form-control mb-4" placeholder="날짜를 선택해주세요" style="border-radius: 8px; border: 2px solid #e9ecef; padding: 0.75rem;">
+    <input type="text" id="datePicker" class="form-control mb-4" placeholder="${i18n.selectDate}" style="border-radius: 8px; border: 2px solid #e9ecef; padding: 0.75rem;">
     <h5 class="section-title">
-      <i class="fas fa-clock me-2"></i>시간 선택
+      <i class="fas fa-clock me-2"></i><span>${i18n.selectTime}</span>
     </h5>
     <div id="timeSlots" class="row row-cols-3 g-3"></div>
   `;
@@ -562,7 +607,7 @@
 
           if (data.disabled) {
             container.innerHTML = `<div class="col-12 text-center alert alert-danger">
-              <i class="fas fa-calendar-times me-2"></i>※ 해당 날짜는 의료진 휴무일입니다. 다른 날짜를 선택해주세요.
+              <i class="fas fa-calendar-times me-2"></i>※ ${i18n.disabledDate}
             </div>`;
             return;
           }
@@ -584,12 +629,12 @@
             if (reserved >= 1) {
               btn.classList.add('btn-secondary');
               btn.disabled = true;
-              btn.innerHTML = `<i class="fas fa-times me-1"></i>${slot}<br><small>예약 마감</small>`;
+              btn.innerHTML = `<i class="fas fa-times me-1"></i>${slot}<br><small>${i18n.timeReserved}</small>`;
               disabledReason = '이미 예약된 시간입니다.';
             } else if (isPast) {
               btn.classList.add('btn-secondary');
               btn.disabled = true;
-              btn.innerHTML = `<i class="fas fa-times me-1"></i>${slot}<br><small>예약 마감</small>`;
+              btn.innerHTML = `<i class="fas fa-times me-1"></i>${slot}<br><small>${i18n.timeSoon}</small>`;
               disabledReason = '임박한 시간(2시간 이내) 예약 불가';
             } else {
               btn.classList.add('btn-primary');
@@ -611,7 +656,7 @@
         .catch(error => {
           console.error("Error fetching time slots:", error);
           container.innerHTML = `<div class="col-12 text-center alert alert-danger">
-            <i class="fas fa-exclamation-triangle me-2"></i>시간 슬롯을 불러오지 못했습니다.
+            <i class="fas fa-exclamation-triangle me-2"></i>${i18n.loadTimeError}
           </div>`;
         });
     }
@@ -627,12 +672,12 @@
             <strong><i class="fas fa-user me-2"></i>${name}님</strong><br>
             <span class="text-primary">
               <i class="fas fa-calendar-check me-2"></i>${selected.date} ${selected.time}<br>
-              <i class="fas fa-hospital me-2"></i>${selected.dept} ${selected.doctorName} 교수
+              <i class="fas fa-hospital me-2"></i>${selected.dept} ${selected.doctorName}
             </span><br>
-            진료예약 하시겠습니까?
+            ${i18n.confirmTitle}
           </h5>
           <button class="btn btn-danger mt-4" onclick="submitReservation()">
-            <i class="fas fa-check-circle me-2"></i>예약하기
+            <i class="fas fa-check-circle me-2"></i>${i18n.confirmButton}
           </button>
         </div>
       `;
@@ -649,7 +694,7 @@
           const userName = document.getElementById('sessionUserName')?.value || '고객';
           window.location.href = `/reservation/complete?name=${encodeURIComponent(userName)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}&doctorImage=${encodeURIComponent(selected.doctorImage)}`;
         } else {
-          alert("예약 실패");
+          alert("${i18n.confirmFail}");
         }
       });
     }
@@ -665,6 +710,6 @@
       render();
     });
 </script>
-
+<div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>
