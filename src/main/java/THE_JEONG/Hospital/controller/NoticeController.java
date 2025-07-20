@@ -41,11 +41,7 @@ public class NoticeController {
         this.noticeService = noticeService;
     }
 
-    private final String uploadDir = Paths.get("src", "main", "resources", "static", "images", "notice")
-            .toFile()
-            .getAbsolutePath();
-
-
+    private final String uploadDir = "C:/upload/notice/";
 
     // 리스트 (모든 사용자 접근 허용)
     @GetMapping("/notice")
@@ -122,7 +118,7 @@ public class NoticeController {
 
     // 글 보기 폼 불러오기
     @GetMapping("/notice_view/{id}")
-    public String viewForm(@PathVariable Long id, Model model) {
+    public String viewForm(@PathVariable Long id, Model model, Authentication authentication) {
         try {
             Notice notice = noticeService.getNoticeById(id);
             if (notice == null) {
@@ -132,16 +128,27 @@ public class NoticeController {
             NoticeDto noticeDto = NoticeDto.fromEntity(notice);
             model.addAttribute("imageExts", List.of("jpg", "jpeg", "png", "gif", "webp"));  // ✅ 여기!
             model.addAttribute("notice", noticeDto);
+            
+            // 관리자 여부 확인
+            boolean isAdmin = authentication != null &&
+                    authentication.getAuthorities().stream()
+                            .anyMatch(auth -> auth.getAuthority().equals("ROLE_A"));
+            
+            // 다음글/이전글 정보 추가
+            if (isAdmin) {
+                model.addAttribute("nextNotice", noticeService.getNextNotice(id));
+                model.addAttribute("prevNotice", noticeService.getPrevNotice(id));
+            } else {
+                model.addAttribute("nextNotice", noticeService.getNextNoticeForUser(id));
+                model.addAttribute("prevNotice", noticeService.getPrevNoticeForUser(id));
+            }
+            
             return "board/notice_view";
         } catch (Exception e) {
             log.error("공지사항 조회 중 오류 발생", e);
             return "redirect:/error";
         }
     }
-
-
-
-
 
     // 관리자 게시글 삭제(안보이게)
     @PreAuthorize("hasRole('A')")

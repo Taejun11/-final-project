@@ -133,12 +133,76 @@
     }
     .notice-nav {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       margin-top: 2.5rem;
       gap: 1rem;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px var(--hospital-shadow);
+      border: 1px solid var(--hospital-border);
     }
-    .notice-nav .btn {
-      min-width: 120px;
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--hospital-gray);
+      white-space: nowrap;
+    }
+    .nav-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--hospital-primary);
+      text-decoration: none;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+      border-radius: 6px;
+      padding: 0.25rem 0.5rem;
+      margin: -0.25rem -0.5rem;
+      flex: 1;
+    }
+    .nav-title:hover {
+      color: var(--hospital-accent);
+      background-color: var(--hospital-light);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .nav-title.disabled {
+      color: var(--hospital-gray);
+      cursor: default;
+    }
+    .nav-title.disabled:hover {
+      background-color: transparent;
+      transform: none;
+    }
+    .prev-item {
+      text-align: left;
+    }
+    .next-item {
+      text-align: left;
+    }
+
+    .nav-label i {
+      font-size: 0.8rem;
+    }
+    @media (max-width: 768px) {
+      .notice-nav {
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .nav-item {
+        text-align: center;
+      }
+      .next-item .nav-label {
+        justify-content: center;
+      }
+      .nav-title {
+        font-size: 0.95rem;
+      }
     }
     @media (max-width: 991.98px) {
       .container {
@@ -237,6 +301,37 @@
   </div>
 </div>
 
+<!-- ✅ 다음글/이전글 네비게이션 -->
+<div class="notice-nav mt-4 mb-3">
+  <!-- 이전글 -->
+  <div class="nav-item prev-item" th:if="${prevNotice != null}">
+    <i class="bi bi-chevron-up me-1"></i>
+    <span class="nav-label">이전글</span>
+    <a th:href="@{'/board/notice_view/' + ${prevNotice.id}}" class="nav-title" th:text="${prevNotice.title}">
+      이전글 제목
+    </a>
+  </div>
+  <div class="nav-item prev-item disabled" th:unless="${prevNotice != null}">
+    <i class="bi bi-chevron-up me-1"></i>
+    <span class="nav-label">이전글</span>
+    <span class="nav-title disabled">이전글이 없습니다.</span>
+  </div>
+  
+  <!-- 다음글 -->
+  <div class="nav-item next-item" th:if="${nextNotice != null}">
+    <i class="bi bi-chevron-down me-1"></i>
+    <span class="nav-label">다음글</span>
+    <a th:href="@{'/board/notice_view/' + ${nextNotice.id}}" class="nav-title" th:text="${nextNotice.title}">
+      다음글 제목
+    </a>
+  </div>
+  <div class="nav-item next-item disabled" th:unless="${nextNotice != null}">
+    <i class="bi bi-chevron-down me-1"></i>
+    <span class="nav-label">다음글</span>
+    <span class="nav-title disabled">다음글이 없습니다.</span>
+  </div>
+</div>
+
 <!-- ✅ 버튼 -->
 <div class="text-end">
   <a th:href="@{/board/notice}" class="btn btn-secondary">목록</a>
@@ -259,6 +354,46 @@
         case '사이트안내': el.classList.add('badge-guide'); break;
         case '의료상식': el.classList.add('badge-health'); break;
         case '이달의 우수사원': el.classList.add('badge-staff'); break;
+      }
+    });
+
+    // ✅ 키보드 단축키 추가 (다음글/이전글 이동)
+    document.addEventListener('keydown', function(event) {
+      // 입력 필드에 포커스가 있을 때는 단축키 비활성화
+      if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
+        return;
+      }
+      
+      switch(event.key) {
+        case 'ArrowLeft':
+          // 왼쪽 화살표: 이전글
+          const prevLink = document.querySelector('.prev-item .nav-title:not(.disabled)');
+          if (prevLink) {
+            event.preventDefault();
+            prevLink.click();
+          }
+          break;
+        case 'ArrowRight':
+          // 오른쪽 화살표: 다음글
+          const nextLink = document.querySelector('.next-item .nav-title:not(.disabled)');
+          if (nextLink) {
+            event.preventDefault();
+            nextLink.click();
+          }
+          break;
+      }
+    });
+
+    // ✅ 툴팁 표시
+    document.addEventListener('DOMContentLoaded', function() {
+      const prevLink = document.querySelector('.prev-item .nav-title:not(.disabled)');
+      const nextLink = document.querySelector('.next-item .nav-title:not(.disabled)');
+      
+      if (prevLink) {
+        prevLink.title = '이전글 (← 키보드 단축키)';
+      }
+      if (nextLink) {
+        nextLink.title = '다음글 (→ 키보드 단축키)';
       }
     });
   </script>

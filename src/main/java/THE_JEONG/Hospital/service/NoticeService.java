@@ -19,12 +19,7 @@ import java.util.UUID;
 public class NoticeService {
 
     private final NoticeRepository noticeRepository;
-
-
-    private final String uploadDir = Paths.get("src", "main", "resources", "static", "images", "notice")
-            .toFile()
-            .getAbsolutePath();
-
+    private final String uploadDir = "C:/upload/notice/";
 
     public NoticeService(NoticeRepository articleRepository) {
         this.noticeRepository = articleRepository;
@@ -133,6 +128,30 @@ public class NoticeService {
     public Notice getNoticeById(Long id) {
         return noticeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("해당 공지사항이 존재하지 않습니다. id=" + id));
+    }
+
+    // 다음글 조회 (관리자용)
+    public NoticeDto getNextNotice(Long currentId) {
+        List<Notice> notices = noticeRepository.findNextNotices(currentId);
+        return notices.isEmpty() ? null : NoticeDto.fromEntity(notices.get(0));
+    }
+
+    // 이전글 조회 (관리자용)
+    public NoticeDto getPrevNotice(Long currentId) {
+        List<Notice> notices = noticeRepository.findPrevNotices(currentId);
+        return notices.isEmpty() ? null : NoticeDto.fromEntity(notices.get(0));
+    }
+
+    // 다음글 조회 (일반사용자용)
+    public NoticeDto getNextNoticeForUser(Long currentId) {
+        List<Notice> notices = noticeRepository.findNextNoticesForUser(currentId);
+        return notices.isEmpty() ? null : NoticeDto.fromEntity(notices.get(0));
+    }
+
+    // 이전글 조회 (일반사용자용)
+    public NoticeDto getPrevNoticeForUser(Long currentId) {
+        List<Notice> notices = noticeRepository.findPrevNoticesForUser(currentId);
+        return notices.isEmpty() ? null : NoticeDto.fromEntity(notices.get(0));
     }
 
 }
