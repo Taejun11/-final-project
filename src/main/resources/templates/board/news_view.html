@@ -39,9 +39,10 @@
             overflow: hidden;
         }
         .card-img-top {
-            width: 100%;
+            width: 50%;
             max-height: 400px;
-            object-fit: cover;
+            margin: 0 auto;
+            box-sizing: border-box;
             border-bottom: 1px solid var(--hospital-border);
         }
         .card-body {
@@ -192,7 +193,10 @@
     </style>
 </head>
 <body>
-<div class="container mt-4">
+
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container">
     <div class="card mb-4">
         <img th:if="${news.filePath != null}" th:src="@{${news.filePath}}" class="card-img-top" alt="썸네일">
         <div class="card-body">
@@ -246,5 +250,8 @@
         </div>
     </div>
 </div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
 </body>
 </html> 
