@@ -103,7 +103,7 @@ public class ChatController {
             String reply =
                     "⏰ <b>진료 시간 안내</b>\n\n" +
                     "평일: 09:00 ~ 18:30\n" +
-                    "주말: 09:00 ~ 18:30\n" +
+                    "주말: 09:00 ~ 16:30\n" +
                     "점심시간: 12:00 ~ 14:00\n" +
                     "\n※ 진료 예약 및 내원 시 참고해 주세요.";
             Map<String, Object> response = Map.of(

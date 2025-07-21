@@ -77,8 +77,19 @@ public class DoctorController {
     // ✅ JSON by department
     @GetMapping("/by-department")
     @ResponseBody
-    public List<DoctorDto> getDoctorsByDepartmentJson(@RequestParam String department) {
-        return doctorRepository.findByDepartment_NameContaining(department).stream()
+    public List<DoctorDto> getDoctorsByDepartmentJson(@RequestParam String department, Authentication authentication) {
+        List<Doctor> doctors = doctorRepository.findByDepartment_NameContaining(department);
+
+        // 로그인한 사용자가 의사인 경우, 본인을 목록에서 제외
+        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails) {
+            CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+            String userEmail = userDetails.getUsername();
+            doctors = doctors.stream()
+                    .filter(doctor -> !userEmail.equals(doctor.getEmail()))
+                    .collect(Collectors.toList());
+        }
+
+        return doctors.stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
