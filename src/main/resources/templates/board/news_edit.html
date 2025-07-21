@@ -165,9 +165,12 @@
         </div>
         <div class="mb-3">
             <label class="form-label">썸네일 이미지</label>
-            <input type="file" name="imageFile" class="form-control">
+            <input type="file" name="imageFile" class="form-control" onchange="return confirmSingleImage(this)">
             <div th:if="${news.filePath != null}" class="mt-2">
                 <img th:src="@{${news.filePath}}" alt="썸네일 미리보기" style="max-width:200px;">
+                <label class="ms-2">
+                    <input type="checkbox" name="deleteImage" value="true"> 삭제
+                </label>
             </div>
         </div>
         <button type="submit" class="btn btn-primary"><i class="bi bi-pencil-square"></i> 수정</button>
@@ -305,6 +308,21 @@
             select.addEventListener('change', updateAvailableOptions);
         });
     });
+
+    function confirmSingleImage(input) {
+        if (input.files && input.files.length > 1) {
+            alert('썸네일 이미지는 하나만 넣을 수 있습니다.');
+            input.value = '';
+            return false;
+        }
+        if (input.files && input.files.length === 1) {
+            if (!confirm('썸네일 이미지는 하나만 넣을 수 있습니다.')) {
+                input.value = '';
+                return false;
+            }
+        }
+        return true;
+    }
 </script>
 </body>
 </html> 

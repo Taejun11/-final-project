@@ -50,29 +50,37 @@ public class NewsService {
     }
 
     @Transactional
-    public News update(Long id, News updatedNews, MultipartFile imageFile) throws IOException {
+    public News update(Long id, News updatedNews, MultipartFile imageFile, boolean deleteImage) throws IOException {
         News news = newsRepository.findById(id).orElseThrow();
         news.setTitle(updatedNews.getTitle());
         news.setAuthors(updatedNews.getAuthors());
         news.setContent(updatedNews.getContent());
-        
-        // 새로운 이미지가 업로드된 경우
+
+        // 이미지 삭제 체크 시 기존 파일 삭제 및 정보 비움
+        if (deleteImage) {
+            if (news.getStoredFilename() != null) {
+                File file = new File(uploadDir, news.getStoredFilename());
+                if (file.exists()) file.delete();
+            }
+            news.setFilename(null);
+            news.setStoredFilename(null);
+            news.setFilePath(null);
+        }
+
+        // 새로운 이미지 업로드 시
         if (imageFile != null && !imageFile.isEmpty()) {
             File directory = new File(uploadDir);
             if (!directory.exists()) {
                 directory.mkdirs();
             }
-            
             String originalFilename = imageFile.getOriginalFilename();
             String storedFilename = UUID.randomUUID() + "_" + originalFilename;
             File dest = new File(directory, storedFilename);
             imageFile.transferTo(dest);
-            
             news.setFilename(originalFilename);
             news.setStoredFilename(storedFilename);
             news.setFilePath("/images/news/" + storedFilename);
         }
-        
         return newsRepository.save(news);
     }
 

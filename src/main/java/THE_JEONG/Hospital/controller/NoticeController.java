@@ -186,11 +186,9 @@ public class NoticeController {
     @PostMapping("notice/edit/{id}")
     @PreAuthorize("hasRole('A')")
     public String submitEditForm(@ModelAttribute("notice") NoticeDto noticeDto,
-                                 @RequestParam("files") List<MultipartFile> files) throws IOException {
-        Notice notice = noticeDto.toEntity(); // DTO → Entity 변환
-        notice.setId(noticeDto.getId()); // id 설정 (edit이므로)
-
-        noticeService.saveNotice(notice, files); // 파일 포함 저장
+                                 @RequestParam(value = "files", required = false) List<MultipartFile> files,
+                                 @RequestParam(value = "deleteFiles", required = false) String[] deleteFiles) throws IOException {
+        noticeService.updateNotice(noticeDto, files, deleteFiles); // updateNotice로 위임
         return "redirect:/board/notice";
     }
 
