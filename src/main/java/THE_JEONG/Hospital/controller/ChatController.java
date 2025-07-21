@@ -82,12 +82,30 @@ public class ChatController {
 
         // "약국" 또는 "약" 키워드 안내
         if (normalizedMsg.contains("약국")) {
-            String pharmacyUrl = "/pharmacy";
+            String pharmacyUrl = "/guide/pharmacy_map";
             String reply =
                     "💊 <b>인근 약국 안내</b>\n\n" +
                             "진료 후 편리하게 이용하실 수 있는 인근 약국 정보를 안내해 드립니다.\n" +
                             "👉 <a href='" + pharmacyUrl + "'>약국 안내 바로가기</a>\n\n" +
                             "• 위치, 운영 시간 등 상세 정보는 안내 페이지에서 확인해 주세요.";
+            Map<String, Object> response = Map.of(
+                    "template", Map.of(
+                            "outputs", List.of(
+                                    Map.of("simpleText", Map.of("text", reply))
+                            )
+                    )
+            );
+            return ResponseEntity.ok(response);
+        }
+
+        // "진료 시간" 키워드 안내 (하드코딩)
+        if (normalizedMsg.contains("진료시간")) {
+            String reply =
+                    "⏰ <b>진료 시간 안내</b>\n\n" +
+                    "평일: 09:00 ~ 18:30\n" +
+                    "주말: 09:00 ~ 18:30\n" +
+                    "점심시간: 12:00 ~ 14:00\n" +
+                    "\n※ 진료 예약 및 내원 시 참고해 주세요.";
             Map<String, Object> response = Map.of(
                     "template", Map.of(
                             "outputs", List.of(
