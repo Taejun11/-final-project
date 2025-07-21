@@ -157,7 +157,9 @@
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <div class="mb-3">
-      <span th:text="#{notice.list.count(${noticePage.totalElements})}"></span>
+      <span th:text="#{notice.list.count}"></span>
+      <span> : </span>
+      <span th:text="${noticePage.totalElements}"></span>
     </div>
 
     <form class="d-flex justify-content-end mb-3" method="get" th:action="@{/board/notice}">

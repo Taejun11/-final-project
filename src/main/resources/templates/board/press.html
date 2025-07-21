@@ -188,7 +188,9 @@
 
     <!-- 총 게시글 수 -->
     <div class="mb-3">
-      <span th:text="#{press.count(${pressPage.totalElements})}"></span>
+      <span th:text="#{press.count}"></span>
+      <span> : </span>
+      <span th:text="${pressPage.totalElements}"></span>
     </div>
 
     <!-- 검색/필터 영역 -->
