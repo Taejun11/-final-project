@@ -234,10 +234,10 @@
                             <a th:href="@{/myPage}" class="text-dark" th:text="#{header.menu.mypage}" style="white-space:nowrap;">마이페이지</a>
                         </div>
                         <!-- 언어 변경 드롭다운 -->
-                        <div class="dropdown" style="margin-left: 0.5rem;">
+                        <div class="dropdown" data-bs-display="static" style="margin-left: 0.5rem;">
                             <button class="btn btn-light border-0" type="button" id="langDropdown" data-bs-toggle="dropdown"
                                     aria-expanded="false" title="Change Language" style="white-space:nowrap;">
-                                <span th:text="#{header.menu.language}">언어</span>
+                                <i class="bi bi-globe"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDropdown">
                                 <li>
