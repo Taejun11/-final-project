@@ -2,10 +2,11 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>예약 완료</title>
+  <title th:text="#{reservation.complete.title}">예약 완료</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
   <style>
     body {
       background: #f8f9fa;
@@ -254,7 +255,7 @@
   </div>
 
   <h3 class="complete-title">
-    <i class="fas fa-calendar-check me-2"></i>진료 예약이 완료되었습니다!
+    <i class="fas fa-calendar-check me-2"></i><span th:text="#{reservation.complete.success}">진료 예약이 완료되었습니다!</span>
   </h3>
 
   <img id="doctorImage" src="/images/default-doctor.jpg" alt="의사 사진" class="doctor-photo">
@@ -265,7 +266,7 @@
         <i class="fas fa-user"></i>
       </div>
       <div class="info-content">
-        <div class="info-label">예약자</div>
+        <div class="info-label" th:text="#{reservation.complete.patient}">예약자</div>
         <div class="info-value" id="patientName">-</div>
       </div>
     </div>
@@ -275,7 +276,7 @@
         <i class="fas fa-calendar-alt"></i>
       </div>
       <div class="info-content">
-        <div class="info-label">예약일시</div>
+        <div class="info-label" th:text="#{reservation.complete.datetime}">예약일시</div>
         <div class="info-value" id="reservationDateTime">-</div>
       </div>
     </div>
@@ -285,7 +286,7 @@
         <i class="fas fa-hospital"></i>
       </div>
       <div class="info-content">
-        <div class="info-label">진료과</div>
+        <div class="info-label" th:text="#{reservation.complete.department}">진료과</div>
         <div class="info-value" id="department">-</div>
       </div>
     </div>
@@ -295,72 +296,75 @@
         <i class="fas fa-user-md"></i>
       </div>
       <div class="info-content">
-        <div class="info-label">담당의</div>
+        <div class="info-label" th:text="#{reservation.complete.doctor}">담당의</div>
         <div class="info-value" id="doctorName">-</div>
       </div>
     </div>
   </div>
 
-  <div class="complete-message" id="completeMessage">
+  <div class="complete-message" id="completeMessage" th:text="#{reservation.complete.loading}">
     예약 정보를 불러오는 중입니다...
   </div>
 
   <div class="notice-box">
-    <h6><i class="fas fa-info-circle me-2"></i>예약 확인 안내</h6>
+    <h6><i class="fas fa-info-circle me-2"></i><span th:text="#{reservation.complete.notice.title}">예약 확인 안내</span></h6>
     <ul>
-      <li>예약일 1일 전에 문자로 재확인 안내를 드립니다.</li>
-      <li>진료 30분 전에 내원해 주시기 바랍니다.</li>
-      <li>예약 변경은 마이페이지에서 가능합니다.</li>
+      <li th:text="#{reservation.complete.notice.sms}">예약일 1일 전에 문자로 재확인 안내를 드립니다.</li>
+      <li th:text="#{reservation.complete.notice.arrival}">진료 30분 전에 내원해 주시기 바랍니다.</li>
+      <li th:text="#{reservation.complete.notice.edit}">예약 변경은 마이페이지에서 가능합니다.</li>
     </ul>
   </div>
 
   <div class="mt-4">
     <a href="/" class="btn btn-primary">
-      <i class="fas fa-home me-2"></i>홈으로
+      <i class="fas fa-home me-2"></i><span th:text="#{reservation.complete.home}">홈으로</span>
     </a>
     <a href="/reservation/my" class="btn btn-outline-secondary">
-      <i class="fas fa-calendar-check me-2"></i>내 예약 보기
+      <i class="fas fa-calendar-check me-2"></i><span th:text="#{reservation.complete.my}">내 예약 보기</span>
     </a>
   </div>
 </div>
 
 <div th:replace="fragments/footer :: footer"></div>
 
-<script>
+<script th:inline="javascript">
+  // 다국어 메시지 JS 변수로 전달
+  var msg_complete = [[#{reservation.complete.js.success}]];
+  var msg_confirm = [[#{reservation.complete.js.confirm}]];
+
   const params = new URLSearchParams(window.location.search);
-  const name = params.get("name") || "고객";
-  const date = params.get("date") || "";
-  const time = params.get("time") || "";
-  const department = params.get("department") || "";
-  const doctorName = params.get("doctorName") || "";
-  const doctorImage = params.get("doctorImage") || "/images/default-doctor.jpg";
+  const name = params.get('name') || '고객';
+  const date = params.get('date') || '';
+  const time = params.get('time') || '';
+  const department = params.get('department') || '';
+  const doctorName = params.get('doctorName') || '';
+  const doctorImage = params.get('doctorImage') || '/images/default-doctor.jpg';
 
   function formatDate(dateStr) {
     const days = ['일', '월', '화', '수', '목', '금', '토'];
     const [y, m, d] = dateStr.split('-');
     const dateObj = new Date(dateStr);
     const day = days[dateObj.getDay()];
-    return `${y}년 ${Number(m)}월 ${Number(d)}일 (${day})`;
+    return y + '년 ' + Number(m) + '월 ' + Number(d) + '일 (' + day + ')';
   }
 
-  const formattedDate = date ? formatDate(date) : "";
+  const formattedDate = date ? formatDate(date) : '';
 
   // 의사 이미지 설정
   document.getElementById('doctorImage').src = doctorImage;
 
   // 예약 정보 설정
   document.getElementById('patientName').textContent = name;
-  document.getElementById('reservationDateTime').textContent = formattedDate && time ? `${formattedDate} ${time}` : '-';
+  document.getElementById('reservationDateTime').textContent = (formattedDate && time) ? (formattedDate + ' ' + time) : '-';
   document.getElementById('department').textContent = department || '-';
-  document.getElementById('doctorName').textContent = doctorName ? `${doctorName} 교수님` : '-';
+  document.getElementById('doctorName').textContent = doctorName ? (doctorName + ' 교수님') : '-';
 
   // 완료 메시지 설정
-  document.getElementById('completeMessage').innerHTML = `
-    <i class="fas fa-check-circle me-2"></i>
-    <strong>${name}님</strong>, 진료 예약이 정상적으로 완료되었습니다.<br>
-    예약하신 내용을 확인하시고, 진료일에 내원해 주시기 바랍니다.
-  `;
+  document.getElementById('completeMessage').innerHTML =
+    '<i class="fas fa-check-circle me-2"></i>' +
+    '<strong>' + name + '님</strong>, ' + msg_complete + '<br>' +
+    msg_confirm;
 </script>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

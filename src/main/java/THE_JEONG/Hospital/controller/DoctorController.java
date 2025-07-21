@@ -18,6 +18,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.web.servlet.LocaleResolver;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -25,6 +26,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
+import THE_JEONG.Hospital.service.EmailService;
 
 @Controller
 @RequiredArgsConstructor
@@ -40,6 +42,7 @@ public class DoctorController {
     private final DiagnosisRepository diagnosisRepository;
     private final MessageSource messageSource;
     private final LocaleResolver localeResolver;
+    private final EmailService emailService;
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
@@ -230,6 +233,7 @@ public class DoctorController {
             Model model
     ) {
         Doctor doctor = doctorRepository.findByEmail(doctorEmail);
+        java.util.Locale locale = LocaleContextHolder.getLocale();
 
         for (String dateStr : dates) {
             LocalDate date = LocalDate.parse(dateStr);
@@ -241,6 +245,17 @@ public class DoctorController {
                         .doctor(doctor)
                         .build();
                 disableScheduleRepository.save(schedule);
+            }
+
+            // 해당 날짜의 예약 모두 조회 및 삭제 + 메일 발송
+            List<Reservation> reservations = reservationRepository.findByDoctorIdAndDate(doctor.getId(), date);
+            for (Reservation reservation : reservations) {
+                String patientEmail = reservation.getUser().getEmail();
+                String patientName = reservation.getUser().getName();
+                String subject = messageSource.getMessage("reservation.cancel.mail.subject", null, locale);
+                String message = messageSource.getMessage("reservation.cancel.mail.body", new Object[]{patientName, date}, locale);
+                emailService.sendSimpleMail(patientEmail, subject, message);
+                reservationRepository.delete(reservation);
             }
         }
 

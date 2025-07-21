@@ -156,9 +156,12 @@
             color: var(--hospital-primary);
             text-decoration: none;
             font-weight: 500;
-            font-size: 0.9rem;
+            font-size: 0.8rem;
             transition: all 0.3s ease;
             position: relative;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
         }
 
         .login-links a:hover {
@@ -386,13 +389,13 @@
             <i class="bi bi-person-plus me-1"></i><span th:text="#{signup}">회원가입</span>
         </a>
         <span class="text-muted">|</span>
-        <a data-bs-toggle="modal" data-bs-target="#findIdModal">
+        <a data-bs-toggle="modal" data-bs-target="#findIdModal" style="cursor:pointer;">
             <i class="bi bi-search me-1"></i><span th:text="#{find.id}">아이디 찾기</span>
         </a>
         <span class="text-muted">|</span>
-        <a data-bs-toggle="modal" data-bs-target="#findPwModal">
+        <a data-bs-toggle="modal" data-bs-target="#findPwModal" style="cursor:pointer;">
             <i class="bi bi-key me-1"></i><span th:text="#{find.password}">비밀번호 찾기</span>
-        </a>
+        </a>        
     </div>
 
     <div class="social-login">

@@ -4,6 +4,9 @@ import THE_JEONG.Hospital.entity.DisableSchedule;
 import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.repository.DisableScheduleRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
+import THE_JEONG.Hospital.repository.ReservationRepository;
+import THE_JEONG.Hospital.entity.Reservation;
+import THE_JEONG.Hospital.service.EmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +19,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +28,9 @@ public class AdminService {
 
     private final DisableScheduleRepository disableScheduleRepository;
     private final DoctorRepository doctorRepository;
+    private final ReservationRepository reservationRepository;
+    private final EmailService emailService;
+    private final MessageSource messageSource;
 
     // 페이징된 의사 목록 조회 (이름순 정렬, 검색 기능 포함)
     public Page<Doctor> getDoctorsWithPaging(String searchName, Pageable pageable) {
@@ -77,6 +85,7 @@ public class AdminService {
     public void addDisableDates(Long doctorId, List<String> dateStrings) {
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new IllegalArgumentException("의사를 찾을 수 없습니다."));
+        java.util.Locale locale = LocaleContextHolder.getLocale();
 
         for (String dateStr : dateStrings) {
             LocalDate date = LocalDate.parse(dateStr);
@@ -88,6 +97,17 @@ public class AdminService {
                         .doctor(doctor)
                         .build();
                 disableScheduleRepository.save(schedule);
+            }
+
+            // 해당 날짜의 예약 모두 조회 및 삭제 + 메일 발송
+            List<Reservation> reservations = reservationRepository.findByDoctorIdAndDate(doctor.getId(), date);
+            for (Reservation reservation : reservations) {
+                String patientEmail = reservation.getUser().getEmail();
+                String patientName = reservation.getUser().getName();
+                String subject = messageSource.getMessage("reservation.cancel.mail.subject", null, locale);
+                String message = messageSource.getMessage("reservation.cancel.mail.body", new Object[]{patientName, date}, locale);
+                emailService.sendSimpleMail(patientEmail, subject, message);
+                reservationRepository.delete(reservation);
             }
         }
     }
