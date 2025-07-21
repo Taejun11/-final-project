@@ -579,19 +579,26 @@
 
     function generateTimeSlots() {
       const slots = [];
-      for (let hour = 9; hour <= 18; hour++) {
+      const selectedDate = new Date(selected.date);
+      const dayOfWeek = selectedDate.getDay(); // 0:일요일, 6:토요일
+
+      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+      const endHour = isWeekend ? 16 : 18;
+
+      for (let hour = 9; hour <= endHour; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
           // 점심시간(12:00~13:59) 제외
           if (hour === 12 || hour === 13) continue;
-          // 오전/오후 진료시간만 생성
-          if (
-            (hour >= 9 && hour < 12) ||  // 오전 09:00~11:30
-            (hour >= 14 && hour < 18) || (hour === 18 && minute === 0) // 오후 14:00~18:00
-          ) {
-            const hh = String(hour).padStart(2, '0');
-            const mm = String(minute).padStart(2, '0');
-            slots.push(`${hh}:${mm}`);
-          }
+
+          // 주말 마감 시간 (16:30) 처리
+          if (isWeekend && hour === 16 && minute > 0) continue;
+
+          // 평일 마감 시간 (18:00) 처리
+          if (!isWeekend && hour === 18 && minute > 0) continue;
+
+          const hh = String(hour).padStart(2, '0');
+          const mm = String(minute).padStart(2, '0');
+          slots.push(`${hh}:${mm}`);
         }
       }
       return slots;
