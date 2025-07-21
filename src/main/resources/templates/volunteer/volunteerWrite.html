@@ -45,7 +45,7 @@
             <select th:field="*{status}" class="form-select">
                 <option th:each="status : ${T(THE_JEONG.Hospital.constant.VolunteerStatus).values()}"
                         th:value="${status}"
-                        th:text="${status}">
+                        th:text="#{'volunteer.status.' + ${status.name()}}">
                 </option>
             </select>
             <div class="mb-3">
