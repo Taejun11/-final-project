@@ -702,7 +702,9 @@
           const userName = document.getElementById('sessionUserName')?.value || '고객';
           window.location.href = `/reservation/complete?name=${encodeURIComponent(userName)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}&doctorImage=${encodeURIComponent(selected.doctorImage)}`;
         } else {
-          alert("${i18n.confirmFail}");
+          res.json().then(data => {
+            alert(data.message || i18n.confirmFail);
+          });
         }
       });
     }
