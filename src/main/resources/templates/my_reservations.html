@@ -181,6 +181,7 @@
           font-size: 0.85rem;
           font-weight: 500;
           transition: all 0.3s ease;
+          white-space: nowrap;
         }
 
         .btn-cancel:hover {
@@ -261,13 +262,11 @@
 </head>
 <body>
 <script th:inline="javascript">
-    /*<![CDATA[*/
-    var reservedText = [[#{reservation.status.reserved}]];
-    var cancelledText = [[#{reservation.status.cancelled}]];
-    var noHistoryText = [[#{reservation.no.history}]];
-    var cancelText = [[#{cancel.reservation}]];
-    var cancelledReservationText = [[#{cancelled.reservation}]];
-    /*]]>*/
+    var reservedText = /*[[#{reservation.status.reserved}]]*/ '';
+    var cancelledText = /*[[#{reservation.status.cancelled}]]*/ '';
+    var noHistoryText = /*[[#{reservation.no.history}]]*/ '';
+    var cancelText = /*[[#{cancel.reservation}]]*/ '';
+    var cancelledReservationText = /*[[#{cancelled.reservation}]]*/ '';
 </script>
 <input type="hidden" id="sessionUserRole" th:value="${currentUser?.role}"/>
 <div th:replace="fragments/header :: header"></div>

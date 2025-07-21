@@ -32,7 +32,7 @@
         <td th:text="${doctor.department.name}">내과</td>
         <td>
           <form th:action="@{/doctors/delete/{id}(id=${doctor.id})}" method="post"
-                onsubmit="return confirm('[[#{doctors.manage.delete.confirm}]]');">
+                th:onsubmit="|return confirm('#{doctors.manage.delete.confirm}');|">
             <input type="hidden" name="_method" value="delete" />
             <button type="submit" class="btn btn-sm btn-danger" th:text="#{delete}">삭제</button>
           </form>

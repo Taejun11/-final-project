@@ -28,6 +28,9 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import java.util.Locale;
 
 @Controller
 @RequiredArgsConstructor
@@ -42,6 +45,7 @@ public class AuthController {
     private final QnARepository qnaRepository;
     private final QnAAnswerRepository qnaAnswerRepository;
     private final VolunteerRepository volunteerRepository;
+    private final MessageSource messageSource;
 
     @GetMapping("/login")
     public String loginPage(Authentication authentication) {
@@ -144,16 +148,18 @@ public class AuthController {
     @ResponseBody
     public String findId(@ModelAttribute UserDto dto) {
         User user = userService.findByNameAndPhone(dto.getName(), dto.getPhone());
+        Locale locale = LocaleContextHolder.getLocale();
         if (user == null) {
-            return "<span class='text-danger'>일치하는 정보가 없습니다.</span>";
+            String msg = messageSource.getMessage("auth.error.no_match", null, locale);
+            return "<span class='text-danger'>" + msg + "</span>";
         }
         // 소셜 로그인 여부 확인
         if (user.getProvider() != null && !user.getProvider().isEmpty()) {
-            // 소셜 계정일 경우
-            return "<span class='text-warning'>소셜 로그인 계정입니다. 소셜 로그인으로 아이디를 찾을 수 있습니다. <br/>" +
-                    "아이디는 <strong>" + user.getEmail() + "</strong> 입니다.</span>";
+            String msg = messageSource.getMessage("auth.error.social_id", new Object[]{user.getEmail()}, locale);
+            return "<span class='text-warning'>" + msg + "</span>";
         }
-        return "<span class='text-success'>회원님의 아이디는 <strong>" + user.getEmail() + "</strong> 입니다.</span>";
+        String msg = messageSource.getMessage("auth.success.id", new Object[]{user.getEmail()}, locale);
+        return "<span class='text-success'>" + msg + "</span>";
     }
 
     @GetMapping("/check_email")
@@ -171,18 +177,18 @@ public class AuthController {
     public Map<String, String> resetPassword(@ModelAttribute UserDto dto) {
         Map<String, String> result = new HashMap<>();
         User user = userService.findByEmailAndName(dto.getEmail(), dto.getName());
+        Locale locale = LocaleContextHolder.getLocale();
 
         if (user == null) {
             result.put("status", "fail");
-            result.put("message", "일치하는 계정을 찾을 수 없습니다.");
+            result.put("message", messageSource.getMessage("auth.error.no_account", null, locale));
             return result;
         }
 
         // 소셜 로그인 계정 여부 확인
         if (user.getProvider() != null && !user.getProvider().isEmpty()) {
-            // 소셜 로그인 계정일 경우
             result.put("status", "fail");
-            result.put("message", "소셜 로그인 계정입니다. 소셜 로그인으로 로그인해주세요.");
+            result.put("message", messageSource.getMessage("auth.error.social_login", null, locale));
             return result;
         }
 
@@ -195,10 +201,10 @@ public class AuthController {
         try {
             emailService.sendPasswordResetEmail(user.getEmail(), tempPassword);
             result.put("status", "success");
-            result.put("message", "임시 비밀번호가 이메일로 발송되었습니다.");
+            result.put("message", messageSource.getMessage("auth.success.temp_password", null, locale));
         } catch (Exception e) {
             result.put("status", "fail");
-            result.put("message", "이메일 전송에 실패했습니다.");
+            result.put("message", messageSource.getMessage("auth.error.email_send", null, locale));
         }
 
         return result;
@@ -224,16 +230,17 @@ public class AuthController {
 
         String email = authentication.getName();
         User user = userRepository.findByEmail(email);
+        Locale locale = LocaleContextHolder.getLocale();
 
         // 현재 비밀번호 검증
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
-            model.addAttribute("error", "현재 비밀번호가 일치하지 않습니다.");
+            model.addAttribute("error", messageSource.getMessage("auth.error.current_password", null, locale));
             return "change_password";
         }
 
         // 새 비밀번호 확인
         if (!newPassword.equals(confirmPassword)) {
-            model.addAttribute("error", "새 비밀번호가 서로 일치하지 않습니다.");
+            model.addAttribute("error", messageSource.getMessage("auth.error.new_password", null, locale));
             return "change_password";
         }
 
@@ -242,7 +249,7 @@ public class AuthController {
         userRepository.save(user);
 
         // 성공 메시지 flash로 전달
-        redirectAttributes.addFlashAttribute("message", "비밀번호가 성공적으로 변경되었습니다. 다시 로그인해주세요.");
+        redirectAttributes.addFlashAttribute("message", messageSource.getMessage("auth.success.password_changed", null, locale));
         return "redirect:/myPage";
     }
     @GetMapping("/edit_profile")
@@ -286,7 +293,8 @@ public class AuthController {
 
         userRepository.save(user);
 
-        model.addAttribute("message", "프로필이 성공적으로 수정되었습니다.");
+        Locale locale = LocaleContextHolder.getLocale();
+        model.addAttribute("message", messageSource.getMessage("auth.success.profile_updated", null, locale));
 
         return "redirect:/myPage"; // 수정 완료 후 마이페이지로 리디렉션
     }
@@ -342,19 +350,20 @@ public class AuthController {
 
         String email = authentication.getName();
         User user = userRepository.findByEmail(email);
+        Locale locale = LocaleContextHolder.getLocale();
 
         // 소셜 로그인 계정인지 확인
         if (user.getProvider() != null && !user.getProvider().isEmpty()) {
-                    // 소셜 로그인 계정은 비밀번호 확인 없이 탈퇴 처리
-        deleteUserData(user);
-        userRepository.delete(user);
-        redirectAttributes.addFlashAttribute("message", "회원 탈퇴가 완료되었습니다.");
-        return "redirect:/logout";
+            // 소셜 로그인 계정은 비밀번호 확인 없이 탈퇴 처리
+            deleteUserData(user);
+            userRepository.delete(user);
+            redirectAttributes.addFlashAttribute("message", messageSource.getMessage("auth.success.withdraw", null, locale));
+            return "redirect:/logout";
         }
 
         // 일반 계정인 경우 비밀번호 확인
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            model.addAttribute("error", "비밀번호가 일치하지 않습니다.");
+            model.addAttribute("error", messageSource.getMessage("auth.error.password_mismatch", null, locale));
             model.addAttribute("user", user);
             return "withdraw";
         }
@@ -362,7 +371,7 @@ public class AuthController {
         // 회원 탈퇴 처리
         deleteUserData(user);
         userRepository.delete(user);
-        redirectAttributes.addFlashAttribute("message", "회원 탈퇴가 완료되었습니다.");
+        redirectAttributes.addFlashAttribute("message", messageSource.getMessage("auth.success.withdraw", null, locale));
         
         return "redirect:/logout";
     }

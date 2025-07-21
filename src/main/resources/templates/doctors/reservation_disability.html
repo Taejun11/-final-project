@@ -70,7 +70,7 @@
             String(date.getMonth() + 1).padStart(2, "0") + "-" +
             String(date.getDate()).padStart(2, "0");
 
-          return date.getDay() === 0 || date.getDay() === 6 || disableDates.includes(formatted);
+          return disableDates.includes(formatted);
         }
       ],
       onChange: function (selectedDates, dateStr, instance) {
