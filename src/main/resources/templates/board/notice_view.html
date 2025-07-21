@@ -235,6 +235,7 @@
 <div class="container">
   <h2 class="title" th:text="#{notice.list.title}">공지사항</h2>
   <h5 class="text-left mb-4" th:text="${notice.title}">공지 제목</h5>
+  <hr>
 
   <div class="mb-3">
     <label class="form-label"></label>
@@ -245,6 +246,7 @@
     <label class="form-label" th:text="#{notice.view.createdDate}">작성일:</label>
     <span th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd HH:mm')}">2025-07-10</span>
   </div>
+  <hr>
 
   <!-- ✅ 공지 내용 + 이미지 함께 출력 -->
   <!-- ✅ content + image를 하나의 박스로 감싸기 -->
@@ -254,7 +256,7 @@
     <!-- ✅ 통합 박스 시작 -->
     <div class="notice-content-wrapper">
       <!-- 내용 -->
-      <div th:utext="${#strings.isEmpty(notice.content) ? '내용이 없습니다.' : notice.content}">
+      <div th:utext="${#strings.isEmpty(notice.content) ? '' : notice.content}">
         내용 출력
       </div>
 
@@ -267,7 +269,7 @@
                th:with="filePath=${filePaths[iterStat.index]},
                   ext=${#strings.substring(fileName, fileName.lastIndexOf('.') + 1).toLowerCase()}">
             <div th:if="${#lists.contains(imageExts, ext)}">
-              <img class="notice-image"
+              <img class="notice-image" style="max-width: 1296px; width: 100%; object-fit: contain;"
                    th:src="@{${filePath}}"
                    th:alt="${fileName}" />
             </div>
@@ -281,8 +283,8 @@
 
 
     <!-- ✅ 첨부 문서 다운로드 -->
-    <div class="border p-3 notice-download mt-4">
-      <div th:if="${notice.filename != null and notice.storedFilename != null}">
+    <div class="border p-3 notice-download mt-4" th:if="${notice.filename != null and notice.storedFilename != null and !notice.filename.isEmpty()}">>
+      <div>
         <h5 th:text="#{notice.view.fileDownload}">첨부 파일</h5>
         <ul class="list-unstyled">
           <li th:each="fileName, iterStat : ${#strings.arraySplit(notice.filename, ',')}">
@@ -320,7 +322,7 @@
       <span class="nav-label">이전글</span>
       <span class="nav-title disabled">이전글이 없습니다.</span>
     </div>
-
+    <hr>
     <!-- 다음글 -->
     <div class="nav-item next-item" th:if="${nextNotice != null}">
       <i class="bi bi-chevron-down me-1"></i>
