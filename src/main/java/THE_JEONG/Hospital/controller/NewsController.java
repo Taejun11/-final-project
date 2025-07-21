@@ -74,12 +74,12 @@ public class NewsController {
 
     @PostMapping("/edit/{id}")
     public String edit(@PathVariable Long id, @RequestParam String title, @RequestParam List<Long> authorIds, @RequestParam String content,
-                      @RequestParam(value = "imageFile", required = false) MultipartFile imageFile) throws IOException {
+                      @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+                      @RequestParam(value = "deleteImage", required = false) String deleteImage) throws IOException {
         News updatedNews = new News();
         updatedNews.setTitle(title);
         updatedNews.setContent(content);
-        
-        // 선택된 의사들을 작성자로 설정
+        // 선택된 의사들 설정
         List<Doctor> allDoctors = doctorService.findAll();
         List<Doctor> authors = authorIds.stream()
                 .map(authorId -> allDoctors.stream()
@@ -89,8 +89,7 @@ public class NewsController {
                 .filter(doctor -> doctor != null)
                 .collect(Collectors.toList());
         updatedNews.setAuthors(authors);
-        
-        newsService.update(id, updatedNews, imageFile);
+        newsService.update(id, updatedNews, imageFile, deleteImage != null);
         return "redirect:/board/news/" + id;
     }
 

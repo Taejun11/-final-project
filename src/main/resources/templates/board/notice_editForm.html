@@ -161,10 +161,16 @@
     <div class="mb-3">
         <label for="file" class="form-label">파일 첨부</label>
         <input type="file" name="files" class="form-control" multiple>
-        <div th:if="${notice.filename}">
-            <p class="mt-2">현재 파일명: <span th:text="${notice.filename}"></span></p>
-            <div th:each="fileName : ${#strings.arraySplit(notice.storedFilename, ',')}">
-                <img th:src="@{'/images/notice/' + ${fileName}}" alt="첨부 이미지" class="img-thumbnail mt-2 me-2" style="max-width: 200px;">
+        <div th:if="${notice.storedFilename}">
+            <p class="mt-2">현재 파일:</p>
+            <div th:each="fileName, iterStat : ${#strings.arraySplit(notice.storedFilename, ',')}">
+                <div class="mb-2">
+                    <img th:src="@{'/images/notice/' + ${fileName}}" alt="첨부 이미지" class="img-thumbnail mt-2 me-2" style="max-width: 200px;">
+                    <label>
+                        <input type="checkbox" name="deleteFiles" th:value="${fileName}">
+                        삭제
+                    </label>
+                </div>
             </div>
         </div>
     </div>
