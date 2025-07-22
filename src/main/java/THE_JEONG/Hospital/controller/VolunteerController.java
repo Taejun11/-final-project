@@ -38,11 +38,23 @@ public class VolunteerController {
 
     //    봉사활동 메인 페이지 이동
     @GetMapping("/volunteer/volunteerHome")
-    public String volunteerHome(@RequestParam(defaultValue = "0") int page, Model model) {
-//        페이지 기능
+    public String volunteerHome(@RequestParam(defaultValue = "0") int page,
+                                @RequestParam(required = false) String title, Model model) {
+        //        페이지 기능
         Pageable pageable = PageRequest.of(page, 8, Sort.by(Sort.Direction.DESC, "volunteerId"));
-        Page<Volunteer> volunteers = volunteerService.findAll(pageable);
+        Page<Volunteer> volunteers;
+        
+        if (title != null){
+//            검색어가 있을 경우
+            volunteers = volunteerService.findByTitle(pageable, title);
+        }else {
+//            검색어가 없을 경우
+            volunteers = volunteerService.findAll(pageable);
+        }
+        
+
         model.addAttribute("volunteers", volunteers);
+        model.addAttribute("title", title);
         return "volunteer/volunteerHome";
     }
 
