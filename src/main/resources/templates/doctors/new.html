@@ -120,7 +120,7 @@
                 </div>
 
                 <div class="text-end">
-                    <button type="submit" class="btn btn-primary" th:text="#{doctors.new.submit}">등록하기</button>
+                    <button type="submit" class="btn btn-primary" th:text="#{doctors.new.submit}" id="submitBtn" data-submitting-text="#{doctors.new.submitting}">등록하기</button>
                 </div>
 
                 <!-- Hidden 필드 -->
@@ -315,9 +315,13 @@
         }
         // 폼 제출 시 descriptionEnPreview 값을 descriptionEn(hidden)에 복사
         var doctorForm = document.getElementById("doctorForm");
-        if (doctorForm && descEn && descEnPreview) {
+        var submitBtn = document.getElementById("submitBtn");
+        var submittingText = submitBtn ? submitBtn.getAttribute('data-submitting-text') : '등록 중...';
+        if (doctorForm && descEn && descEnPreview && submitBtn) {
             doctorForm.addEventListener("submit", function() {
                 descEn.value = descEnPreview.value;
+                submitBtn.disabled = true;
+                submitBtn.innerText = submittingText;
             });
         }
     });
