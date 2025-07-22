@@ -8,9 +8,11 @@ public class DoctorDto {
 
     private Long id;
     private String name;
-    private String department;      // 진료과 이름 (Department.name)
+    private String department;
+    private String departmentEn;
     private String profileImage;    // 저장된 이미지 경로
     private String description;     // 소개글
+    private String descriptionEn;  // 영어 소개글
     private String phone;
     private String email;
     private String position;

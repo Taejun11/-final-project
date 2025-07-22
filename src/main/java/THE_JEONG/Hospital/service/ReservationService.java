@@ -52,8 +52,8 @@ public class ReservationService {
         if (optional.isPresent()) {
             Reservation reservation = optional.get();
             if (reservation.getUser().getEmail().equals(email)) {
-                reservation.setState(ReservationState.C); // ❗ 상태만 변경
-                reservationRepository.save(reservation);  // ❗ DB에 반영
+                reservation.setState(ReservationState.C); //  상태만 변경
+                reservationRepository.save(reservation);  //  DB에 반영
                 return true;
             }
         }

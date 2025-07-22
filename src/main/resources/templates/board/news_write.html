@@ -120,6 +120,9 @@
     </style>
 </head>
 <body>
+
+<div th:replace="fragments/header :: header"></div>
+
 <div class="container mt-4">
     <h1 class="mb-4">카드뉴스 작성</h1>
     <form th:action="@{/board/news/write}" method="post" enctype="multipart/form-data">
@@ -284,5 +287,8 @@
         }
     });
 </script>
+
+<div th:replace="fragments/footer :: footer"></div>
+
 </body>
 </html> 

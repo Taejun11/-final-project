@@ -132,6 +132,8 @@
         });
     </script>
 </head>
+<div th:replace="fragments/header :: header"></div>
+
 <body class="container mt-5">
 <h2 class="text-center mb-4">공지사항 수정</h2>
 
@@ -180,5 +182,8 @@
         <a th:href="@{/board/notice}" class="btn btn-secondary">취소</a>
     </div>
 </form>
+
+
+<div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>

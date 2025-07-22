@@ -73,7 +73,7 @@
       color: var(--hospital-primary);
       text-decoration: underline;
     }
-    .btn, .btn-primary {
+    .btn-primary {
       background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
       border: none;
       color: #fff;
@@ -83,7 +83,7 @@
       transition: background 0.2s, box-shadow 0.2s;
       box-shadow: 0 2px 8px var(--hospital-shadow);
     }
-    .btn:hover, .btn-primary:hover {
+    .btn-primary:hover {
       background: linear-gradient(135deg, var(--hospital-accent), var(--hospital-primary));
       color: #fff;
       box-shadow: 0 4px 16px var(--hospital-shadow-lg);
@@ -105,6 +105,41 @@
       border-color: var(--hospital-primary);
       color: #fff;
     }
+
+    .btn-warning {
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 2px 8px var(--hospital-shadow);
+      text-decoration: none;
+    }
+    .btn-warning:hover {
+      background: linear-gradient(135deg, var(--hospital-warning), var(--hospital-warning));
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 4px 16px var(--hospital-shadow-lg);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--hospital-danger), var(--hospital-danger));
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 2px 8px var(--hospital-shadow);
+    }
+    .btn-danger:hover {
+      background: linear-gradient(135deg, var(--hospital-danger), var(--hospital-danger));
+      color: #fff;
+      box-shadow: 0 4px 16px var(--hospital-shadow-lg);
+    }
+
+
     .pagination .page-item.disabled .page-link {
       color: #ccc;
       pointer-events: none;
@@ -269,7 +304,7 @@
         </form>
       </td>
       <td sec:authorize="hasRole('A')">
-        <a th:href="@{/board/press/editForm/{id}(id=${press.id})}" class="btn btn-success btn-sm btn-sm">수정</a>
+        <a th:href="@{/board/press/editForm/{id}(id=${press.id})}" class="btn btn-warning btn-sm">수정</a>
       </td>
     </tr>
     <tr th:if="${pressPage.content.isEmpty()}">

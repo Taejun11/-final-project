@@ -439,91 +439,109 @@
 
   // ✅ 날짜 + 시간 모두 선택된 경우 → 최종 예약 확인
   renderConfirm();
+}function renderDepartments() {
+  content.innerHTML = `
+    <h5 class="section-title">
+      <i class="fas fa-hospital me-2"></i>${i18n.selectDepartment}
+    </h5>
+    <div class="row row-cols-2 g-3" id="deptContainer"></div>
+  `;
+
+  const currentLang = new URLSearchParams(window.location.search).get('lang') || 'ko';
+
+  // ✅ 수정: 다국어 API 사용
+  fetch('/departments/all-with-lang')
+    .then(res => res.json())
+    .then(data => {
+      const container = document.getElementById('deptContainer');
+      container.innerHTML = data.map(dept => {
+        const deptName = (currentLang === 'en' && dept.nameEn) ? dept.nameEn : dept.name;
+        return `
+          <div class="col">
+            <button class="btn dept-btn w-100" onclick="selectDept('${deptName}')">
+              <i class="fas fa-stethoscope me-2"></i>${deptName}
+            </button>
+          </div>
+        `;
+      }).join('');
+    })
+    .catch(() => {
+      content.innerHTML += `<div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle me-2"></i>${i18n.loadDepartmentError}
+      </div>`;
+    });
 }
 
 
-    function renderDepartments() {
-      content.innerHTML = `
-        <h5 class="section-title">
-          <i class="fas fa-hospital me-2"></i>${i18n.selectDepartment}
-        </h5>
-        <div class="row row-cols-2 g-3" id="deptContainer"></div>
-      `;
-      fetch('/departments/all')
-        .then(res => res.json())
-        .then(data => {
-          const container = document.getElementById('deptContainer');
-          container.innerHTML = data.map(dept => `
-            <div class="col">
-              <button class="btn dept-btn w-100" onclick="selectDept('${dept}')">
-                <i class="fas fa-stethoscope me-2"></i>${dept}
-              </button>
-            </div>
-          `).join('');
-        })
-        .catch(() => {
-          content.innerHTML += `<div class="alert alert-danger">
-            <i class="fas fa-exclamation-triangle me-2"></i>${i18n.loadDepartmentError}
-          </div>`;
-        });
-    }
 
     function selectDept(dept) {
       selected.dept = dept;
       render();
     }
 
-    function renderDoctors() {
-      content.innerHTML = `
-        <h5 class="section-title">
-          <i class="fas fa-user-md me-2"></i>${selected.dept} <span>${i18n.selectDoctor}</span>
-        </h5>
-        <div class="row row-cols-1 row-cols-md-3 g-4" id="doctorGrid"></div>
-      `;
-      fetch(`/doctors/by-department?department=${selected.dept}`)
-        .then(res => res.json())
-        .then(data => {
-          const grid = document.getElementById('doctorGrid');
+function renderDoctors() {
+  const currentLang = new URLSearchParams(window.location.search).get('lang') || 'ko';
 
-          // 의사가 없는 경우
-          if (!data || data.length === 0) {
-            grid.innerHTML = `
-              <div class="col-12">
-                <div class="alert alert-info text-center" style="background: #e3f2fd; border: 1px solid #90caf9; color: #1565c0; border-radius: 12px; padding: 2rem;">
-                  <i class="fas fa-user-md me-2" style="font-size: 2rem; color: #1976d2;"></i>
-                  <h5 class="mt-2 mb-3">${i18n.noDoctor}</h5>
-                  <p class="mb-0">${i18n.noDoctorDesc}</p>
-                  <button class="btn btn-outline-primary mt-3" onclick="resetStep(1)">
-                    <i class="fas fa-arrow-left me-2"></i>${i18n.noDoctorButton}
-                  </button>
-                </div>
-              </div>
-            `;
-            return;
-          }
+  content.innerHTML = `
+    <h5 class="section-title">
+      <i class="fas fa-user-md me-2"></i>${selected.dept} <span>${i18n.selectDoctor}</span>
+    </h5>
+    <div class="row row-cols-1 row-cols-md-3 g-4" id="doctorGrid"></div>
+  `;
 
-          // 의사가 있는 경우 기존 로직
-          grid.innerHTML = data.map(doc => `
-            <div class="col">
-              <div class="doctor-card" onclick="selectDoctor('${doc.id}', '${doc.name}', '${doc.profileImage || ''}')">
-                <img src="${doc.profileImage || '/images/default-doctor.jpg'}" alt="${doc.name}" onerror="this.src='/images/default-doctor.jpg'">
-                <div class="doctor-info">
-                  <p><strong><i class="fas fa-user me-1"></i>이름:</strong> ${doc.name}</p>
-                  <p><strong><i class="fas fa-hospital me-1"></i>진료과:</strong> ${selected.dept}</p>
+  fetch(`/doctors/by-department?department=${selected.dept}`)
+    .then(res => res.json())
+    .then(data => {
+      const grid = document.getElementById('doctorGrid');
 
-                  <p><strong><i class="fas fa-user-tie me-1"></i>직책:</strong> ${doc.position || '미지정'}</p>
-                  <p class="mb-0"><strong><i class="fas fa-info-circle me-1"></i>소개:</strong> ${doc.description || '소개 정보 없음'}</p>
-                </div>
+      if (!data || data.length === 0) {
+        grid.innerHTML = `
+          <div class="col-12">
+            <div class="alert alert-info text-center" style="background: #e3f2fd; border: 1px solid #90caf9; color: #1565c0; border-radius: 12px; padding: 2rem;">
+              <i class="fas fa-user-md me-2" style="font-size: 2rem; color: #1976d2;"></i>
+              <h5 class="mt-2 mb-3">${i18n.noDoctor}</h5>
+              <p class="mb-0">${i18n.noDoctorDesc}</p>
+              <button class="btn btn-outline-primary mt-3" onclick="resetStep(1)">
+                <i class="fas fa-arrow-left me-2"></i>${i18n.noDoctorButton}
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = data.map(doc => {
+        const deptDisplay = (currentLang === 'en' && doc.departmentEn)
+            ? doc.departmentEn
+            : doc.department || '';
+
+        const descDisplay = (currentLang === 'en' && doc.descriptionEn)
+            ? doc.descriptionEn
+            : (doc.description || '소개 정보 없음');
+
+        return `
+          <div class="col">
+            <div class="doctor-card" onclick="selectDoctor('${doc.id}', '${doc.name}', '${doc.profileImage || ''}')">
+              <img src="${doc.profileImage || '/images/default-doctor.jpg'}" alt="${doc.name}" onerror="this.src='/images/default-doctor.jpg'">
+              <div class="doctor-info">
+                <p><strong><i class="fas fa-user me-1"></i>이름:</strong> ${doc.name}</p>
+                <p><strong><i class="fas fa-hospital me-1"></i>진료과:</strong> ${deptDisplay}</p>
+                <p><strong><i class="fas fa-user-tie me-1"></i>직책:</strong> ${doc.position || '미지정'}</p>
+                <p class="mb-0"><strong><i class="fas fa-info-circle me-1"></i>소개:</strong> ${descDisplay}</p>
               </div>
             </div>
-          `).join('');
-        })
-        .catch(() => {
-          content.innerHTML += `<div class="alert alert-danger">
-            <i class="fas fa-exclamation-triangle me-2"></i>${i18n.loadDoctorError}
-          </div>`;
-        });
-    }
+          </div>
+        `;
+      }).join('');
+    })
+    .catch(() => {
+      content.innerHTML += `<div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle me-2"></i>${i18n.loadDoctorError}
+      </div>`;
+    });
+}
+
+
 
     function selectDoctor(id, name, image) {
       selected.doctorId = id;
@@ -669,27 +687,31 @@
         });
     }
 
-    function renderConfirm() {
-      const name = document.getElementById('sessionUserName')?.value || '고객';
-      const profileImg = selected.doctorImage || '/images/default-doctor.jpg';
+  function renderConfirm() {
+  const currentLang = new URLSearchParams(window.location.search).get('lang') || 'ko';
+  const deptDisplay = currentLang === 'en' ? selected.deptEn || selected.dept : selected.dept;
 
-      content.innerHTML = `
-        <div class="confirm-section">
-          <img src="${profileImg}" width="100" height="120" class="mb-3 rounded" onerror="this.src='/images/default-doctor.jpg'"/>
-          <h5>
-            <strong><i class="fas fa-user me-2"></i>${name}님</strong><br>
-            <span class="text-primary">
-              <i class="fas fa-calendar-check me-2"></i>${selected.date} ${selected.time}<br>
-              <i class="fas fa-hospital me-2"></i>${selected.dept} ${selected.doctorName}
-            </span><br>
-            ${i18n.confirmTitle}
-          </h5>
-          <button class="btn btn-danger mt-4" onclick="submitReservation()">
-            <i class="fas fa-check-circle me-2"></i>${i18n.confirmButton}
-          </button>
-        </div>
-      `;
-    }
+  const name = document.getElementById('sessionUserName')?.value || '고객';
+  const profileImg = selected.doctorImage || '/images/default-doctor.jpg';
+
+  content.innerHTML = `
+    <div class="confirm-section">
+      <img src="${profileImg}" width="100" height="120" class="mb-3 rounded" onerror="this.src='/images/default-doctor.jpg'"/>
+      <h5>
+        <strong><i class="fas fa-user me-2"></i>${name}님</strong><br>
+        <span class="text-primary">
+          <i class="fas fa-calendar-check me-2"></i>${selected.date} ${selected.time}<br>
+          <i class="fas fa-hospital me-2"></i>${deptDisplay} ${selected.doctorName}
+        </span><br>
+        ${i18n.confirmTitle}
+      </h5>
+      <button class="btn btn-danger mt-4" onclick="submitReservation()">
+        <i class="fas fa-check-circle me-2"></i>${i18n.confirmButton}
+      </button>
+    </div>
+  `;
+}
+
 
     function submitReservation() {
       fetch('/reservation', {
@@ -702,7 +724,9 @@
           const userName = document.getElementById('sessionUserName')?.value || '고객';
           window.location.href = `/reservation/complete?name=${encodeURIComponent(userName)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}&doctorImage=${encodeURIComponent(selected.doctorImage)}`;
         } else {
-          alert("${i18n.confirmFail}");
+          res.json().then(data => {
+            alert(data.message || i18n.confirmFail);
+          });
         }
       });
     }

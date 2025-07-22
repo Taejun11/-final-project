@@ -27,6 +27,11 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
 import THE_JEONG.Hospital.service.EmailService;
+import java.util.Locale;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.http.MediaType;
+import THE_JEONG.Hospital.service.DeepLService;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -43,18 +48,31 @@ public class DoctorController {
     private final MessageSource messageSource;
     private final LocaleResolver localeResolver;
     private final EmailService emailService;
+    private final DeepLService deepLService;
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
     public String listDoctors(@RequestParam(required = false) String department, Model model) {
+
         List<Doctor> doctors = (department != null)
-                ? doctorRepository.findByDepartment_NameContaining(department)
+                ? doctorRepository.findByDepartment_NameContainingOrDepartment_NameEnContaining(department, department)
                 : doctorRepository.findAll();
+
+        // ✅ 선택한 부서가 있을 경우 Department 객체 조회
+        Department selectedDeptEntity = null;
+        if (department != null) {
+            selectedDeptEntity = departmentRepository.findByName(department);
+            if (selectedDeptEntity == null) {
+                selectedDeptEntity = departmentRepository.findByNameEn(department);
+            }
+        }
+
         model.addAttribute("doctors", doctors);
-        model.addAttribute("selectedDept", department);
-        model.addAttribute("departmentList", departmentRepository.findAll()); // 선택 필터용
+        model.addAttribute("selectedDept", selectedDeptEntity); // 이제 Department 객체!
+        model.addAttribute("departmentList", departmentRepository.findAll());
         return "doctors/list";
     }
+
 
     // ✅ 개별 프로필 보기
     @GetMapping("/{id:\\d+}")
@@ -74,14 +92,26 @@ public class DoctorController {
                 .collect(Collectors.toList());
     }
 
-    // ✅ JSON by department
     @GetMapping("/by-department")
     @ResponseBody
-    public List<DoctorDto> getDoctorsByDepartmentJson(@RequestParam String department) {
-        return doctorRepository.findByDepartment_NameContaining(department).stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+    public List<DoctorDto> getDoctorsByDepartmentJson(@RequestParam String department, Authentication authentication) {
+        List<Doctor> doctors;
+
+        // ✅ 한글/영문 둘 다 검색 (or 조건)
+        doctors = doctorRepository.findByDepartment_NameContainingOrDepartment_NameEnContaining(department, department);
+
+        // 로그인 의사 제외
+        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails userDetails) {
+            String userEmail = userDetails.getUsername();
+            doctors = doctors.stream()
+                    .filter(doc -> !userEmail.equals(doc.getEmail()))
+                    .collect(Collectors.toList());
+        }
+
+        return doctors.stream().map(this::convertToDto).toList();
     }
+
+
 
     // ✅ DTO 변환
     private DoctorDto convertToDto(Doctor doctor) {
@@ -89,11 +119,14 @@ public class DoctorController {
         dto.setId(doctor.getId());
         dto.setName(doctor.getName());
         dto.setDepartment(doctor.getDepartment().getName());
+        dto.setDepartmentEn(doctor.getDepartment().getNameEn()); // ✅ 추가
         dto.setProfileImage(doctor.getProfileImage());
         dto.setPosition(doctor.getPosition());
         dto.setDescription(doctor.getDescription());
+        dto.setDescriptionEn(doctor.getDescriptionEn());
         return dto;
     }
+
 
     // ✅ 등록 폼 이동
     @GetMapping("/new")
@@ -131,23 +164,58 @@ public class DoctorController {
     public String searchDoctors(@RequestParam(required = false) String name,
                                 @RequestParam(required = false) String department,
                                 Model model) {
-        List<Doctor> doctors = doctorRepository.findByNameContainingAndDepartment_NameContaining(
-                name != null ? name : "",
-                department != null ? department : ""
-        );
-        List<Department> departmentList = departmentRepository.findAll();
 
+        String searchName = (name != null) ? name : "";
+        List<Doctor> doctors;
+
+        if (department != null && !department.isEmpty()) {
+            // ✅ 먼저 한글 부서명으로 찾기
+            Department deptEntity = departmentRepository.findByName(department);
+
+            if (deptEntity == null) {
+                // ✅ 없으면 영문 부서명으로 찾기
+                deptEntity = departmentRepository.findByNameEn(department);
+            }
+
+            if (deptEntity != null) {
+                // ✅ 정확히 일치하는 진료과만 검색 (이름 검색 포함)
+                if (!searchName.isEmpty()) {
+                    // 이름 + 부서 검색
+                    if (department.equals(deptEntity.getName())) {
+                        doctors = doctorRepository.findByNameContainingAndDepartment_Name(searchName, deptEntity.getName());
+                    } else {
+                        doctors = doctorRepository.findByNameContainingAndDepartment_NameEn(searchName, deptEntity.getNameEn());
+                    }
+                } else {
+                    // 이름 검색 없으면 그냥 부서만
+                    doctors = doctorRepository.findByDepartment(deptEntity);
+                }
+            } else {
+                doctors = List.of(); // 부서 못 찾으면 빈 결과
+            }
+
+        } else {
+            // ✅ department 선택 안하면 전체 검색
+            doctors = searchName.isEmpty()
+                    ? doctorRepository.findAll()
+                    : doctorRepository.findByNameContainingIgnoreCase(searchName, Pageable.unpaged()).getContent();
+        }
+
+        List<Department> departmentList = departmentRepository.findAll();
         model.addAttribute("doctors", doctors);
         model.addAttribute("departmentList", departmentList);
+
         return "doctors/Search";
     }
+
+
 
     @GetMapping("/reservationList")
     public String reservationList(@RequestParam(value = "searchDate", required = false) String searchDateStr,
                                   @RequestParam(value = "searchName", required = false) String searchName,
                                   @RequestParam(value = "page", defaultValue = "0") int page,  // 페이지 번호 (기본값 0)
                                   @RequestParam(value = "size", defaultValue = "10") int size,  // 페이지 사이즈 (기본값 10)
-                                  Authentication authentication, Model model) {
+                                  Authentication authentication, Model model, Locale locale) {
         if (authentication == null) return "redirect:/login";
 
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
@@ -197,7 +265,7 @@ public class DoctorController {
         model.addAttribute("searchDate", searchDateStr);
         model.addAttribute("searchName", searchName);
         model.addAttribute("size", size);
-
+        model.addAttribute("lang", locale.getLanguage());
         return "doctors/reservation_List";
     }
 
@@ -265,15 +333,15 @@ public class DoctorController {
     @GetMapping("/{id}/disable-dates")
     @ResponseBody
     public List<String> getDisableDates(@PathVariable Long id) {
-      List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
+        List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
         return schedules.stream()
-        .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
-        .toList();
+                .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
+                .toList();
     }
 
     @GetMapping("/manage")
     public String manageDoctors(
-            @AuthenticationPrincipal Object principal, Model model
+            @AuthenticationPrincipal Object principal, Model model, Locale locale
     ) {
         // 1. 로그인 확인 및 타입 체크
         if (!(principal instanceof CustomUserDetails customUserDetails)) {
@@ -289,6 +357,7 @@ public class DoctorController {
         // 3. 의사 리스트 조회 및 모델 전달
         List<Doctor> doctors = doctorRepository.findAll();
         model.addAttribute("doctors", doctors);
+        model.addAttribute("lang", locale.getLanguage());
 
         return "doctors/manage";
     }
@@ -384,5 +453,31 @@ public class DoctorController {
 
         // 4. 완료
         return "redirect:/myPage";
+    }
+
+    // 번역 요청 DTO
+    public static class TranslateRequest {
+        public String text;
+        public String targetLang;
+    }
+
+    @PostMapping("/api/translate")
+    @ResponseBody
+    public Map<String, String> autoTranslate(@RequestParam String text) {
+        String en = deepLService.translate(text, "KO", "EN");
+        return Map.of(
+                "text", en != null ? en : ""
+        );
+    }
+
+    @PostMapping("/update")
+    @ResponseBody
+    public Map<String, String> updateDoctorInfo(@RequestBody Map<String, Object> req) {
+        Long id = Long.valueOf(req.get("id").toString());
+        String position = req.get("position").toString();
+        String description = req.get("description").toString();
+        String descriptionEn = req.get("descriptionEn").toString();
+        doctorService.updateDoctorInfo(id, position, description, descriptionEn);
+        return Map.of("status", "success");
     }
 }

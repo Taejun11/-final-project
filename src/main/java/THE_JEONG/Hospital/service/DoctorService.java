@@ -9,6 +9,11 @@ import THE_JEONG.Hospital.repository.DepartmentRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.repository.DisableScheduleRepository;
+import THE_JEONG.Hospital.entity.Reservation;
+import THE_JEONG.Hospital.repository.ReservationRepository;
+import THE_JEONG.Hospital.constant.ReservationState;
+import THE_JEONG.Hospital.service.EmailService;
+import THE_JEONG.Hospital.service.DeepLService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +25,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.context.MessageSource;
+import java.util.Locale;
+import THE_JEONG.Hospital.entity.News;
+import THE_JEONG.Hospital.repository.NewsRepository;
+import THE_JEONG.Hospital.repository.DiagnosisRepository;
 
 @Service
 public class DoctorService {
@@ -36,6 +46,24 @@ public class DoctorService {
     @Autowired
     private DisableScheduleRepository disableScheduleRepository;
 
+    @Autowired
+    private ReservationRepository reservationRepository;
+
+    @Autowired
+    private EmailService emailService;
+
+    @Autowired
+    private MessageSource messageSource;
+
+    @Autowired
+    private NewsRepository newsRepository;
+
+    @Autowired
+    private DiagnosisRepository diagnosisRepository;
+
+    @Autowired
+    private DeepLService deepLService;
+
     private final String uploadDir = "C:/upload/profile/";
 
     public void registerDoctor(DoctorDto dto) throws IOException {
@@ -44,13 +72,18 @@ public class DoctorService {
         // 1. 프로필 이미지 저장
         String profileImagePath = saveProfileImage(dto.getProfileImageFile());
 
+        // 1-1. 한글 자기소개를 영어로 번역
+        String description = dto.getDescription();
+        String descriptionEn = deepLService.translateToEnglish(description);
+
         // 2. Doctor 저장
         Doctor doctor = Doctor.builder()
                 .name(dto.getName())
                 .email(dto.getEmail())
                 .phone(dto.getPhone())
                 .position(dto.getPosition())
-                .description(dto.getDescription())
+                .description(description)
+                .descriptionEn(descriptionEn)
                 .profileImage(profileImagePath)
                 .department(dept)
                 .build();
@@ -93,9 +126,29 @@ public class DoctorService {
     }
 
     @Transactional
+    public void updateDoctorInfo(Long id, String position, String description, String descriptionEn) {
+        Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("존재하지 않는 의사입니다."));
+        doctor.setPosition(position);
+        doctor.setDescription(description);
+        doctor.setDescriptionEn(descriptionEn);
+        doctorRepository.save(doctor);
+    }
+
+    @Transactional
     public void deleteDoctorById(Long id) {
         Doctor doctor = doctorRepository.findById(id).orElse(null);
         if (doctor != null) {
+            // 0-1. 해당 의사가 작성자로 포함된 모든 뉴스 삭제
+            List<News> newsList = newsRepository.findByAuthors_Id(id);
+            for (News news : newsList) {
+                newsRepository.delete(news);
+            }
+            // 0-2. 해당 의사의 모든 예약 row 삭제 전 진단서 먼저 삭제
+            List<Reservation> reservations = reservationRepository.findByDoctorId(id);
+            for (Reservation reservation : reservations) {
+                diagnosisRepository.deleteByReservation(reservation);
+            }
+            reservationRepository.deleteByDoctor(doctor);
             // 1. 휴가일(DisableSchedule) 삭제
             disableScheduleRepository.deleteByDoctor(doctor);
             // 2. User 삭제

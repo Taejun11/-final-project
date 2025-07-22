@@ -18,8 +18,8 @@ public class Department {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 100)
-    private String name;
+    private String name;      // 한글
+    private String nameEn;    // 영어
 
     public Department(String name) {
         this.name = name;
