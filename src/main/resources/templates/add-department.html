@@ -9,23 +9,61 @@
 </head>
 <body class="bg-light">
 
-
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container py-5">
   <h3 th:text="#{department.add}">진료과 추가</h3>
 
   <form th:action="@{/departments/add}" method="post" class="mt-4">
+    <!-- ✅ 한글 진료과명 입력 -->
     <div class="mb-3">
-      <label for="name" class="form-label" th:text="#{department.name}">진료과명</label>
-      <input type="text" class="form-control" id="name" name="name" required>
+      <label for="name" class="form-label">진료과명(한글)</label>
+      <input type="text" class="form-control" id="name" name="name" required onblur="autoTranslate()">
     </div>
-    <button type="submit" class="btn btn-primary" th:text="#{add}">추가</button>
+
+    <!-- ✅ 영어 자동 번역 결과 (숨김 필드) -->
+    <input type="hidden" id="nameEn" name="nameEn">
+
+    <!-- ✅ 영어 번역 미리보기 -->
+    <div class="mb-3">
+      <label class="form-label">자동 번역된 진료과명(영문)</label>
+      <input type="text" class="form-control" id="nameEnPreview">
+    </div>
+
+    <button type="submit" class="btn btn-primary">추가</button>
   </form>
 </div>
 
-
 <div th:replace="fragments/footer :: footer"></div>
+
+<script>
+  function autoTranslate() {
+    const name = document.getElementById('name').value;
+    if (!name) return;
+
+    // ✅ 백엔드 URL 맞추기
+    fetch('/departments/api/translate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: 'text=' + encodeURIComponent(name)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        console.warn('번역 실패:', data.error);
+        document.getElementById('nameEn').value = '';
+        document.getElementById('nameEnPreview').value = '번역 실패';
+        return;
+      }
+      document.getElementById('nameEn').value = data.en || '';
+      document.getElementById('nameEnPreview').value = data.en || '번역 실패';
+    })
+    .catch(err => {
+      console.error('번역 API 호출 실패', err);
+      document.getElementById('nameEnPreview').value = '번역 실패';
+    });
+  }
+</script>
 
 </body>
 </html>
