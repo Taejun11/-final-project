@@ -144,8 +144,8 @@
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container">
-    <h1 class="mb-4">뉴스</h1>
-    <a class="btn btn-primary mb-3" th:if="${#authorization.expression('hasRole(''A'')')}" th:href="@{/board/news/write}"><i class="bi bi-plus-circle"></i> 카드뉴스 등록</a>
+    <h1 class="mb-4" th:text="#{news.title}">뉴스</h1>
+    <a class="btn btn-primary mb-3" th:if="${#authorization.expression('hasRole(''A'')')}" th:href="@{/board/news/write}"><i class="bi bi-plus-circle"></i><p th:text="#{news.writeNews}">카드뉴스 등록</p></a>
     <div class="row row-cols-1 row-cols-md-3 g-4">
         <div class="col" th:each="news : ${newsList}">
             <div class="card h-100 clickable-card" 
@@ -156,23 +156,22 @@
                 <div class="card-body">
                     <h5 class="card-title" th:text="${news.title}"></h5>
                     <p class="card-text">
-                        <i class="bi bi-person"></i> 
-                        <span th:if="${news.authors != null and !news.authors.isEmpty()}" 
-                              th:text="${news.authors.size() == 1 ? news.authors[0].name : news.authors[0].name + ' 외 ' + (news.authors.size() - 1) + '명'}">
-                            작성자
-                        </span>
-                        <span th:if="${news.authors == null or news.authors.isEmpty()}">작성자 없음</span>
+                        <i class="bi bi-person"></i>
+                        <th:block th:with="firstName=${#locale.language == 'en' ? news.authors[0].nameEn : news.authors[0].name}, otherCount=${news.authors.size() - 1}">
+                            <span th:if="${news.authors != null and !news.authors.isEmpty()}" th:text="|${firstName}${otherCount > 0 ? ' 외 ' + otherCount + '명' : ''}|">작성자명</span>
+                            <span th:if="${news.authors == null or news.authors.isEmpty()}">작성자 없음</span>
+                        </th:block>
                     </p>
                     <p class="card-text"><i class="bi bi-calendar"></i> <span th:text="${#temporals.format(news.createdAt, 'yyyy-MM-dd')}"></span></p>
                 </div>
                 <div class="card-footer">
                     <div class="d-flex justify-content-between align-items-center">
                         <small class="text-muted">
-                            <i class="bi bi-mouse"></i> 클릭하여 상세보기
+                            <i class="bi bi-mouse"></i><span th:text="#{news.click}"> 클릭하여 상세보기</span>
                         </small>
                         <button class="btn btn-outline-primary btn-sm" 
                                 th:onclick="|window.open('@{/board/news/{id}(id=${news.id})}', '_blank'); event.stopPropagation(); return false;|">
-                            <i class="bi bi-box-arrow-up-right"></i> 새창
+                            <i class="bi bi-box-arrow-up-right"></i><span th:text="#{news.blink}"> 새 창</span>
                         </button>
                     </div>
                 </div>
