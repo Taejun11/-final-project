@@ -164,16 +164,51 @@ public class DoctorController {
     public String searchDoctors(@RequestParam(required = false) String name,
                                 @RequestParam(required = false) String department,
                                 Model model) {
-        List<Doctor> doctors = doctorRepository.findByNameContainingAndDepartment_NameContaining(
-                name != null ? name : "",
-                department != null ? department : ""
-        );
-        List<Department> departmentList = departmentRepository.findAll();
 
+        String searchName = (name != null) ? name : "";
+        List<Doctor> doctors;
+
+        if (department != null && !department.isEmpty()) {
+            // ✅ 먼저 한글 부서명으로 찾기
+            Department deptEntity = departmentRepository.findByName(department);
+
+            if (deptEntity == null) {
+                // ✅ 없으면 영문 부서명으로 찾기
+                deptEntity = departmentRepository.findByNameEn(department);
+            }
+
+            if (deptEntity != null) {
+                // ✅ 정확히 일치하는 진료과만 검색 (이름 검색 포함)
+                if (!searchName.isEmpty()) {
+                    // 이름 + 부서 검색
+                    if (department.equals(deptEntity.getName())) {
+                        doctors = doctorRepository.findByNameContainingAndDepartment_Name(searchName, deptEntity.getName());
+                    } else {
+                        doctors = doctorRepository.findByNameContainingAndDepartment_NameEn(searchName, deptEntity.getNameEn());
+                    }
+                } else {
+                    // 이름 검색 없으면 그냥 부서만
+                    doctors = doctorRepository.findByDepartment(deptEntity);
+                }
+            } else {
+                doctors = List.of(); // 부서 못 찾으면 빈 결과
+            }
+
+        } else {
+            // ✅ department 선택 안하면 전체 검색
+            doctors = searchName.isEmpty()
+                    ? doctorRepository.findAll()
+                    : doctorRepository.findByNameContainingIgnoreCase(searchName, Pageable.unpaged()).getContent();
+        }
+
+        List<Department> departmentList = departmentRepository.findAll();
         model.addAttribute("doctors", doctors);
         model.addAttribute("departmentList", departmentList);
+
         return "doctors/Search";
     }
+
+
 
     @GetMapping("/reservationList")
     public String reservationList(@RequestParam(value = "searchDate", required = false) String searchDateStr,
