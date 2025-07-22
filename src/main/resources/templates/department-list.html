@@ -12,37 +12,46 @@
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container py-5 flex-grow-1" style="margin-top: 100px;">
+
   <h3 class="mb-4" th:text="#{department.list.title}">진료과 목록</h3>
 
-  <table class="table table-bordered">
-    <thead class="table-light">
-    <tr>
-      <!-- <th>ID</th> --> <!-- ID 헤더 제거 -->
-      <th th:text="#{department.name}">진료과명</th>
-      <th th:text="#{manage}">관리</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="dept : ${departments}">
-      <!-- ID 셀 제거 -->
-      <td th:text="${dept.name}"></td>
-      <td>
-        <!-- 수정 및 삭제 시 ID는 URL 파라미터로 그대로 사용 -->
-        <a class="btn btn-sm btn-outline-primary" th:href="@{'/departments/edit/' + ${dept.id}}" th:text="#{edit}">수정</a>
-        <form th:action="@{'/departments/delete/' + ${dept.id}}" method="post" style="display:inline;">
-          <button type="submit"
-        class="btn btn-sm btn-outline-danger"
-        th:onclick="|return confirm('#{department.delete.confirm}');|"
-        th:text="#{delete}">
-</button>
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle text-center">
+      <thead class="table-light">
+      <tr>
+        <th th:text="#{department.name}">진료과명</th>
+        <th th:text="#{manage}">관리</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="dept : ${departments}">
+        <!-- ✅ 현재 locale이 en이면 nameEn, 아니면 name 출력 -->
+        <td th:text="${#locale.language == 'en' ? dept.nameEn : dept.name}"></td>
 
-        </form>
-      </td>
-    </tr>
-    </tbody>
-  </table>
+        <td>
+          <a class="btn btn-sm btn-outline-primary me-1"
+             th:href="@{'/departments/edit/' + ${dept.id}}">
+            <i class="bi bi-pencil-square"></i> <span th:text="#{edit}">수정</span>
+          </a>
+          <form th:action="@{'/departments/delete/' + ${dept.id}}"
+                method="post"
+                style="display:inline;"
+                th:onsubmit="|return confirm('#{department.delete.confirm}');|">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i> <span th:text="#{delete}">삭제</span>
+            </button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
 
-  <a class="btn btn-success mt-3" th:href="@{/departments/add}" th:text="#{department.add}">진료과 추가</a>
+  <!-- 추가 버튼 -->
+  <a class="btn btn-success mt-3" th:href="@{/departments/add}">
+    <i class="bi bi-plus-circle"></i> <span th:text="#{department.add}">진료과 추가</span>
+  </a>
+
 </div>
 
 <div th:replace="fragments/footer :: footer"></div>
