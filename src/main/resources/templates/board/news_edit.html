@@ -132,7 +132,7 @@
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container mt-4">
-    <h1 class="mb-4">카드뉴스 수정</h1>
+    <h1 class="mb-4" th:text="#{news.edit}">카드뉴스 수정</h1>
     <form th:action="@{/board/news/edit/{id}(id=${news.id})}" method="post" enctype="multipart/form-data">
         <div class="mb-3">
             <label class="form-label">제목</label>
@@ -144,8 +144,8 @@
                 <div class="author-row mb-2 d-flex align-items-center" th:each="author, iterStat : ${news.authors}">
                     <select name="authorIds" class="form-select author-select me-2" required>
                         <option value="">의사를 선택하세요</option>
-                        <option th:each="doctor : ${doctors}" 
-                                th:value="${doctor.id}" 
+                        <option th:each="doctor : ${doctors}"
+                                th:value="${doctor.id}"
                                 th:text="${doctor.name + ' (' + doctor.department.name + ')'}"
                                 th:selected="${doctor.id == author.id}">
                             의사명 (진료과)

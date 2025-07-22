@@ -222,9 +222,9 @@
                                  class="doctor-profile-image" alt="기본 프로필">
                         </div>
                         <h4 class="doctor-name" th:text="${author.name}">의사 이름</h4>
-                        <h5 class="doctor-department" th:text="${author.department.name}">의사 과</h5>
+                        <h5 class="doctor-department" th:text="${author.department != null} ? (${#locale.language == 'en'} ? ${author.department.nameEn} : ${author.department.name}) : #{doctors.list.unassigned}">의사 과</h5>
                         <h5 class="doctor-position" th:text="${author.position}">직책</h5>
-                        <p class="doctor-description" th:text="${author.description}">소개글</p>
+                        <P class="doctor-description" th:text="${author.description != null} ? (${#locale.language == 'en'} ? ${author.descriptionEn} : ${author.description}) : #{doctors.list.unassigned}">소개글</P>
                         <div class="doctor-actions">
                             <a th:href="@{/doctors/{id}(id=${author.id})}" class="btn btn-outline-primary btn-sm mb-2">
                                 <i class="bi bi-person-circle"></i> 프로필 보기
