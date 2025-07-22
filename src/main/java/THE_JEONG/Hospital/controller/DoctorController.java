@@ -53,14 +53,26 @@ public class DoctorController {
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
     public String listDoctors(@RequestParam(required = false) String department, Model model) {
+
         List<Doctor> doctors = (department != null)
-                ? doctorRepository.findByDepartment_NameContaining(department)
+                ? doctorRepository.findByDepartment_NameContainingOrDepartment_NameEnContaining(department, department)
                 : doctorRepository.findAll();
+
+        // ✅ 선택한 부서가 있을 경우 Department 객체 조회
+        Department selectedDeptEntity = null;
+        if (department != null) {
+            selectedDeptEntity = departmentRepository.findByName(department);
+            if (selectedDeptEntity == null) {
+                selectedDeptEntity = departmentRepository.findByNameEn(department);
+            }
+        }
+
         model.addAttribute("doctors", doctors);
-        model.addAttribute("selectedDept", department);
-        model.addAttribute("departmentList", departmentRepository.findAll()); // 선택 필터용
+        model.addAttribute("selectedDept", selectedDeptEntity); // 이제 Department 객체!
+        model.addAttribute("departmentList", departmentRepository.findAll());
         return "doctors/list";
     }
+
 
     // ✅ 개별 프로필 보기
     @GetMapping("/{id:\\d+}")
@@ -80,25 +92,26 @@ public class DoctorController {
                 .collect(Collectors.toList());
     }
 
-    // ✅ JSON by department
     @GetMapping("/by-department")
     @ResponseBody
     public List<DoctorDto> getDoctorsByDepartmentJson(@RequestParam String department, Authentication authentication) {
-        List<Doctor> doctors = doctorRepository.findByDepartment_NameContaining(department);
+        List<Doctor> doctors;
 
-        // 로그인한 사용자가 의사인 경우, 본인을 목록에서 제외
-        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails) {
-            CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        // ✅ 한글/영문 둘 다 검색 (or 조건)
+        doctors = doctorRepository.findByDepartment_NameContainingOrDepartment_NameEnContaining(department, department);
+
+        // 로그인 의사 제외
+        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails userDetails) {
             String userEmail = userDetails.getUsername();
             doctors = doctors.stream()
-                    .filter(doctor -> !userEmail.equals(doctor.getEmail()))
+                    .filter(doc -> !userEmail.equals(doc.getEmail()))
                     .collect(Collectors.toList());
         }
 
-        return doctors.stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+        return doctors.stream().map(this::convertToDto).toList();
     }
+
+
 
     // ✅ DTO 변환
     private DoctorDto convertToDto(Doctor doctor) {
@@ -106,11 +119,14 @@ public class DoctorController {
         dto.setId(doctor.getId());
         dto.setName(doctor.getName());
         dto.setDepartment(doctor.getDepartment().getName());
+        dto.setDepartmentEn(doctor.getDepartment().getNameEn()); // ✅ 추가
         dto.setProfileImage(doctor.getProfileImage());
         dto.setPosition(doctor.getPosition());
         dto.setDescription(doctor.getDescription());
+        dto.setDescriptionEn(doctor.getDescriptionEn());
         return dto;
     }
+
 
     // ✅ 등록 폼 이동
     @GetMapping("/new")
@@ -282,10 +298,10 @@ public class DoctorController {
     @GetMapping("/{id}/disable-dates")
     @ResponseBody
     public List<String> getDisableDates(@PathVariable Long id) {
-      List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
+        List<DisableSchedule> schedules = disableScheduleRepository.findByDoctorId(id);
         return schedules.stream()
-        .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
-        .toList();
+                .map(schedule -> schedule.getDate().toString()) // yyyy-MM-dd
+                .toList();
     }
 
     @GetMapping("/manage")
