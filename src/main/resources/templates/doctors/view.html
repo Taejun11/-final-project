@@ -110,25 +110,46 @@
     <h2 class="fw-bold mb-3" th:text="#{doctors.view.profile.title(${doctor.name})}">의사 이름</h2>
 
     <ul class="list-group list-group-flush text-start mb-3">
+
+
       <li class="list-group-item">
-        <strong><i class="fas fa-hospital me-1"></i><span th:text="#{doctors.view.department}">진료과</span>:</strong>
-        <!-- ✅ Locale 따라 진료과명 전환 -->
-        <span th:text="${doctor.department != null ? (#locale.language == 'en' ? doctor.department.nameEn : doctor.department.name) : null}">
-          내과
-        </span>
+        <strong><i class="fas fa-hospital me-1"></i>
+          <span th:text="#{doctors.view.department}">진료과</span>:
+        </strong>
+        <span th:text="${
+    doctor.department != null
+      ? (#locale.language == 'en'
+          ? (doctor.department.nameEn != null ? doctor.department.nameEn : doctor.department.name)
+          : doctor.department.name)
+      : null
+  }">내과</span>
       </li>
+
       <li class="list-group-item">
-        <strong><i class="fas fa-user-tag me-1"></i><span th:text="#{doctors.view.position}">직책</span>:</strong>
+        <strong><i class="fas fa-user-tag me-1"></i>
+          <span th:text="#{doctors.view.position}">직책</span>:
+        </strong>
         <span th:text="${doctor.position}">교수</span>
       </li>
+
       <li class="list-group-item">
-        <strong><i class="fas fa-envelope me-1"></i><span th:text="#{doctors.view.email}">이메일</span>:</strong>
+        <strong><i class="fas fa-envelope me-1"></i>
+          <span th:text="#{doctors.view.email}">이메일</span>:
+        </strong>
         <span th:text="${doctor.email}">email@example.com</span>
       </li>
+
       <li class="list-group-item">
-        <strong><i class="fas fa-info-circle me-1"></i><span th:text="#{doctors.view.description}">소개</span>:</strong>
-        <span th:text="${doctor.description}">의사 소개글</span>
+        <strong><i class="fas fa-info-circle me-1"></i>
+          <span th:text="#{doctors.view.description}">소개</span>:
+        </strong>
+        <span th:text="${
+    #locale.language == 'en'
+      ? (doctor.descriptionEn != null ? doctor.descriptionEn : doctor.description)
+      : doctor.description
+  }">의사 소개글</span>
       </li>
+
     </ul>
 
     <!-- ✅ 예약 링크: Locale 따라 dept도 영문/한글 선택 -->

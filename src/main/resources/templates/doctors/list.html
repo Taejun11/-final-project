@@ -133,8 +133,12 @@
   <div th:if="${selectedDept != null}" class="dept-filter mb-3">
     <h5>
       <!-- ✅ Locale 따라 필터 타이틀도 한글/영문 전환 -->
-      <span th:text="${#locale.language == 'en' ? selectedDept.nameEn : selectedDept.name}"></span>
-      <span th:text="#{doctors.list.dept.filter.title.suffix}">진료과 의사 목록</span>
+      <h5 th:text="#{doctors.list.dept.filter.title(
+    ${#locale.language == 'en' ? selectedDept.nameEn : selectedDept.name}
+)}">
+        진료과 의료진
+      </h5>
+
     </h5>
     <a th:href="@{/doctors}" class="btn btn-outline-secondary"><i class="fas fa-list me-1"></i><span th:text="#{doctors.list.all}">전체 보기</span></a>
   </div>

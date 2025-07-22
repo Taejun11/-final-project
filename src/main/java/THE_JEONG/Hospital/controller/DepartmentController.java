@@ -30,7 +30,7 @@ public class DepartmentController {
     private final DepartmentService departmentService;
     private final DeepLService deepLService;
 
-    /** ✅ 진료과 전체 목록 (JSON 반환) */
+    /** ✅ 기존 JSON: 한글만 반환 (호환 유지) */
     @GetMapping("/all")
     @ResponseBody
     public List<String> getAllDepartmentNames() {
@@ -38,6 +38,19 @@ public class DepartmentController {
                 .stream()
                 .map(Department::getName)
                 .collect(Collectors.toList());
+    }
+
+    /** ✅ 새 JSON: 한글 + 영어 둘 다 반환 (예약페이지/다국어 지원용) */
+    @GetMapping("/all-with-lang")
+    @ResponseBody
+    public List<Map<String, String>> getAllDepartmentsWithLang() {
+        return departmentRepository.findAll()
+                .stream()
+                .map(d -> Map.of(
+                        "name", d.getName(),      // 한글명
+                        "nameEn", d.getNameEn()   // 영문명
+                ))
+                .toList();
     }
 
     /** ✅ 진료과 추가 폼 */
@@ -141,10 +154,8 @@ public class DepartmentController {
     @ResponseBody
     public Map<String, String> autoTranslate(@RequestParam String text) {
         String en = deepLService.translate(text, "KO", "EN");
-        String zh = deepLService.translate(text, "KO", "ZH");
         return Map.of(
-                "en", en != null ? en : "",
-                "zh", zh != null ? zh : ""
+                "en", en != null ? en : ""
         );
     }
 }
