@@ -9,8 +9,11 @@ import THE_JEONG.Hospital.repository.QnARepository;
 import THE_JEONG.Hospital.repository.ReservationRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.repository.VolunteerRepository;
+import THE_JEONG.Hospital.repository.DoctorRepository;
+import THE_JEONG.Hospital.entity.Doctor;
 import THE_JEONG.Hospital.service.EmailService;
 import THE_JEONG.Hospital.service.UserService;
+import THE_JEONG.Hospital.service.DoctorService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +34,7 @@ import java.util.UUID;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import java.util.Locale;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Controller
 @RequiredArgsConstructor
@@ -46,6 +50,10 @@ public class AuthController {
     private final QnAAnswerRepository qnaAnswerRepository;
     private final VolunteerRepository volunteerRepository;
     private final MessageSource messageSource;
+    @Autowired
+    private DoctorRepository doctorRepository;
+    @Autowired
+    private DoctorService doctorService;
 
     @GetMapping("/login")
     public String loginPage(Authentication authentication) {
@@ -354,9 +362,17 @@ public class AuthController {
 
         // 소셜 로그인 계정인지 확인
         if (user.getProvider() != null && !user.getProvider().isEmpty()) {
-            // 소셜 로그인 계정은 비밀번호 확인 없이 탈퇴 처리
-            deleteUserData(user);
-            userRepository.delete(user);
+            // 의사 계정인지 확인
+            if (user.getRole() == Role.D) {
+                Doctor doctor = doctorRepository.findByEmail(user.getEmail());
+                if (doctor != null) {
+                    doctorService.deleteDoctorById(doctor.getId());
+                }
+            } else {
+                // 일반 유저 탈퇴
+                deleteUserData(user);
+                userRepository.delete(user);
+            }
             redirectAttributes.addFlashAttribute("message", messageSource.getMessage("auth.success.withdraw", null, locale));
             return "redirect:/logout";
         }
@@ -369,8 +385,15 @@ public class AuthController {
         }
 
         // 회원 탈퇴 처리
-        deleteUserData(user);
-        userRepository.delete(user);
+        if (user.getRole() == Role.D) {
+            Doctor doctor = doctorRepository.findByEmail(user.getEmail());
+            if (doctor != null) {
+                doctorService.deleteDoctorById(doctor.getId());
+            }
+        } else {
+            deleteUserData(user);
+            userRepository.delete(user);
+        }
         redirectAttributes.addFlashAttribute("message", messageSource.getMessage("auth.success.withdraw", null, locale));
         
         return "redirect:/logout";

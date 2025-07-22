@@ -9,6 +9,10 @@ import THE_JEONG.Hospital.repository.DepartmentRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
 import THE_JEONG.Hospital.repository.DisableScheduleRepository;
+import THE_JEONG.Hospital.entity.Reservation;
+import THE_JEONG.Hospital.repository.ReservationRepository;
+import THE_JEONG.Hospital.constant.ReservationState;
+import THE_JEONG.Hospital.service.EmailService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +24,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.context.MessageSource;
+import java.util.Locale;
+import THE_JEONG.Hospital.entity.News;
+import THE_JEONG.Hospital.repository.NewsRepository;
+import THE_JEONG.Hospital.repository.DiagnosisRepository;
 
 @Service
 public class DoctorService {
@@ -35,6 +44,21 @@ public class DoctorService {
 
     @Autowired
     private DisableScheduleRepository disableScheduleRepository;
+
+    @Autowired
+    private ReservationRepository reservationRepository;
+
+    @Autowired
+    private EmailService emailService;
+
+    @Autowired
+    private MessageSource messageSource;
+
+    @Autowired
+    private NewsRepository newsRepository;
+
+    @Autowired
+    private DiagnosisRepository diagnosisRepository;
 
     private final String uploadDir = "C:/upload/profile/";
 
@@ -96,6 +120,17 @@ public class DoctorService {
     public void deleteDoctorById(Long id) {
         Doctor doctor = doctorRepository.findById(id).orElse(null);
         if (doctor != null) {
+            // 0-1. 해당 의사가 작성자로 포함된 모든 뉴스 삭제
+            List<News> newsList = newsRepository.findByAuthors_Id(id);
+            for (News news : newsList) {
+                newsRepository.delete(news);
+            }
+            // 0-2. 해당 의사의 모든 예약 row 삭제 전 진단서 먼저 삭제
+            List<Reservation> reservations = reservationRepository.findByDoctorId(id);
+            for (Reservation reservation : reservations) {
+                diagnosisRepository.deleteByReservation(reservation);
+            }
+            reservationRepository.deleteByDoctor(doctor);
             // 1. 휴가일(DisableSchedule) 삭제
             disableScheduleRepository.deleteByDoctor(doctor);
             // 2. User 삭제
