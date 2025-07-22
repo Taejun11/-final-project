@@ -101,34 +101,7 @@
       font-size: 1rem;
       border-left: 4px solid var(--hospital-primary);
     }
-    .btn, .btn-primary {
-      background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
-      border: none;
-      color: #fff;
-      font-weight: 600;
-      border-radius: 8px;
-      padding: 0.7rem 1.5rem;
-      transition: background 0.2s, box-shadow 0.2s;
-      box-shadow: 0 2px 8px var(--hospital-shadow);
-      margin-right: 0.5rem;
-    }
-    .btn:hover, .btn-primary:hover {
-      background: linear-gradient(135deg, var(--hospital-accent), var(--hospital-primary));
-      color: #fff;
-      box-shadow: 0 4px 16px var(--hospital-shadow-lg);
-    }
-    .btn-outline-secondary {
-      background: #fff;
-      color: var(--hospital-primary);
-      border: 1.5px solid var(--hospital-primary);
-      font-weight: 600;
-      border-radius: 8px;
-      transition: background 0.2s, color 0.2s;
-    }
-    .btn-outline-secondary:hover {
-      background: var(--hospital-primary);
-      color: #fff;
-    }
+
     .alert {
       background: #fff8e1;
       border-left: 5px solid var(--hospital-warning);
@@ -283,7 +256,7 @@
 
 
     <!-- ✅ 첨부 문서 다운로드 -->
-    <div class="border p-3 notice-download mt-4" th:if="${notice.filename != null and notice.storedFilename != null and !notice.filename.isEmpty()}">>
+    <div class="border p-3 notice-download mt-4" th:if="${notice.filename != null and notice.storedFilename != null and !notice.filename.isEmpty()}">
       <div>
         <h5 th:text="#{notice.view.fileDownload}">첨부 파일</h5>
         <ul class="list-unstyled">
@@ -341,8 +314,8 @@
 
   <!-- ✅ 버튼 -->
   <div class="card-footer text-end">
-    <a th:href="@{/board/notice}" class="btn btn-secondary">목록</a>
-    <a th:href="@{'/board/notice/editForm/' + ${notice.id}}" class="btn burgundy-btn" sec:authorize="hasRole('A')">수정</a>
+    <a th:href="@{/board/notice}" class="btn btn-success">목록</a>
+    <a th:href="@{'/board/notice/editForm/' + ${notice.id}}" class="btn btn-warning" sec:authorize="hasRole('A')">수정</a>
     <form th:action="@{'/board/notice/delete/' + ${notice.id}}" method="post" style="display:inline;" sec:authorize="hasRole('A')">
       <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
       <button type="submit" class="btn btn-danger">삭제</button>
