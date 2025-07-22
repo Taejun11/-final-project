@@ -164,7 +164,7 @@ public class DoctorController {
                                   @RequestParam(value = "searchName", required = false) String searchName,
                                   @RequestParam(value = "page", defaultValue = "0") int page,  // 페이지 번호 (기본값 0)
                                   @RequestParam(value = "size", defaultValue = "10") int size,  // 페이지 사이즈 (기본값 10)
-                                  Authentication authentication, Model model) {
+                                  Authentication authentication, Model model, Locale locale) {
         if (authentication == null) return "redirect:/login";
 
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
@@ -214,7 +214,7 @@ public class DoctorController {
         model.addAttribute("searchDate", searchDateStr);
         model.addAttribute("searchName", searchName);
         model.addAttribute("size", size);
-
+        model.addAttribute("lang", locale.getLanguage());
         return "doctors/reservation_List";
     }
 
