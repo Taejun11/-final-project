@@ -30,4 +30,6 @@ public class Doctor {
     private String profileImage;
 
     private String description;
+
+    private String descriptionEn; // 영어 자기소개
 }

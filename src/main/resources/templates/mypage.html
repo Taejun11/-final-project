@@ -374,7 +374,7 @@
             <i class="fas fa-question-circle me-2"></i><span th:text="#{my.volunteer.check}">내가 신청한 봉사활동 확인하기</span>
           </a>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-6 mb-3" th:if="${user.role.toString() ne 'A'}">
           <a href="/withdraw" class="btn btn-outline-danger w-100">
             <i class="fas fa-user-times me-2"></i><span th:text="#{withdraw.member}">회원 탈퇴</span>
           </a>
@@ -415,7 +415,7 @@
         </div>
         <div class="col-md-6 mb-3">
           <a class="btn btn-outline-info w-100" th:href="@{/doctors/manage}">
-            <i class="fas fa-user-minus me-2"></i><span th:text="#{doctor.remove}">의료진 제거</span>
+            <i class="fas fa-user-minus me-2"></i><span th:text="#{doctor.manage}">의료진 수정/제거</span>
           </a>
         </div>
         <div class="col-md-6 mb-3">

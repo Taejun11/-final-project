@@ -13,6 +13,7 @@ import THE_JEONG.Hospital.entity.Reservation;
 import THE_JEONG.Hospital.repository.ReservationRepository;
 import THE_JEONG.Hospital.constant.ReservationState;
 import THE_JEONG.Hospital.service.EmailService;
+import THE_JEONG.Hospital.service.DeepLService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -60,6 +61,9 @@ public class DoctorService {
     @Autowired
     private DiagnosisRepository diagnosisRepository;
 
+    @Autowired
+    private DeepLService deepLService;
+
     private final String uploadDir = "C:/upload/profile/";
 
     public void registerDoctor(DoctorDto dto) throws IOException {
@@ -68,13 +72,18 @@ public class DoctorService {
         // 1. 프로필 이미지 저장
         String profileImagePath = saveProfileImage(dto.getProfileImageFile());
 
+        // 1-1. 한글 자기소개를 영어로 번역
+        String description = dto.getDescription();
+        String descriptionEn = deepLService.translateToEnglish(description);
+
         // 2. Doctor 저장
         Doctor doctor = Doctor.builder()
                 .name(dto.getName())
                 .email(dto.getEmail())
                 .phone(dto.getPhone())
                 .position(dto.getPosition())
-                .description(dto.getDescription())
+                .description(description)
+                .descriptionEn(descriptionEn)
                 .profileImage(profileImagePath)
                 .department(dept)
                 .build();
@@ -114,6 +123,15 @@ public class DoctorService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    @Transactional
+    public void updateDoctorInfo(Long id, String position, String description, String descriptionEn) {
+        Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("존재하지 않는 의사입니다."));
+        doctor.setPosition(position);
+        doctor.setDescription(description);
+        doctor.setDescriptionEn(descriptionEn);
+        doctorRepository.save(doctor);
     }
 
     @Transactional

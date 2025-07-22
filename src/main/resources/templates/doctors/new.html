@@ -105,6 +105,13 @@
                     <label for="description" class="form-label" th:text="#{doctors.new.intro}">자기소개</label>
                     <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
                 </div>
+                <!-- 숨김 필드: 실제 제출용 영문 자기소개 -->
+                <input type="hidden" id="descriptionEn" name="descriptionEn">
+                <!-- 미리보기: 자동 번역된 영문 자기소개 -->
+                <div class="mb-3">
+                    <label class="form-label" th:text="#{doctors.new.intro.en}">자기소개(영문)</label>
+                    <textarea class="form-control" id="descriptionEnPreview" rows="3"></textarea>
+                </div>
 
                 <div class="mb-3">
                     <label for="profileImageFile" class="form-label" th:text="#{doctors.new.profileImage}">프로필 이미지</label>
@@ -273,6 +280,47 @@
                 document.getElementById("emailChecked").value = "false";
             });
     }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        var desc = document.getElementById("description");
+        var descEn = document.getElementById("descriptionEn");
+        var descEnPreview = document.getElementById("descriptionEnPreview");
+        var debounceTimer = null;
+        if (desc && descEn && descEnPreview) {
+            desc.addEventListener("input", function() {
+                const koreanText = this.value;
+                if (!koreanText.trim() || koreanText.length < 2) {
+                    descEn.value = "";
+                    descEnPreview.value = "";
+                    return;
+                }
+                if (debounceTimer) clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function() {
+                    fetch('/api/translate', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                        body: 'text=' + encodeURIComponent(koreanText)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        descEn.value = data.en || "";
+                        descEnPreview.value = data.en || "";
+                    })
+                    .catch(() => {
+                        descEn.value = "";
+                        descEnPreview.value = "";
+                    });
+                }, 700); // 0.7초 지연
+            });
+        }
+        // 폼 제출 시 descriptionEnPreview 값을 descriptionEn(hidden)에 복사
+        var doctorForm = document.getElementById("doctorForm");
+        if (doctorForm && descEn && descEnPreview) {
+            doctorForm.addEventListener("submit", function() {
+                descEn.value = descEnPreview.value;
+            });
+        }
+    });
 </script>
 </body>
 </html>

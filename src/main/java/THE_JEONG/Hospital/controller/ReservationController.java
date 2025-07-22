@@ -117,12 +117,11 @@ public class ReservationController {
 
     @GetMapping("/reservation/my/json")
     @ResponseBody
-    public List<Map<String, Object>> myReservations(Authentication authentication) {
+    public List<Map<String, Object>> myReservations(Authentication authentication, Locale locale) {
         String email = extractEmail(authentication);
         if (email == null) return List.of();
 
         User user = userRepository.findByEmail(email);
-
 
         List<Reservation> reservations;
 
@@ -140,9 +139,16 @@ public class ReservationController {
             map.put("id", r.getId());
             map.put("userName", r.getUser() != null ? r.getUser().getName() : null);
             map.put("doctorName", r.getDoctor() != null ? r.getDoctor().getName() : null);
-            map.put("department", r.getDoctor() != null && r.getDoctor().getDepartment() != null
-                    ? r.getDoctor().getDepartment().getName()
-                    : null);
+            // 언어에 따라 진료과명 분기
+            String departmentName = null;
+            if (r.getDoctor() != null && r.getDoctor().getDepartment() != null) {
+                if ("en".equals(locale.getLanguage())) {
+                    departmentName = r.getDoctor().getDepartment().getNameEn();
+                } else {
+                    departmentName = r.getDoctor().getDepartment().getName();
+                }
+            }
+            map.put("department", departmentName);
             map.put("date", r.getDate().toString());
             map.put("time", r.getTime());
             map.put("state", r.getState().name()); // ✅ JS 필터링용으로 추가

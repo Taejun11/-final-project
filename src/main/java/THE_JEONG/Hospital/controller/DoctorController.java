@@ -27,6 +27,11 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
 import THE_JEONG.Hospital.service.EmailService;
+import java.util.Locale;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.http.MediaType;
+import THE_JEONG.Hospital.service.DeepLService;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -43,6 +48,7 @@ public class DoctorController {
     private final MessageSource messageSource;
     private final LocaleResolver localeResolver;
     private final EmailService emailService;
+    private final DeepLService deepLService;
 
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
@@ -284,7 +290,7 @@ public class DoctorController {
 
     @GetMapping("/manage")
     public String manageDoctors(
-            @AuthenticationPrincipal Object principal, Model model
+            @AuthenticationPrincipal Object principal, Model model, Locale locale
     ) {
         // 1. 로그인 확인 및 타입 체크
         if (!(principal instanceof CustomUserDetails customUserDetails)) {
@@ -300,6 +306,7 @@ public class DoctorController {
         // 3. 의사 리스트 조회 및 모델 전달
         List<Doctor> doctors = doctorRepository.findAll();
         model.addAttribute("doctors", doctors);
+        model.addAttribute("lang", locale.getLanguage());
 
         return "doctors/manage";
     }
@@ -395,5 +402,31 @@ public class DoctorController {
 
         // 4. 완료
         return "redirect:/myPage";
+    }
+
+    // 번역 요청 DTO
+    public static class TranslateRequest {
+        public String text;
+        public String targetLang;
+    }
+
+    @PostMapping("/api/translate")
+    @ResponseBody
+    public Map<String, String> autoTranslate(@RequestParam String text) {
+        String en = deepLService.translate(text, "KO", "EN");
+        return Map.of(
+                "text", en != null ? en : ""
+        );
+    }
+
+    @PostMapping("/update")
+    @ResponseBody
+    public Map<String, String> updateDoctorInfo(@RequestBody Map<String, Object> req) {
+        Long id = Long.valueOf(req.get("id").toString());
+        String position = req.get("position").toString();
+        String description = req.get("description").toString();
+        String descriptionEn = req.get("descriptionEn").toString();
+        doctorService.updateDoctorInfo(id, position, description, descriptionEn);
+        return Map.of("status", "success");
     }
 }
