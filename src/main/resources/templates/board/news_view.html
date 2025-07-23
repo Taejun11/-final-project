@@ -211,7 +211,7 @@
         <!-- 작성자 정보 섹션 -->
         <div class="card-body" th:if="${authors != null and !authors.isEmpty()}">
             <hr/>
-            <h3 class="mb-4" style="color: var(--hospital-primary); font-weight: 700;">작성자</h3>
+            <h3 class="mb-4" style="color: var(--hospital-primary); font-weight: 700;" th:text="#{news.author.title}">작성자</h3>
             <div class="row">
                 <div class="col-md-6 col-lg-4 mb-3" th:each="author : ${authors}">
                     <div class="doctor-card">
@@ -226,7 +226,7 @@
                         <h5 class="doctor-position" th:text="${author.position}">직책</h5>
                         <P class="doctor-description" th:text="${author.description != null} ? (${#locale.language == 'en'} ? ${author.descriptionEn} : ${author.description}) : #{doctors.list.unassigned}">소개글</P>
                         <div class="doctor-actions">
-                            <a th:href="@{/doctors/{id}(id=${author.id})}" class="btn btn-outline-primary btn-sm mb-2">
+                            <a th:href="@{/doctors/{id}(id=${author.id})}" class="btn btn-outline-primary btn-sm mb-2" th:text="#{news.author.profile}">
                                 <i class="bi bi-person-circle"></i> 프로필 보기
                             </a>
                             <a th:href="@{/reservation(
@@ -235,7 +235,7 @@
                                 doctorName=${author.name},
                                 doctorImage=${author.profileImage != null ? author.profileImage : '/images/default-doctor.jpg'}
                             )}" class="btn btn-primary btn-sm">
-                                <i class="bi bi-calendar-check"></i> 예약하기
+                                <i class="bi bi-calendar-check"></i> <span th:text="#{news.author.book}">예약하기</span>
                             </a>
                         </div>
                     </div>
@@ -246,9 +246,9 @@
 
 
         <div class="card-footer text-end">
-            <a th:if="${#authorization.expression('hasRole(''A'')')}" th:href="@{/board/news/edit/{id}(id=${news.id})}" class="btn btn-warning btn-sm"><i class="bi bi-pencil-square"></i> 수정</a>
-            <a th:if="${#authorization.expression('hasRole(''A'')')}" th:href="@{/board/news/delete/{id}(id=${news.id})}" class="btn btn-danger btn-sm" onclick="return confirm('정말 삭제하시겠습니까?');"><i class="bi bi-trash"></i> 삭제</a>
-            <a th:href="@{/board/news}" class="btn btn-success btn-sm">목록</a>
+            <a th:if="${#authorization.expression('hasRole(''A'')')}" th:href="@{/board/news/edit/{id}(id=${news.id})}" class="btn btn-warning btn-sm"><i class="bi bi-pencil-square"></i> <span th:text="#{news.edit}">수정</span></a>
+            <a th:if="${#authorization.expression('hasRole(''A'')')}" th:href="@{/board/news/delete/{id}(id=${news.id})}" class="btn btn-danger btn-sm" onclick="return confirm('정말 삭제하시겠습니까?');"><i class="bi bi-trash"></i> <span th:text="#{news.delete}">삭제</span></a>
+            <a th:href="@{/board/news}" class="btn btn-success btn-sm" th:text="#{news.list}">목록</a>
         </div>
     </div>
 </div>
