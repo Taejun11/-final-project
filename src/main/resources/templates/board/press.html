@@ -246,8 +246,8 @@
   </div>
 
     <div class="mb-3 text-end" sec:authorize="hasRole('A')">
-      <a th:href="@{/board/press_writeForm}" class="btn btn-primary">글쓰기</a>
-      <a th:href="@{/board/press_trash}" class="btn btn-outline-secondary ms-2">삭제된 글 보기</a>
+      <a th:href="@{/board/press_writeForm}" class="btn btn-primary" th:text="#{notice.write}">글쓰기</a>
+      <a th:href="@{/board/press_trash}" class="btn btn-outline-secondary ms-2" th:text="#{notice.deleted}">삭제된 글 보기</a>
     </div>
 
 
@@ -258,8 +258,8 @@
       <th th:text="#{press.mass}">보도기관</th>
       <th th:text="#{press.title}">기사제목</th>
       <th th:text="#{press.postCreatedDate}">보도일자</th>
-      <th sec:authorize="hasRole('A')">삭제/복구</th> <!-- ✅ 관리자만 보임 -->
-      <th sec:authorize="hasRole('A')">수정</th> <!-- ✅ 관리자만 보임 -->
+      <th sec:authorize="hasRole('A')" th:text="#{press.trash.restorationordelete}">삭제/복구</th> <!-- ✅ 관리자만 보임 -->
+      <th sec:authorize="hasRole('A')" th:text="#{news.edit}">수정</th> <!-- ✅ 관리자만 보임 -->
     </tr>
     </thead>
     <tbody>
@@ -297,14 +297,14 @@
       <!-- ✅ 관리자만 버튼 보이도록 -->
       <td sec:authorize="hasRole('A')">
         <form th:if="${!press.deleted}" th:action="@{/board/press/delete/{id}(id=${press.id})}" method="post" style="display:inline;">
-          <button class="btn btn-danger btn-sm" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</button>
+          <button class="btn btn-danger btn-sm" onclick="return confirm('정말 삭제하시겠습니까?')" th:text="#{news.delete}">삭제</button>
         </form>
         <form th:if="${press.deleted}" th:action="@{/board/press/restore/{id}(id=${press.id})}" method="post" style="display:inline;">
-          <button class="btn btn-secondary btn-sm" onclick="return confirm('복구하시겠습니까?')">복구</button>
+          <button class="btn btn-secondary btn-sm" onclick="return confirm('복구하시겠습니까?')" th:text="#{notice.trash.restoration}">복구</button>
         </form>
       </td>
       <td sec:authorize="hasRole('A')">
-        <a th:href="@{/board/press/editForm/{id}(id=${press.id})}" class="btn btn-warning btn-sm">수정</a>
+        <a th:href="@{/board/press/editForm/{id}(id=${press.id})}" class="btn btn-warning btn-sm" th:text="#{news.edit}">수정</a>
       </td>
     </tr>
     <tr th:if="${pressPage.content.isEmpty()}">

@@ -212,8 +212,33 @@
 
   <div class="mb-3">
     <label class="form-label"></label>
-    <span class="category-badge" th:attr="data-category=${notice.category}" th:text="${notice.category}">카테고리</span>
-  </div>
+    <span class="category-badge"
+          th:attr="data-category=${notice.category}">
+
+    <span th:if="${notice.category == '일반공지'}"
+          th:text="#{notice.list.selectCategory.generalNotice}">일반공지</span>
+
+    <span th:if="${notice.category == '이벤트'}"
+          th:text="#{notice.list.selectCategory.event}">이벤트</span>
+
+    <span th:if="${notice.category == '사이트안내'}"
+          th:text="#{notice.list.selectCategory.siteGuide}">사이트 안내</span>
+
+    <span th:if="${notice.category == '의료상식'}"
+          th:text="#{notice.list.selectCategory.medicalTips}">의료상식</span>
+
+    <span th:if="${notice.category == '이달의 우수사원'}"
+          th:text="#{notice.list.selectCategory.mvp}">이달의 우수사원</span>
+
+      <!-- fallback -->
+    <span th:unless="${notice.category == '일반공지' or
+                      notice.category == '이벤트' or
+                      notice.category == '사이트안내' or
+                      notice.category == '의료상식' or
+                      notice.category == '이달의 우수사원'}"
+          th:text="${notice.category}">기타</span>
+  </span>
+</div>
 
   <div class="mb-3">
     <label class="form-label" th:text="#{notice.view.createdDate}">작성일:</label>
@@ -285,40 +310,40 @@
     <!-- 이전글 -->
     <div class="nav-item prev-item" th:if="${prevNotice != null}">
       <i class="bi bi-chevron-up me-1"></i>
-      <span class="nav-label">이전글</span>
+      <span class="nav-label" th:text="#{notice.list.prev}">이전글</span>
       <a th:href="@{'/board/notice_view/' + ${prevNotice.id}}" class="nav-title" th:text="${prevNotice.title}">
         이전글 제목
       </a>
     </div>
     <div class="nav-item prev-item disabled" th:unless="${prevNotice != null}">
       <i class="bi bi-chevron-up me-1"></i>
-      <span class="nav-label">이전글</span>
-      <span class="nav-title disabled">이전글이 없습니다.</span>
+      <span class="nav-label" th:text="#{notice.list.prev}">이전글</span>
+      <span class="nav-title disabled" th:text="#{notice.view.noprev}">이전글이 없습니다.</span>
     </div>
     <hr>
     <!-- 다음글 -->
     <div class="nav-item next-item" th:if="${nextNotice != null}">
       <i class="bi bi-chevron-down me-1"></i>
-      <span class="nav-label">다음글</span>
-      <a th:href="@{'/board/notice_view/' + ${nextNotice.id}}" class="nav-title" th:text="${nextNotice.title}">
+      <span class="nav-label" th:text="#{notice.list.next}">다음글</span>
+      <a th:href="@{'/board/notice_view/' + ${nextNotice.id}}" class="nav-title">
         다음글 제목
       </a>
     </div>
     <div class="nav-item next-item disabled" th:unless="${nextNotice != null}">
       <i class="bi bi-chevron-down me-1"></i>
-      <span class="nav-label">다음글</span>
-      <span class="nav-title disabled">다음글이 없습니다.</span>
+      <span class="nav-label" th:text="#{notice.list.next}">다음글</span>
+      <span class="nav-title disabled" th:text="#{notice.view.nonext}">다음글이 없습니다.</span>
     </div>
   </div>
 
 
   <!-- ✅ 버튼 -->
   <div class="card-footer text-end">
-    <a th:href="@{/board/notice}" class="btn btn-success">목록</a>
-    <a th:href="@{'/board/notice/editForm/' + ${notice.id}}" class="btn btn-warning" sec:authorize="hasRole('A')">수정</a>
+    <a th:href="@{/board/notice}" class="btn btn-success" th:text="#{news.list}">목록</a>
+    <a th:href="@{'/board/notice/editForm/' + ${notice.id}}" class="btn btn-warning" sec:authorize="hasRole('A')" th:text="#{news.edit}">수정</a>
     <form th:action="@{'/board/notice/delete/' + ${notice.id}}" method="post" style="display:inline;" sec:authorize="hasRole('A')">
       <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-      <button type="submit" class="btn btn-danger">삭제</button>
+      <button type="submit" class="btn btn-danger" th:text="#{news.delete}">삭제</button>
     </form>
   </div>
 

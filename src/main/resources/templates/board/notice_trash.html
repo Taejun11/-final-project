@@ -138,18 +138,42 @@
     <table class="table">
         <thead>
         <tr>
-            <th>번호</th>
-            <th>카테고리</th>
-            <th>제목</th>
-            <th>작성일자</th>
-            <th>복구</th>
+            <th th:text="#{notice.list.num}">번호</th>
+            <th th:text="#{notice.list.postCategory}">카테고리</th>
+            <th th:text="#{notice.list.postTitle}">제목</th>
+            <th th:text="#{notice.list.postCreatedDate}">작성일자</th>
+            <th th:text="#{notice.trash.restoration}">복구</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="notice, stat : ${noticePage.content}">
             <td th:text="${noticePage.totalElements - (noticePage.number * noticePage.size + stat.index)}"></td>
             <td>
-                <span class="category-badge" th:text="${notice.category}"></span>
+                <span class="category-badge"
+                      th:attr="data-category=${notice.category}">
+
+                <span th:if="${notice.category == '일반공지'}"
+                      th:text="#{notice.list.selectCategory.generalNotice}">일반공지</span>
+
+                <span th:if="${notice.category == '이벤트'}"
+                      th:text="#{notice.list.selectCategory.event}">이벤트</span>
+
+                <span th:if="${notice.category == '사이트안내'}"
+                      th:text="#{notice.list.selectCategory.siteGuide}">사이트 안내</span>
+
+                <span th:if="${notice.category == '의료상식'}"
+                      th:text="#{notice.list.selectCategory.medicalTips}">의료상식</span>
+
+                <span th:if="${notice.category == '이달의 우수사원'}"
+                      th:text="#{notice.list.selectCategory.mvp}">이달의 우수사원</span>
+                    <!-- fallback -->
+                <span th:unless="${notice.category == '일반공지' or
+                                  notice.category == '이벤트' or
+                                  notice.category == '사이트안내' or
+                                  notice.category == '의료상식' or
+                                  notice.category == '이달의 우수사원'}"
+                      th:text="${notice.category}">기타</span>
+                </span>
             </td>
             <td>
                 <a th:href="@{'/board/notice_view/' + ${notice.id}}" th:text="${notice.title}">제목</a>
@@ -157,7 +181,7 @@
             <td th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd')}"></td>
             <td>
                 <form th:action="@{/board/notice/restore/{id}(id=${notice.id})}" method="post" style="display:inline;">
-                    <button class="btn btn-secondary btn-sm" onclick="return confirm('복구하시겠습니까?')">복구</button>
+                    <button class="btn btn-secondary btn-sm" th:text="#{notice.trash.restoration}" onclick="return confirm('복구하시겠습니까?')">복구</button>
                 </form>
             </td>
         </tr>
@@ -171,7 +195,7 @@
     <nav th:if="${noticePage.totalPages > 1}" aria-label="Page navigation" class="mt-4">
         <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${noticePage.first} ? 'disabled'">
-                <a class="page-link" th:href="@{/board/notice/trash(page=${noticePage.number == 0 ? 0 : noticePage.number - 1})}">이전</a>
+                <a th:text="#{notice.list.prev}" class="page-link" th:href="@{/board/notice/trash(page=${noticePage.number == 0 ? 0 : noticePage.number - 1})}">이전</a>
             </li>
             <li th:each="i : ${#numbers.sequence(1, noticePage.totalPages)}"
                 class="page-item"
@@ -179,7 +203,7 @@
                 <a class="page-link" th:href="@{/board/notice/trash(page=${i - 1})}" th:text="${i}"></a>
             </li>
             <li class="page-item" th:classappend="${noticePage.last} ? 'disabled'">
-                <a class="page-link" th:href="@{/board/notice/trash(page=${noticePage.number + 1})}">다음</a>
+                <a th:text="#{notice.list.next}" class="page-link" th:href="@{/board/notice/trash(page=${noticePage.number + 1})}">다음</a>
             </li>
         </ul>
     </nav>
