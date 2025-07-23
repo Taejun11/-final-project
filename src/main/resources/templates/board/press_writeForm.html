@@ -113,25 +113,25 @@
 
 
 <div class="container mt-5">
-    <h2>언론보도 등록</h2>
+    <h2 th:text="#{press.posting}">언론보도 등록</h2>
     <form th:action="@{/board/press/new}" method="post" th:object="${press}">
         <div class="mb-3">
-            <label for="mediaName" class="form-label">보도기관</label>
+            <label for="mediaName" class="form-label" th:text="#{press.mass}">보도기관</label>
             <input type="text" th:field="*{mediaName}" class="form-control" required>
         </div>
         <div class="mb-3">
-            <label for="title" class="form-label">기사 제목</label>
+            <label for="title" class="form-label" th:text="#{press.title}">기사 제목</label>
             <input type="text" th:field="*{title}" class="form-control" required>
         </div>
         <div class="mb-3">
-            <label for="link" class="form-label">기사 링크(URL)</label>
+            <label for="link" class="form-label" th:text="#{press.newslink}">기사 링크(URL)</label>
             <input type="url" th:field="*{link}" class="form-control" required>
         </div>
         <div class="mb-3">
-            <label for="publishedDate" class="form-label">보도일자</label>
+            <label for="publishedDate" class="form-label" th:text="#{press.postCreatedDate}">보도일자</label>
             <input type="date" th:field="*{publishedDate}" class="form-control" required>
         </div>
-        <button type="submit" class="btn btn-primary">등록</button>
+        <button type="submit" class="btn btn-primary" th:text="#{news.contents.registration}">등록</button>
     </form>
 </div>
 <div th:replace="fragments/footer :: footer"></div>

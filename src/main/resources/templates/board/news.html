@@ -84,7 +84,7 @@
         .card-title {
             font-weight: 700;
             color: var(--hospital-dark);
-            margin-bottom: 1rem;
+            height: 50px;
             font-size: 1.1rem;
             line-height: 1.4;
         }
@@ -157,8 +157,8 @@
                     <h5 class="card-title" th:text="${news.title}"></h5>
                     <p class="card-text">
                         <i class="bi bi-person"></i>
-                        <th:block th:with="firstName=${#locale.language == 'en' ? news.authors[0].nameEn : news.authors[0].name}, otherCount=${news.authors.size() - 1}">
-                            <span th:if="${news.authors != null and !news.authors.isEmpty()}" th:text="|${firstName}${otherCount > 0 ? ' 외 ' + otherCount + '명' : ''}|">작성자명</span>
+                        <th:block th:with="firstName=${news.authors[0].name}, otherCount=${news.authors.size() - 1}, labelAndOthers=#{label.and_others}, labelPeople=#{label.people}">
+                            <span th:if="${news.authors != null and !news.authors.isEmpty()}" th:text="|${firstName}${otherCount > 0 ? ' ' + labelAndOthers + ' ' + otherCount + labelPeople : ''}|">작성자명</span>
                             <span th:if="${news.authors == null or news.authors.isEmpty()}">작성자 없음</span>
                         </th:block>
                     </p>

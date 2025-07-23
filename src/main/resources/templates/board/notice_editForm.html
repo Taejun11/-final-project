@@ -134,42 +134,42 @@
 </head>
 <div th:replace="fragments/header :: header"></div>
 
-<body class="container mt-5">
-<h2 class="text-center mb-4">공지사항 수정</h2>
+<body class="container">
+<h2 class="text-center mb-4" th:text="#{notice.editting}">공지사항 수정</h2>
 
 <form th:action="@{|/board/notice/edit/${notice.id}|}" method="post" enctype="multipart/form-data" th:object="${notice}">
     <div class="mb-3">
-        <label for="category" class="form-label">카테고리</label>
+        <label for="category" class="form-label" th:text="#{notice.list.selectCategory.category}">카테고리</label>
         <select th:field="*{category}" class="form-select" id="category" style="width: 240px;" required>
-            <option value="" disabled>-- 선택하세요 --</option>
-            <option value="일반공지">일반공지</option>
-            <option value="이벤트">이벤트</option>
-            <option value="사이트안내">사이트안내</option>
-            <option value="의료상식">의료상식</option>
-            <option value="이달의 우수사원">이달의 우수사원</option>
+            <option value="" disabled th:text="#{notice.category.choice}">-- 선택하세요 --</option>
+            <option value="일반공지" th:text="#{notice.list.selectCategory.generalNotice}">일반공지</option>
+            <option value="이벤트" th:text="#{notice.list.selectCategory.event}">이벤트</option>
+            <option value="사이트안내" th:text="#{notice.list.selectCategory.siteGuide}">사이트안내</option>
+            <option value="의료상식" th:text="#{notice.list.selectCategory.medicalTips}">의료상식</option>
+            <option value="이달의 우수사원" th:text="#{notice.list.selectCategory.mvp}">이달의 우수사원</option>
         </select>
     </div>
 
     <div class="mb-3">
-        <label for="title" class="form-label">제목</label>
+        <label for="title" class="form-label" th:text="#{notice.list.postTitle}">제목</label>
         <input type="text" th:field="*{title}" class="form-control" required>
     </div>
 
     <div class="mb-3">
-        <label for="content" class="form-label">내용</label>
+        <label for="content" class="form-label" th:text="#{news.author.content}">내용</label>
         <textarea id="content" th:field="*{content}" class="form-control" rows="10" required></textarea>
     </div>
 
     <div class="mb-3">
-        <label for="file" class="form-label">파일 첨부</label>
+        <label for="file" class="form-label" th:text="#{notice.view.fileDownload}">파일 첨부</label>
         <input type="file" name="files" class="form-control" multiple>
         <div th:if="${notice.storedFilename}">
-            <p class="mt-2">현재 파일:</p>
+            <p class="mt-2" th:text="#{notice.view.currentfile}">현재 파일:</p>
             <div th:each="fileName, iterStat : ${#strings.arraySplit(notice.storedFilename, ',')}">
                 <div class="mb-2">
                     <img th:src="@{'/images/notice/' + ${fileName}}" alt="첨부 이미지" class="img-thumbnail mt-2 me-2" style="max-width: 200px;">
                     <label>
-                        <input type="checkbox" name="deleteFiles" th:value="${fileName}">
+                        <input type="checkbox" name="deleteFiles" th:value="${fileName}" th:text="#{news.delete}">
                         삭제
                     </label>
                 </div>
@@ -178,8 +178,8 @@
     </div>
 
     <div class="text-end">
-        <button type="submit" class="btn burgundy-btn">수정</button>
-        <a th:href="@{/board/notice}" class="btn btn-secondary">취소</a>
+        <button type="submit" class="btn burgundy-btn" th:text="#{news.edit}">수정</button>
+        <a th:href="@{/board/notice}" class="btn btn-secondary" th:text="#{news.back}">취소</a>
     </div>
 </form>
 

@@ -187,8 +187,8 @@
   </div>
 
   <div class="mb-3 text-end" sec:authorize="hasRole('A')">
-    <a th:href="@{/board/notice_writeForm}" class="btn btn-primary">글쓰기</a> <!-- i18n 수정 -->
-    <a th:href="@{/board/notice_trash}" class="btn btn-outline-secondary ms-2">삭제된 글 보기</a> <!-- i18n 수정 -->
+    <a th:href="@{/board/notice_writeForm}" class="btn btn-primary" th:text="#{notice.write}">글쓰기</a> <!-- i18n 수정 -->
+    <a th:href="@{/board/notice_trash}" class="btn btn-outline-secondary ms-2" th:text="#{notice.deleted}">삭제된 글 보기</a> <!-- i18n 수정 -->
   </div>
 
   <table class="table table-hover text-center align-middle">
@@ -204,33 +204,33 @@
     <tr th:each="notice, stat : ${noticePage.content}">
       <td th:text="${stat.count}">1</td>
       <td>
-  <span class="category-badge"
-        th:attr="data-category=${notice.category}">
+        <span class="category-badge"
+              th:attr="data-category=${notice.category}">
 
-    <span th:if="${notice.category == '일반공지'}"
-          th:text="#{notice.list.selectCategory.generalNotice}">일반공지</span>
+          <span th:if="${notice.category == '일반공지'}"
+                th:text="#{notice.list.selectCategory.generalNotice}">일반공지</span>
 
-    <span th:if="${notice.category == '이벤트'}"
-          th:text="#{notice.list.selectCategory.event}">이벤트</span>
+          <span th:if="${notice.category == '이벤트'}"
+                th:text="#{notice.list.selectCategory.event}">이벤트</span>
 
-    <span th:if="${notice.category == '사이트안내'}"
-          th:text="#{notice.list.selectCategory.siteGuide}">사이트 안내</span>
+          <span th:if="${notice.category == '사이트안내'}"
+                th:text="#{notice.list.selectCategory.siteGuide}">사이트 안내</span>
 
-    <span th:if="${notice.category == '의료상식'}"
-          th:text="#{notice.list.selectCategory.medicalTips}">의료상식</span>
+          <span th:if="${notice.category == '의료상식'}"
+                th:text="#{notice.list.selectCategory.medicalTips}">의료상식</span>
 
-    <span th:if="${notice.category == '이달의 우수사원'}"
-          th:text="#{notice.list.selectCategory.mvp}">이달의 우수사원</span>
+          <span th:if="${notice.category == '이달의 우수사원'}"
+                th:text="#{notice.list.selectCategory.mvp}">이달의 우수사원</span>
 
-    <!-- fallback -->
-    <span th:unless="${notice.category == '일반공지' or
-                      notice.category == '이벤트' or
-                      notice.category == '사이트안내' or
-                      notice.category == '의료상식' or
-                      notice.category == '이달의 우수사원'}"
-          th:text="${notice.category}">기타</span>
+          <!-- fallback -->
+          <span th:unless="${notice.category == '일반공지' or
+                            notice.category == '이벤트' or
+                            notice.category == '사이트안내' or
+                            notice.category == '의료상식' or
+                            notice.category == '이달의 우수사원'}"
+                th:text="${notice.category}">기타</span>
 
-  </span>
+        </span>
       </td>
 
       <td>
