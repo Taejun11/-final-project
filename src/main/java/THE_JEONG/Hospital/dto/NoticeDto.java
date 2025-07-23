@@ -24,6 +24,8 @@ public class NoticeDto {
     private String filename;
     private String storedFilename;
     private String filePath;
+    private String titleEn;
+    private String contentEn;
 
     // Entity → DTO
     public static NoticeDto fromEntity(Notice notice) {
@@ -39,7 +41,9 @@ public class NoticeDto {
                 notice.isDeleted(),
                 notice.getFilename(),
                 notice.getStoredFilename(),
-                notice.getFilePath()
+                notice.getFilePath(),
+                notice.getTitleEn(),
+                notice.getContentEn()
         );
     }
 
@@ -54,6 +58,8 @@ public class NoticeDto {
         notice.setFilename(this.filename);
         notice.setStoredFilename(this.storedFilename);
         notice.setFilePath(this.filePath);
+        notice.setTitleEn(this.titleEn);
+        notice.setContentEn(this.contentEn);
         // createdDate, modifiedDate는 Auditing에 의해 자동 처리됨
         return notice;
     }
