@@ -14,6 +14,18 @@
           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
           color: #333;
         }
+        .volunteer-add-btn {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            background: #1976d2;
+            color: #fff !important;
+            border-radius: 2rem;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+            border: none;
+            transition: background 0.2s;
+        }
 
         .main-container {
           padding: 2rem 0;
@@ -277,6 +289,11 @@
     <div class="container main-container">
         <h2 class="page-title" th:text="#{volunteer.my.list}">내가 신청한 봉사활동 목록</h2>
 
+        <div th:if="${#lists.isEmpty(myVolunteers)}" class="text-center text-muted my-5">
+            <p th:text="#{volunteer.my.none}">신청한 봉사활동이 없습니다.</p>
+            <a th:href="@{/volunteer/volunteerHome}" class="volunteer-add-btn"
+               th:text="#{volunteer.my.empty}">신청하러 가기</a>
+        </div>
         <div class="row">
             <div class="col-md-4 mb-4" th:each="volunteer : ${myVolunteers}">
                 <div class="card">
