@@ -145,6 +145,7 @@
 
             img.onload = function () {
                 if (img.width > maxWidth || img.height > maxHeight) {
+                    alert(`[[#{doctors.new.image.size.alert}]]`);
                     event.target.value = '';  // 입력 초기화
                     preview.src = "";
                     preview.style.display = "none";

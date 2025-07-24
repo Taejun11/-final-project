@@ -479,7 +479,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span th:text="#{cancel}">취소</span></button>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary" id="findPwBtn">
                         <i class="bi bi-key me-2"></i><span th:text="#{find.password}">비밀번호 찾기</span>
                     </button>
                 </div>
@@ -554,27 +554,31 @@
     });
 
     document.querySelector("#findPwModal form").addEventListener("submit", function (e) {
-      e.preventDefault();
+        e.preventDefault();
 
-      const email = document.getElementById("find_email").value.trim();
-      const name = document.getElementById("find_name2").value.trim();
+        const email = document.getElementById("find_email").value.trim();
+        const name = document.getElementById("find_name2").value.trim();
+        const findPwBtn = document.getElementById("findPwBtn");
+        findPwBtn.disabled = true;
 
-      fetch("/find_password", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`
-      })
-        .then(res => res.json())
-        .then(data => {
-          alert(data.message);  // 팝업으로 성공/실패 메시지 출력
-
-          if (data.status === "success") {
-            bootstrap.Modal.getInstance(document.getElementById("findPwModal")).hide(); // 모달 닫기
-          }
+        fetch("/find_password", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`
         })
-        .catch(() => {
-          alert("요청 중 오류가 발생했습니다.");
-        });
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                if (data.status === "success") {
+                    bootstrap.Modal.getInstance(document.getElementById("findPwModal")).hide();
+                }
+            })
+            .catch(() => {
+                alert("[[#{request.error}]]");
+            })
+            .finally(() => {
+                findPwBtn.disabled = false;
+            });
     });
 </script>
 </body>

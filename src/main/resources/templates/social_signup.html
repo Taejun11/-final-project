@@ -460,7 +460,7 @@
 
         <!-- 제출 -->
         <div class="d-grid gap-3">
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn-primary" id="signupCompleteBtn">
                 <i class="bi bi-check-circle me-2"></i><span th:text="#{social.signup.complete}">회원가입 완료</span>
             </button>
             <button type="button" class="btn btn-outline-secondary" onclick="logoutAndRedirect()">
@@ -582,6 +582,16 @@ function selectGender(gender) {
         fetch('/logout', {method: 'POST', credentials: 'same-origin'})
             .then(() => { window.location.href = '/'; });
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var signupForm = document.querySelector('form[action="/social_signup"]');
+        var signupBtn = document.getElementById('signupCompleteBtn');
+        if(signupForm && signupBtn) {
+            signupForm.addEventListener('submit', function() {
+                signupBtn.disabled = true;
+            });
+        }
+    });
 </script>
 </body>
 </html>
