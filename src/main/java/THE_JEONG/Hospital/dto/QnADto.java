@@ -1,11 +1,12 @@
 package THE_JEONG.Hospital.dto;
 
 import THE_JEONG.Hospital.entity.QnA;
-import THE_JEONG.Hospital.entity.User;
 import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -28,9 +29,9 @@ public class QnADto {
 
     private boolean isAnswered; //답변 상태
 
-    private String filename; //파일 이름
+    private List<String> filenames; //파일 이름(여러 파일)
 
-    private MultipartFile file; //실제 파일
+    private List<MultipartFile> files; //실제 파일(여러 파일)
 
     public QnADto(QnA qnA) {
         this.qnaId = qnA.getQnaId();
@@ -40,11 +41,12 @@ public class QnADto {
         this.content = qnA.getContent();
         this.createdAt = qnA.getCreatedAt();
         this.isAnswered = qnA.isAnswered();
-        this.filename = qnA.getFilename();
+        this.filenames = qnA.getFilenames();
     }
 
     /** DTO → Entity 변환 (Builder 사용) */
     public QnA createQnA() {
+      //  System.out.println("파일명 리스트: " + filenames); // 디버깅용
         return QnA.builder()
                 .qnaId(this.qnaId)
                 .title(this.title)
@@ -52,7 +54,7 @@ public class QnADto {
                 .content(this.content)
                 .createdAt(this.createdAt != null ? this.createdAt : LocalDateTime.now())
                 .isAnswered(this.isAnswered)
-                .filename(this.filename)
+                .filenames(this.filenames != null ? this.filenames : new ArrayList<>())
                 .build();
     }
 }

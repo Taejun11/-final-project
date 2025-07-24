@@ -95,8 +95,16 @@
                 </div>
                 <!-- 파일 첨부 -->
                 <div class="mb-3">
-                    <label for="file" class="form-label" th:text="#{qna.write.label.file}">첨부 파일</label>
-                    <input type="file" name="file" class="form-control" id="file">
+                    <label for="files" class="form-label" th:text="#{qna.write.label.file}">첨부 파일</label>
+                    <input type="file" th:field="*{files}" class="form-control" id="files" multiple>
+                    <!-- 안내 문구 -->
+                    <div class="form-text mt-1" style="font-size: 0.9em; color: gray;">
+                        <!--최대 3개까지 첨부할 수 있습니다. (각 파일 10MB 이하)-->
+                        <span th:text="#{file.upload.limit}"></span>
+                    </div>
+
+                    <!-- 선택된 파일 목록 + 삭제 버튼 -->
+                    <ul id="fileList" class="mt-2 list-group"></ul>
                 </div>
                 <!-- 제출 버튼 -->
                 <div class="text-end">
@@ -109,5 +117,37 @@
     </div>
 
     <div th:replace="fragments/footer :: footer"></div>
+<!--    올릴 파일 삭제 버튼 스크립트-->
+    <script>
+        const filesInput = document.getElementById('files');
+        const fileList = document.getElementById('fileList');
+
+        filesInput.addEventListener('change', function () {
+            Array.from(filesInput.files).forEach((file, index) => {
+                const listItem = document.createElement('li');
+                listItem.className = 'list-group-item d-flex justify-content-between align-items-center';
+                listItem.innerText = file.name;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'btn btn-sm btn-danger';
+                deleteBtn.innerText = '삭제';
+                deleteBtn.onclick = () => {
+                    const dt = new DataTransfer();
+                    const files = filesInput.files;
+
+                    for (let i = 0; i < files.length; i++) {
+                        if (i !== index) dt.items.add(files[i]);
+                    }
+
+                    filesInput.files = dt.files;
+                    listItem.remove();
+                };
+
+                listItem.appendChild(deleteBtn);
+                fileList.appendChild(listItem);
+            });
+        });
+    </script>
 </body>
 </html>

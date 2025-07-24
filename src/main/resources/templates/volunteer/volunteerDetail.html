@@ -60,7 +60,7 @@
         </div>
     <!--    content-->
         <div class="mt-3">
-            <p th:text="${volunteer.content}">프로그램 내용</p>
+            <p th:utext="${volunteer.content}">프로그램 내용</p>
         </div>
 
         <!-- 신청버튼, 취소버튼 -->
@@ -82,7 +82,7 @@
               th:action="@{/volunteer/cancel/{id}(id=${volunteer.volunteerId})}" method="post">
             <button type="submit" class="btn btn-warning" th:text="#{volunteer.detail.cancel}">신청 취소</button>
         </form>
-        <!-- 프로그램 삭제버튼 sec:authorize="hasRole('A')"-->
+        <!-- 프로그램 삭제버튼-->
         <div class="mt-3" sec:authorize="hasRole('A')">
             <form th:action="@{/volunteer/delete/{id}(id=${volunteer.volunteerId})}" method="post"
                   onsubmit="return confirm('정말 삭제하시겠습니까?');">

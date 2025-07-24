@@ -1,8 +1,6 @@
 package THE_JEONG.Hospital.service;
 
-import THE_JEONG.Hospital.dto.FaQDto;
 import THE_JEONG.Hospital.dto.QnADto;
-import THE_JEONG.Hospital.entity.FaQ;
 import THE_JEONG.Hospital.entity.QnA;
 import THE_JEONG.Hospital.entity.User;
 import THE_JEONG.Hospital.repository.QnARepository;
@@ -10,6 +8,7 @@ import THE_JEONG.Hospital.repository.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -20,6 +19,7 @@ public class QnAService {
     private final UserRepository userRepository;
 
 //    DTO -> 엔티티 변환 후 db에 저장
+    @Transactional
     public void save(@Valid QnADto qnaDto) {
         User user = userRepository.findById(qnaDto.getUserId())
                 .orElseThrow(() -> new IllegalArgumentException("유효하지 않은 사용자입니다."));
