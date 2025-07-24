@@ -461,15 +461,6 @@ public class DoctorController {
         public String targetLang;
     }
 
-    @PostMapping("/api/translate")
-    @ResponseBody
-    public Map<String, String> autoTranslate(@RequestParam String text) {
-        String en = deepLService.translate(text, "KO", "EN");
-        return Map.of(
-                "text", en != null ? en : ""
-        );
-    }
-
     @PostMapping("/update")
     @ResponseBody
     public Map<String, String> updateDoctorInfo(@RequestBody Map<String, Object> req) {
