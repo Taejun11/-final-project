@@ -130,7 +130,7 @@ public class DoctorController {
 
     // ✅ 등록 폼 이동
     @GetMapping("/new")
-    public String showAddDoctorForm(Authentication authentication, Model model) {
+    public String showAddDoctorForm(Authentication authentication, Model model, Locale locale) {
         if (authentication == null) return "redirect:/login";
 
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
@@ -139,6 +139,7 @@ public class DoctorController {
         if (!user.getRole().equals(Role.A)) return "redirect:/doctors";
 
         model.addAttribute("departmentList", departmentRepository.findAll()); // select 박스용
+        model.addAttribute("lang", locale.getLanguage());
         return "doctors/new";
     }
 
@@ -151,6 +152,16 @@ public class DoctorController {
         doctorDto.setProfileImageFile(profileImageFile);
 
         try {
+            // 부서명(한글/영문) 모두로 조회
+            Department dept = departmentRepository.findByName(doctorDto.getDepartment());
+            if (dept == null) {
+                dept = departmentRepository.findByNameEn(doctorDto.getDepartment());
+            }
+            if (dept == null) {
+                // 부서가 없으면 에러 처리
+                return "redirect:/doctors/add?error=invalidDepartment";
+            }
+            doctorDto.setDepartment(dept.getName()); // 한글명으로 통일해서 저장
             doctorService.registerDoctor(doctorDto);
         } catch (Exception e) {
             e.printStackTrace();

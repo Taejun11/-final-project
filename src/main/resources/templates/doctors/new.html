@@ -37,7 +37,7 @@
             <h4 class="mb-0" th:text="#{doctors.new.title}">의료진 등록</h4>
         </div>
         <div class="card-body">
-            <form id="doctorForm" method="post" th:action="@{/doctors/add}" onsubmit="return validateForm()" enctype="multipart/form-data">
+            <form id="doctorForm" method="post" th:action="@{/doctors/add}" enctype="multipart/form-data">
                 <div class="form-section-title" th:text="#{doctors.new.section.basic}">기본 정보</div>
                 <div class="row mb-3">
                     <div class="col-md-6">
@@ -68,8 +68,8 @@
                         <select class="form-select" id="department" name="department" required>
                             <option value="" th:text="#{doctors.new.department.select}">진료과 선택</option>
                             <option th:each="dept : ${departmentList}"
-                                    th:value="${dept.name}"
-                                    th:text="${dept.name}"
+                                    th:value="${lang == 'en' ? dept.nameEn : dept.name}"
+                                    th:text="${lang == 'en' ? dept.nameEn : dept.name}"
                                     th:selected="${dept.name == selectedDept}">
                             </option>
                         </select>
@@ -120,7 +120,7 @@
                 </div>
 
                 <div class="text-end">
-                    <button type="submit" class="btn btn-primary" th:text="#{doctors.new.submit}" id="submitBtn" data-submitting-text="#{doctors.new.submitting}">등록하기</button>
+                    <button type="submit" class="btn btn-primary" th:text="#{doctors.new.submit}" id="submitBtn" th:attr="data-submitting-text=#{doctors.new.submitting}">등록하기</button>
                 </div>
 
                 <!-- Hidden 필드 -->
@@ -145,7 +145,6 @@
 
             img.onload = function () {
                 if (img.width > maxWidth || img.height > maxHeight) {
-                    alert(`[[#{doctors.new.image.size.alert}]]`);
                     event.target.value = '';  // 입력 초기화
                     preview.src = "";
                     preview.style.display = "none";
@@ -318,7 +317,17 @@
         var submitBtn = document.getElementById("submitBtn");
         var submittingText = submitBtn ? submitBtn.getAttribute('data-submitting-text') : '등록 중...';
         if (doctorForm && descEn && descEnPreview && submitBtn) {
-            doctorForm.addEventListener("submit", function() {
+            doctorForm.addEventListener("submit", function(event) {
+                // 폼 검증 먼저 수행
+                const isValid = validateForm();
+                if (!isValid) {
+                    event.preventDefault(); // 제출 중단
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = submitBtn.getAttribute('data-original-text') || submitBtn.textContent;
+                    return;
+                }
+
+                // 유효하면 번역값 복사 및 버튼 비활성화
                 descEn.value = descEnPreview.value;
                 submitBtn.disabled = true;
                 submitBtn.innerText = submittingText;
