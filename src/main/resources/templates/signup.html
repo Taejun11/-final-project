@@ -562,7 +562,7 @@
     document.getElementById("email").addEventListener("input", function () {
       document.getElementById("emailChecked").value = "false";
       const resultDiv = document.getElementById("emailCheckResult");
-      resultDiv.textContent = "이메일 중복 확인이 필요합니다.";
+      resultDiv.textContent = "[[#{signup.email.check.need}]]";
       resultDiv.classList.remove("text-success");
       resultDiv.classList.add("text-danger");
       updateProgress();
@@ -604,7 +604,7 @@
     function mergePhoneAndAddress() {
       const emailChecked = document.getElementById("emailChecked").value;
       if (emailChecked !== "true") {
-        alert("이메일 중복 확인을 해주세요.");
+        alert("[[#{signup.email.check.need}]]");
         return false;
       }
 
@@ -631,7 +631,7 @@
 
         // 이메일 입력 여부 확인
         if (!email) {
-            resultDiv.textContent = "이메일을 입력해주세요.";
+            resultDiv.textContent = "[[#{email.input.need}]]";
             resultDiv.classList.remove("text-success");
             resultDiv.classList.add("text-danger");
             return;
@@ -640,7 +640,7 @@
         // 이메일 형식 검사
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
-            resultDiv.textContent = "올바른 이메일 형식이 아닙니다.";
+            resultDiv.textContent = "[[#{email.format.invalid}]]";
             resultDiv.classList.remove("text-success");
             resultDiv.classList.add("text-danger");
             return;
@@ -651,12 +651,12 @@
             .then(res => res.text())
             .then(status => {
                 if (status === "duplicate") {
-                    resultDiv.textContent = "이미 사용 중인 이메일입니다.";
+                    resultDiv.textContent = "[[#{email.duplicate}]]";
                     resultDiv.classList.remove("text-success");
                     resultDiv.classList.add("text-danger");
                     document.getElementById("emailChecked").value = "false";
                 } else {
-                    resultDiv.textContent = "사용 가능한 이메일입니다.";
+                    resultDiv.textContent = "[[#{email.available}]]";
                     resultDiv.classList.remove("text-danger");
                     resultDiv.classList.add("text-success");
                     document.getElementById("emailChecked").value = "true";
@@ -664,12 +664,28 @@
                 updateProgress();
             })
             .catch(() => {
-                resultDiv.textContent = "오류가 발생했습니다.";
+                resultDiv.textContent = "[[#{email.error}]]";
                 resultDiv.classList.remove("text-success");
                 resultDiv.classList.add("text-danger");
                 document.getElementById("emailChecked").value = "false";
             });
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var signupForm = document.querySelector('form[action="/signup"]');
+        var signupBtn = document.querySelector('button[type="submit"].btn-primary');
+        if (signupForm && signupBtn) {
+            signupForm.addEventListener('submit', function(event) {
+                // mergePhoneAndAddress()가 false면 제출 막고 버튼 복구
+                if (typeof mergePhoneAndAddress === 'function' && !mergePhoneAndAddress()) {
+                    signupBtn.disabled = false;
+                    event.preventDefault();
+                    return false;
+                }
+                signupBtn.disabled = true;
+            });
+        }
+    });
 </script>
 </body>
 </html>
