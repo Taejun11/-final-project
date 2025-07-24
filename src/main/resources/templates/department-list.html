@@ -23,7 +23,9 @@
         <th th:text="#{manage}">관리</th>
       </tr>
       </thead>
-      <tbody>
+
+      <!-- ✅ 진료과가 있을 때만 출력 -->
+      <tbody th:if="${departments != null and !departments.isEmpty()}">
       <tr th:each="dept : ${departments}">
         <!-- ✅ 현재 locale이 en이면 nameEn, 아니면 name 출력 -->
         <td th:text="${#locale.language == 'en' ? dept.nameEn : dept.name}"></td>
@@ -45,7 +47,14 @@
       </tr>
       </tbody>
     </table>
+
+    <!-- ✅ 진료과가 없을 때 메시지 출력 -->
+    <div th:if="${departments == null or departments.isEmpty()}" class="text-center py-4 text-muted">
+      <i class="bi bi-info-circle"></i>
+      <span th:text="#{department.empty}">진료과가 없습니다.</span>
+    </div>
   </div>
+
 
   <!-- 추가 버튼 -->
   <a class="btn btn-success mt-3" th:href="@{/departments/add}">
