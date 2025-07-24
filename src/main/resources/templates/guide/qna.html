@@ -87,8 +87,8 @@
                     가능한 신속하게 해결해드리겠습니다.
                 </p>
                 <div class="mt-4 d-flex flex-wrap gap-2 qna-home-btns">
-                    <a th:href="@{/guide/qnaWrite}" sec:authorize="!hasRole('A')" class="btn btn-primary" th:text="#{qna.write}">문의하러 가기</a>
-                    <a th:href="@{/guide/myQnA}" sec:authorize="!hasRole('A')" class="btn btn-outline-secondary" th:text="#{qna.my.check}">내 문의 확인하기</a>
+                    <a th:href="@{/guide/qnaWrite}" class="btn btn-primary" th:text="#{qna.write}">문의하러 가기</a>
+                    <a th:href="@{/guide/myQnA}" class="btn btn-outline-secondary" th:text="#{qna.my.check}">내 문의 확인하기</a>
                     <a th:href="@{/guide/qnaAnswer}" sec:authorize="hasRole('A')" class="btn btn-warning" th:text="#{qna.admin.check}">접수된 문의 확인하기</a>
                 </div>
             </div>

@@ -247,6 +247,6 @@ public class QnAController {
     public String qnaAnswerPost(@PathVariable Integer qnaId, @ModelAttribute QnAAnswerDto qnaAnswerDto){
         QnA qna = qnaService.findById(qnaId);
         qnaAnswerService.save(qnaAnswerDto, qna);
-        return "redirect:/guide/qnaAnswerDetail/" + qnaId;
+        return "redirect:/guide/myQnA/" + qnaId;
     }
 }

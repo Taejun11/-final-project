@@ -125,6 +125,9 @@
                     <div class="mb-3">
                         <textarea class="form-control" rows="5" readonly th:text="${qnaAnswer.content}">답변 내용</textarea>
                     </div>
+                    <div class="text-end">
+                        <a href="javascript:history.back()" class="btn btn-secondary">이전 화면으로</a>
+                    </div>
                 </div>
                 <!-- 답변이 없는 경우 -->
                 <form th:if="${qnaAnswer == null}"
