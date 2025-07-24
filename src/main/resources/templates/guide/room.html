@@ -287,40 +287,61 @@
             <img th:src="${#locale.language == 'en'} ? @{/images/floor1_en.jpg} : @{/images/floor1.jpg}" usemap="#hospitalMap_1" class="map-image" th:alt="#{floor1.image.alt}">
             <img id="marker_1" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
             <map name="hospitalMap_1">
-                <area shape="rect" coords="52,170,130,244" alt="내과" onclick="selectDept('내과')">
-                <area shape="rect" coords="138,244,212,318" alt="외과" onclick="selectDept('외과')">
-                <area shape="rect" coords="190,324,312,446" alt="소아청소년과" onclick="selectDept('소아청소년과')">
-                <area shape="rect" coords="354,412,430,482" alt="정형외과" onclick="selectDept('정형외과')">
-                <area shape="rect" coords="362,306,458,384" alt="재활의학과" onclick="selectDept('재활의학과')">
-                <area shape="rect" coords="424,226,500,302" alt="산부인과" onclick="selectDept('산부인과')">
-                <area shape="rect" coords="314,150,408,242" alt="신경과" onclick="selectDept('신경과')">
-                <area shape="rect" coords="200,80,300,174" alt="이비인후과" onclick="selectDept('이비인후과')">
+                <area shape="rect" coords="52,170,130,244" th:alt="#{dept.internal}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Internal Medicine\')' : 'selectDept(\'내과\')'" />
+                <area shape="rect" coords="138,244,212,318" th:alt="#{dept.surgery}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Surgical\')' : 'selectDept(\'외과\')'" />
+                <area shape="rect" coords="190,324,312,446" th:alt="#{dept.pediatrics}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Pediatrics\')' : 'selectDept(\'소아청소년과\')'" />
+                <area shape="rect" coords="354,412,430,482" th:alt="#{dept.orthopedics}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Orthopedics\')' : 'selectDept(\'정형외과\')'" />
+                <area shape="rect" coords="362,306,458,384" th:alt="#{dept.rehab}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Rehabilitation\')' : 'selectDept(\'재활의학과\')'" />
+                <area shape="rect" coords="424,226,500,302" th:alt="#{dept.obgyn}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Obstetrics and Gynecology\')' : 'selectDept(\'산부인과\')'" />
+                <area shape="rect" coords="314,150,408,242" th:alt="#{dept.neurology}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Neurology\')' : 'selectDept(\'신경과\')'" />
+                <area shape="rect" coords="200,80,300,174" th:alt="#{dept.ent}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Otolaryngology\')' : 'selectDept(\'이비인후과\')'" />
             </map>
         </div>
         <div class="map-wrapper" id="floor2MapWrapper">
             <img th:src="${#locale.language == 'en'} ? @{/images/floor2_en.jpg} : @{/images/floor2.jpg}" usemap="#hospitalMap_1" class="map-image" th:alt="#{floor2.image.alt}">
             <map name="hospitalMap_2">
-            <img id="marker_2" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
-                <area shape="rect" coords="52,170,130,244" alt="안과" onclick="selectDept('안과')">
-                <area shape="rect" coords="138,244,212,318" alt="비뇨의학과" onclick="selectDept('비뇨의학과')">
-                <area shape="rect" coords="190,324,312,446" alt="정신건강의학과" onclick="selectDept('정신건강의학과')">
-                <area shape="rect" coords="354,412,430,482" alt="가정의학과" onclick="selectDept('가정의학과')">
-                <area shape="rect" coords="362,306,458,384" alt="응급의학과" onclick="selectDept('응급의학과')">
-                <area shape="rect" coords="424,226,500,302" alt="영상의학과" onclick="selectDept('영상의학과')">
-                <area shape="rect" coords="314,150,408,242" alt="피부과" onclick="selectDept('피부과')">
-                <area shape="rect" coords="200,80,300,174" alt="마취통증의학과" onclick="selectDept('마취통증의학과')">
+                <area shape="rect" coords="52,170,130,244" th:alt="#{dept.ophthalmology}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Ophthalmology\')' : 'selectDept(\'안과\')'" />
+                <area shape="rect" coords="138,244,212,318" th:alt="#{dept.urology}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Urology\')' : 'selectDept(\'비뇨의학과\')'" />
+                <area shape="rect" coords="190,324,312,446" th:alt="#{dept.psychiatry}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Psychiatry\')' : 'selectDept(\'정신건강의학과\')'" />
+                <area shape="rect" coords="354,412,430,482" th:alt="#{dept.family}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Family Medicine\')' : 'selectDept(\'가정의학과\')'" />
+                <area shape="rect" coords="362,306,458,384" th:alt="#{dept.emergency}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Emergency Medicine\')' : 'selectDept(\'응급의학과\')'" />
+                <area shape="rect" coords="424,226,500,302" th:alt="#{dept.radiology}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Radiology\')' : 'selectDept(\'영상의학과\')'" />
+                <area shape="rect" coords="314,150,408,242" th:alt="#{dept.dermatology}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Dermatology\')' : 'selectDept(\'피부과\')'" />
+                <area shape="rect" coords="200,80,300,174" th:alt="#{dept.anesthesia}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Anesthesiology and Pain Medicine\')' : 'selectDept(\'마취통증의학과\')'" />
             </map>
         </div>
         <div class="map-wrapper" id="floor3MapWrapper">
             <img th:src="${#locale.language == 'en'} ? @{/images/floor3_en.jpg} : @{/images/floor3.jpg}" usemap="#hospitalMap_1" class="map-image" th:alt="#{floor3.image.alt}">
             <img id="marker_3" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
             <map name="hospitalMap_3">
-                <area shape="rect" coords="26,186,150,310" alt="한방과" onclick="selectDept('한방과')">
-                <area shape="rect" coords="192,324,316,448" alt="직업환경의학과" onclick="selectDept('직업환경의학과')">
-                <area shape="rect" coords="342,398,463,522" alt="핵의학과" onclick="selectDept('핵의학과')">
-                <area shape="rect" coords="340,306,476,384" alt="진단검사의학과" onclick="selectDept('진단검사의학과')">
-                <area shape="rect" coords="414,210,538,294" alt="병리과" onclick="selectDept('병리과')">
-                <area shape="rect" coords="208,74,400,254" alt="치과" onclick="selectDept('치과')">
+                <area shape="rect" coords="26,186,150,310" th:alt="#{dept.oriental}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Herbal Medicine\')' : 'selectDept(\'한방과\')'" />
+                <area shape="rect" coords="192,324,316,448" th:alt="#{dept.occupational}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Occupational and Environmental Medicine\')' : 'selectDept(\'직업환경의학과\')'" />
+                <area shape="rect" coords="342,398,463,522" th:alt="#{dept.nuclear}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Nuclear Medicine\')' : 'selectDept(\'핵의학과\')'" />
+                <area shape="rect" coords="340,306,476,384" th:alt="#{dept.laboratory}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Diagnostic Laboratory Medicine\')' : 'selectDept(\'진단검사의학과\')'" />
+                <area shape="rect" coords="414,210,538,294" th:alt="#{dept.clinical}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Clinical Pathology\')' : 'selectDept(\'병리과\')'" />
+                <area shape="rect" coords="208,74,400,254" th:alt="#{dept.dental}"
+                      th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Dental\')' : 'selectDept(\'치과\')'" />
             </map>
         </div>
     </div>
