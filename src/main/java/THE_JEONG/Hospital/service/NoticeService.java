@@ -185,48 +185,51 @@ public class NoticeService {
     }
 
     // 공지사항 수정 (기존 파일 유지/삭제/추가)
-    public void updateNotice(NoticeDto noticeDto, List<MultipartFile> files, String[] deleteFiles) throws IOException {
-        Notice notice = noticeRepository.findById(noticeDto.getId())
-                .orElseThrow(() -> new IllegalArgumentException("해당 공지사항이 존재하지 않습니다. id=" + noticeDto.getId()));
+    public void updateNotice(Long id, NoticeDto noticeDto, List<MultipartFile> files, List<MultipartFile> filesEn,
+                            List<String> deleteFiles, List<String> deleteFilesEn) throws IOException {
+        Notice notice = noticeRepository.findById(id).orElseThrow();
+        // 기본 필드 갱신
+        notice.setCategory(noticeDto.getCategory());
+        notice.setTitle(noticeDto.getTitle());
+        notice.setTitleEn(noticeDto.getTitleEn());
+        notice.setContent(noticeDto.getContent());
+        notice.setContentEn(noticeDto.getContentEn());
+
+        File directory = new File(uploadDir);
+        if (!directory.exists()) directory.mkdirs();
 
         // 기존 파일 목록 분리
         List<String> originalFilenames = new ArrayList<>();
         List<String> storedFilenames = new ArrayList<>();
         List<String> filePaths = new ArrayList<>();
-        if (notice.getFilename() != null && !notice.getFilename().isEmpty()) {
-            String[] origArr = notice.getFilename().split(",");
-            String[] storedArr = notice.getStoredFilename().split(",");
-            String[] pathArr = notice.getFilePath() != null ? notice.getFilePath().split(",") : new String[storedArr.length];
-            for (int i = 0; i < storedArr.length; i++) {
-                originalFilenames.add(origArr.length > i ? origArr[i] : "");
-                storedFilenames.add(storedArr[i]);
-                filePaths.add(pathArr.length > i ? pathArr[i] : "/images/notice/" + storedArr[i]);
-            }
-        }
+        if (notice.getFilename() != null && !notice.getFilename().isEmpty())
+            originalFilenames = new ArrayList<>(List.of(notice.getFilename().split(",")));
+        if (notice.getStoredFilename() != null && !notice.getStoredFilename().isEmpty())
+            storedFilenames = new ArrayList<>(List.of(notice.getStoredFilename().split(",")));
+        if (notice.getFilePath() != null && !notice.getFilePath().isEmpty())
+            filePaths = new ArrayList<>(List.of(notice.getFilePath().split(",")));
 
-        // 삭제할 파일 처리
+        // 파일 삭제 처리
         if (deleteFiles != null) {
-            for (String delFile : deleteFiles) {
-                int idx = storedFilenames.indexOf(delFile);
-                if (idx != -1) {
-                    // 파일 목록에서 제거
+            for (String del : deleteFiles) {
+                int idx = storedFilenames.indexOf(del);
+                if (idx >= 0) {
                     storedFilenames.remove(idx);
                     if (originalFilenames.size() > idx) originalFilenames.remove(idx);
                     if (filePaths.size() > idx) filePaths.remove(idx);
-                    // 실제 파일 삭제
-                    File file = new File(uploadDir, delFile);
-                    if (file.exists()) file.delete();
+                    // 실제 파일도 삭제(옵션)
+                    File f = new File(directory, del);
+                    if (f.exists()) f.delete();
                 }
             }
         }
-
-        // 새로 업로드된 파일 저장 및 목록 추가
-        if (files != null) {
+        // 새 파일 추가
+        if (files != null && !files.isEmpty()) {
             for (MultipartFile file : files) {
                 if (!file.isEmpty()) {
                     String originalFilename = file.getOriginalFilename();
                     String storedFilename = UUID.randomUUID() + "_" + originalFilename;
-                    File dest = new File(uploadDir, storedFilename);
+                    File dest = new File(directory, storedFilename);
                     file.transferTo(dest);
                     originalFilenames.add(originalFilename);
                     storedFilenames.add(storedFilename);
@@ -234,15 +237,49 @@ public class NoticeService {
                 }
             }
         }
-
-        // 파일 정보 갱신
         notice.setFilename(String.join(",", originalFilenames));
         notice.setStoredFilename(String.join(",", storedFilenames));
         notice.setFilePath(String.join(",", filePaths));
-        // 기타 noticeDto의 내용도 반영
-        notice.setTitle(noticeDto.getTitle());
-        notice.setContent(noticeDto.getContent());
-        notice.setCategory(noticeDto.getCategory());
+
+        // 영문 파일 처리
+        List<String> originalFilenamesEn = new ArrayList<>();
+        List<String> storedFilenamesEn = new ArrayList<>();
+        List<String> filePathsEn = new ArrayList<>();
+        if (notice.getFilenameEn() != null && !notice.getFilenameEn().isEmpty())
+            originalFilenamesEn = new ArrayList<>(List.of(notice.getFilenameEn().split(",")));
+        if (notice.getStoredFilenameEn() != null && !notice.getStoredFilenameEn().isEmpty())
+            storedFilenamesEn = new ArrayList<>(List.of(notice.getStoredFilenameEn().split(",")));
+        if (notice.getFilePathEn() != null && !notice.getFilePathEn().isEmpty())
+            filePathsEn = new ArrayList<>(List.of(notice.getFilePathEn().split(",")));
+
+        if (deleteFilesEn != null) {
+            for (String del : deleteFilesEn) {
+                int idx = storedFilenamesEn.indexOf(del);
+                if (idx >= 0) {
+                    storedFilenamesEn.remove(idx);
+                    if (originalFilenamesEn.size() > idx) originalFilenamesEn.remove(idx);
+                    if (filePathsEn.size() > idx) filePathsEn.remove(idx);
+                    File f = new File(directory, del);
+                    if (f.exists()) f.delete();
+                }
+            }
+        }
+        if (filesEn != null && !filesEn.isEmpty()) {
+            for (MultipartFile file : filesEn) {
+                if (!file.isEmpty()) {
+                    String originalFilename = file.getOriginalFilename();
+                    String storedFilename = UUID.randomUUID() + "_" + originalFilename;
+                    File dest = new File(directory, storedFilename);
+                    file.transferTo(dest);
+                    originalFilenamesEn.add(originalFilename);
+                    storedFilenamesEn.add(storedFilename);
+                    filePathsEn.add("/images/notice/" + storedFilename);
+                }
+            }
+        }
+        notice.setFilenameEn(String.join(",", originalFilenamesEn));
+        notice.setStoredFilenameEn(String.join(",", storedFilenamesEn));
+        notice.setFilePathEn(String.join(",", filePathsEn));
 
         noticeRepository.save(notice);
     }

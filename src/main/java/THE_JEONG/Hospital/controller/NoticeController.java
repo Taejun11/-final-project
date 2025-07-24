@@ -196,12 +196,15 @@ public class NoticeController {
     }
 
     // 등록 처리 (admin만 접근)
-    @PostMapping("notice/edit/{id}")
+    @PostMapping("/notice/edit/{id}")
     @PreAuthorize("hasRole('A')")
-    public String submitEditForm(@ModelAttribute("notice") NoticeDto noticeDto,
-                                 @RequestParam(value = "files", required = false) List<MultipartFile> files,
-                                 @RequestParam(value = "deleteFiles", required = false) String[] deleteFiles) throws IOException {
-        noticeService.updateNotice(noticeDto, files, deleteFiles); // updateNotice로 위임
+    public String editNotice(@PathVariable Long id,
+                            @ModelAttribute("notice") NoticeDto noticeDto,
+                            @RequestParam("files") List<MultipartFile> files,
+                            @RequestParam(value = "filesEn", required = false) List<MultipartFile> filesEn,
+                            @RequestParam(value = "deleteFiles", required = false) List<String> deleteFiles,
+                            @RequestParam(value = "deleteFilesEn", required = false) List<String> deleteFilesEn) throws IOException {
+        noticeService.updateNotice(id, noticeDto, files, filesEn, deleteFiles, deleteFilesEn);
         return "redirect:/board/notice";
     }
 

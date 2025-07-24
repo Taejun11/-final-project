@@ -45,6 +45,8 @@ public class Notice {
     private String filePath;        // 서버 경로 목록
 
     private String titleEn;
+    @Lob
+    @Column(columnDefinition = "TEXT")
     private String contentEn;
 
     private String filenameEn;
