@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "qna")
@@ -32,6 +33,8 @@ public class QnA {
 
     private boolean isAnswered; //답변 상태
 
-    @Column(length = 255)
-    private String filename; //파일 이름
+    @ElementCollection
+    @CollectionTable(name = "qna_filenames", joinColumns = @JoinColumn(name = "qna_id"))
+    @Column(name = "filename")
+    private List<String> filenames; //파일 이름(여러 파일)
 }

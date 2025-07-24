@@ -32,6 +32,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -128,29 +129,37 @@ public class QnAController {
     @PostMapping("/guide/qnaWrite")
     public String qnaPost(@Valid @ModelAttribute QnADto qnaDto){
 //        파일 첨부 기능
-        MultipartFile file = qnaDto.getFile();
-        if (file != null && !file.isEmpty()) {
+        List<MultipartFile> files = qnaDto.getFiles();
+        List<String > storedFilenames = new ArrayList<>();
+
+        if (files != null && !files.isEmpty()) {
+            if (files.size() > 3) {
+                throw new IllegalArgumentException("최대 3개의 파일만 업로드할 수 있습니다.");
+            }
 //            첨부 파일이 있을 경우 실행
-            try {
                 String uploadDir = "C:/upload/"; // 저장한 경로에 맞게 수정
-                String originalFilename = file.getOriginalFilename();
                 // 디렉토리 존재 확인 및 생성
                 File directory = new File(uploadDir);
                 if (!directory.exists()) {
                     directory.mkdirs();
                 }
 
-                Path savePath = Paths.get(uploadDir + originalFilename);
-                file.transferTo(savePath.toFile());
-
+                for (MultipartFile file : files){
+                    try {
+                        if (file.getSize() > 10 * 1024 * 1024) { // 10MB
+                            throw new IllegalArgumentException("파일 크기는 10MB 이하만 가능합니다.");
+                        }
+                        String originalFilename = file.getOriginalFilename();
+                        Path savePath = Paths.get(uploadDir + originalFilename);
+                        file.transferTo(savePath.toFile());
+                        storedFilenames.add(originalFilename); // 저장된 파일명 리스트에 추가
+                    } catch (IOException e) {
+                        e.printStackTrace();  // 예외 처리
+                    }
+                }
                 // 파일 이름을 dto에도 저장
-                qnaDto.setFilename(originalFilename);
-
-            } catch (IOException e) {
-                e.printStackTrace();  // 예외 처리
-            }
+                qnaDto.setFilenames(storedFilenames);
         }
-
         qnaService.save(qnaDto);
         return "redirect:/guide/myQnA";
     }

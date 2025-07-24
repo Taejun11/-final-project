@@ -68,40 +68,40 @@
     </style>
 </head>
 <body>
-    <div th:replace="fragments/header :: header"></div>
+<div th:replace="fragments/header :: header"></div>
 
-    <div class="container mt-5 mb-5 qna-list-container">
-        <h2 class="qna-list-title">접수된 문의 목록</h2>
-        <!-- 분류 탭 -->
-        <ul class="nav nav-tabs mb-3" id="faqTabs">
-            <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" onclick="goToCategory('all')">전체</button></li>
-            <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '병원이용안내'} ? 'active'" onclick="goToCategory('병원이용안내')">병원이용안내</button></li>
-            <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '증명서발급'} ? 'active'" onclick="goToCategory('증명서발급')">증명서발급</button></li>
-            <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '홈페이지이용'} ? 'active'" onclick="goToCategory('홈페이지이용')">홈페이지이용</button></li>
-            <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '기타'} ? 'active'" onclick="goToCategory('기타')">기타</button></li>
-        </ul>
-        <!-- 접수된 문의 목록 -->
-        <ul class="list-group mt-3 qna-list-group">
-            <li class="list-group-item qna-list-item" th:each="qna : ${qnaList}">
-                <div class="d-flex justify-content-between align-items-center flex-wrap">
-                    <div>
-                        <a th:href="@{/guide/qnaAnswerDetail/{qnaId}(qnaId=${qna.qnaId})}" class="fw-bold text-decoration-none">
-                            <span th:text="${qna.title}">제목</span>
-                        </a>
-                        <div class="text-muted small mt-1">
-                            <span th:text="'카테고리: ' + ${qna.qnaCategory}">카테고리</span> |
-                            <span th:text="'작성일: ' + ${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span>
-                        </div>
+<div class="container mt-5 mb-5 qna-list-container">
+    <h2 class="qna-list-title">접수된 문의 목록</h2>
+    <!-- 분류 탭 -->
+    <ul class="nav nav-tabs mb-3" id="faqTabs">
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == 'all'} ? 'active'" onclick="goToCategory('all')">전체</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '병원이용안내'} ? 'active'" onclick="goToCategory('병원이용안내')">병원이용안내</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '증명서발급'} ? 'active'" onclick="goToCategory('증명서발급')">증명서발급</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '홈페이지이용'} ? 'active'" onclick="goToCategory('홈페이지이용')">홈페이지이용</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" th:classappend="${currentCategory == '기타'} ? 'active'" onclick="goToCategory('기타')">기타</button></li>
+    </ul>
+    <!-- 접수된 문의 목록 -->
+    <ul class="list-group mt-3 qna-list-group">
+        <li class="list-group-item qna-list-item" th:each="qna : ${qnaList}">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <a th:href="@{/guide/qnaAnswerDetail/{qnaId}(qnaId=${qna.qnaId})}" class="fw-bold text-decoration-none">
+                        <span th:text="${qna.title}">제목</span>
+                    </a>
+                    <div class="text-muted small mt-1">
+                        <span th:text="'카테고리: ' + ${qna.qnaCategory}">카테고리</span> |
+                        <span th:text="'작성일: ' + ${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span>
                     </div>
-                    <span class="qna-list-badge badge rounded-pill"
-                          th:classappend="${qna.isAnswered} ? 'bg-success' : 'bg-secondary'"
-                          th:text="${qna.isAnswered ? '답변 완료' : '미답변'}">상태</span>
                 </div>
-            </li>
-        </ul>
-    </div>
+                <span class="qna-list-badge badge rounded-pill"
+                      th:classappend="${qna.isAnswered} ? 'bg-success' : 'bg-secondary'"
+                      th:text="${qna.isAnswered ? '답변 완료' : '미답변'}">상태</span>
+            </div>
+        </li>
+    </ul>
+</div>
 
-    <div th:replace="fragments/footer :: footer"></div>
+<div th:replace="fragments/footer :: footer"></div>
 </body>
 <!-- qnaAnswer 카테고리 필터 스크립트 -->
 <script>
