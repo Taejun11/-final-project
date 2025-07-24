@@ -89,64 +89,64 @@
     </style>
 </head>
 <body>
-    <div th:replace="fragments/header :: header"></div>
+<div th:replace="fragments/header :: header"></div>
 
-    <div class="container mt-5 mb-5">
-        <div class="qna-answer-card card">
-            <div class="card-body p-0">
-                <div class="qna-answer-section">
-                    <h4 class="qna-answer-title" th:text="${qna.title}">제목</h4>
+<div class="container mt-5 mb-5">
+    <div class="qna-answer-card card">
+        <div class="card-body p-0">
+            <div class="qna-answer-section">
+                <h4 class="qna-answer-title" th:text="${qna.title}">제목</h4>
+            </div>
+            <ul class="list-group list-group-flush qna-answer-list mb-3">
+                <li class="list-group-item">
+                    <strong>카테고리:</strong>
+                    <span th:text="${qna.qnaCategory}">카테고리</span>
+                </li>
+                <li class="list-group-item">
+                    <strong>작성일:</strong>
+                    <span th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span>
+                </li>
+                <li class="list-group-item">
+                    <strong>문의 내용:</strong><br>
+                    <span th:text="${qna.content}">내용</span>
+                </li>
+                <li class="list-group-item" th:if="${qna.filename != null}">
+                    <strong>첨부파일:</strong>
+                    <a th:href="@{/guide/qnaDownload/{filename}(filename=${qna.filename})}"
+                       th:text="${qna.filename}"
+                       class="btn btn-outline-secondary btn-sm ms-2"
+                       download>
+                    </a>
+                </li>
+            </ul>
+            <!-- 답변이 존재하는 경우 -->
+            <div th:if="${qnaAnswer != null}" class="qna-answer-box">
+                <h5 class="mt-3">등록된 답변</h5>
+                <div class="mb-3">
+                    <textarea class="form-control" rows="5" readonly th:text="${qnaAnswer.content}">답변 내용</textarea>
                 </div>
-                <ul class="list-group list-group-flush qna-answer-list mb-3">
-                    <li class="list-group-item">
-                        <strong>카테고리:</strong>
-                        <span th:text="${qna.qnaCategory}">카테고리</span>
-                    </li>
-                    <li class="list-group-item">
-                        <strong>작성일:</strong>
-                        <span th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span>
-                    </li>
-                    <li class="list-group-item">
-                        <strong>문의 내용:</strong><br>
-                        <span th:text="${qna.content}">내용</span>
-                    </li>
-                    <li class="list-group-item" th:if="${qna.filename != null}">
-                        <strong>첨부파일:</strong>
-                        <a th:href="@{/guide/qnaDownload/{filename}(filename=${qna.filename})}"
-                           th:text="${qna.filename}"
-                           class="btn btn-outline-secondary btn-sm ms-2"
-                           download>
-                        </a>
-                    </li>
-                </ul>
-                <!-- 답변이 존재하는 경우 -->
-                <div th:if="${qnaAnswer != null}" class="qna-answer-box">
-                    <h5 class="mt-3">등록된 답변</h5>
-                    <div class="mb-3">
-                        <textarea class="form-control" rows="5" readonly th:text="${qnaAnswer.content}">답변 내용</textarea>
-                    </div>
+            </div>
+            <!-- 답변이 없는 경우 -->
+            <form th:if="${qnaAnswer == null}"
+                  th:action="@{/guide/qnaAnswerDetail/{qnaId}(qnaId=${qna.qnaId})}"
+                  th:object="${qnaAnswerForm}"
+                  method="post">
+                <div class="mb-3 qna-answer-section">
+                    <label for="content" class="form-label">답변 내용</label>
+                    <textarea th:field="*{content}" class="form-control" id="content" rows="5" required></textarea>
                 </div>
-                <!-- 답변이 없는 경우 -->
-                <form th:if="${qnaAnswer == null}"
-                      th:action="@{/guide/qnaAnswerDetail/{qnaId}(qnaId=${qna.qnaId})}"
-                      th:object="${qnaAnswerForm}"
-                      method="post">
-                    <div class="mb-3 qna-answer-section">
-                        <label for="content" class="form-label">답변 내용</label>
-                        <textarea th:field="*{content}" class="form-control" id="content" rows="5" required></textarea>
-                    </div>
-                    <div class="text-end qna-answer-section">
-                        <button type="submit" class="btn btn-primary">답변 등록</button>
-                    </div>
-                </form>
-                <!--목록으로 돌아기기 버튼-->
-                <div class="text-end mt-3">
-                    <a th:href="@{/guide/qnaAnswer}" class="btn btn-secondary">이전 화면으로</a>
+                <div class="text-end qna-answer-section">
+                    <button type="submit" class="btn btn-primary">답변 등록</button>
                 </div>
+            </form>
+            <!--목록으로 돌아기기 버튼-->
+            <div class="text-end mt-3">
+                <a th:href="@{/guide/qnaAnswer}" class="btn btn-secondary">이전 화면으로</a>
             </div>
         </div>
     </div>
+</div>
 
-    <div th:replace="fragments/footer :: footer"></div>
+<div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>

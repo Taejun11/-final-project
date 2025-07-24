@@ -136,7 +136,7 @@ private String saveFile(MultipartFile file) {
     public List<Volunteer> findByApplicant(User user) {
         return volunteerRepository.findAllByApplicantsContaining(user);
     }
-//    제목으로 봉사활동 검색하는 부분
+    //    제목으로 봉사활동 검색하는 부분
     public Page<Volunteer> findByTitle(Pageable pageable, String title) {
         return volunteerRepository.findByTitleContaining(pageable, title);
     }
