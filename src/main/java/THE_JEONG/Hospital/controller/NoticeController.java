@@ -29,6 +29,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Controller
@@ -37,10 +38,11 @@ import java.util.UUID;
 public class NoticeController {
 
     private final NoticeService noticeService;
-    
+    private final DeepLService deepLService;
 
-    public NoticeController(NoticeService noticeService) {
+    public NoticeController(NoticeService noticeService, DeepLService deepLService) {
         this.noticeService = noticeService;
+        this.deepLService = deepLService;
     }
 
     private final String uploadDir = "C:/upload/notice/";
@@ -110,11 +112,22 @@ public class NoticeController {
     @PostMapping("/notice/new")
     @PreAuthorize("hasRole('A')")
     public String submitForm(@ModelAttribute("notice") NoticeDto noticeDto,
-                             @RequestParam("files") List<MultipartFile> files) throws IOException {
+                             @RequestParam("files") List<MultipartFile> files,
+                             @RequestParam(value = "filesEn", required = false) List<MultipartFile> filesEn) throws IOException {
         Notice notice = noticeDto.toEntity(); // DTO를 엔티티로 변환
-        noticeService.saveNotice(notice, files); // 파일 저장 + DB 저장
+        noticeService.saveNotice(notice, files, filesEn); // 파일 저장 + DB 저장
         return "redirect:/board/notice";
     }
+
+    @PostMapping("/api/translate")
+    @ResponseBody
+    public Map<String, String> autoTranslate(@RequestParam String text) {
+        String en = deepLService.translate(text, "KO", "EN");
+        return Map.of(
+                "text", en != null ? en : ""
+        );
+    }
+
 
     // 글 보기 폼 불러오기
     @GetMapping("/notice_view/{id}")

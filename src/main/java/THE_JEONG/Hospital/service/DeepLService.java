@@ -16,7 +16,9 @@ public class DeepLService {
      * ✅ 범용 번역 메서드 (sourceLang 생략 가능 → 자동 감지)
      */
     public String translate(String text, String sourceLang, String targetLang) {
+        System.out.println("[DeepLService] translate 호출됨: text=" + text + ", sourceLang=" + sourceLang + ", targetLang=" + targetLang);
         if (text == null || text.isBlank()) {
+            System.out.println("[DeepLService] 입력값 없음");
             return ""; // 빈 문자열이면 그냥 반환
         }
 
@@ -30,12 +32,16 @@ public class DeepLService {
             }
             params.append("&target_lang=").append(targetLang.toUpperCase());
 
-            URL url = new URL(apiURL + "?" + params);
+            String fullUrl = apiURL + "?" + params;
+            System.out.println("[DeepLService] API 요청: " + fullUrl);
+
+            URL url = new URL(fullUrl);
             HttpURLConnection con = (HttpURLConnection) url.openConnection();
             con.setRequestMethod("POST");
             con.setDoOutput(true);
 
             int responseCode = con.getResponseCode();
+            System.out.println("[DeepLService] 응답 코드: " + responseCode);
 
             BufferedReader br = new BufferedReader(new InputStreamReader(
                     responseCode == 200 ? con.getInputStream() : con.getErrorStream(),
@@ -48,18 +54,20 @@ public class DeepLService {
             }
             br.close();
 
+            System.out.println("[DeepLService] 응답 내용: " + response);
+
             if (responseCode != 200) {
-                System.err.println("DeepL API Error: " + response);
+                System.err.println("[DeepLService] DeepL API Error: " + response);
                 return null;
             }
 
             JSONObject json = new JSONObject(response.toString());
-            return json
-                    .getJSONArray("translations")
-                    .getJSONObject(0)
-                    .getString("text");
+            String result = json.getJSONArray("translations").getJSONObject(0).getString("text");
+            System.out.println("[DeepLService] 번역 결과: " + result);
+            return result;
 
         } catch (Exception e) {
+            System.err.println("[DeepLService] DeepL API 호출 중 예외 발생");
             e.printStackTrace();
             return null; // 실패 시 null 반환
         }
