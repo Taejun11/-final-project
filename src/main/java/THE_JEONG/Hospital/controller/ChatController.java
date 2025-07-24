@@ -273,7 +273,7 @@ public class ChatController {
     }
 
 
-    // ✅ 진료과 목록 Carousel (locale별)
+    // ✅ 진료과 목록 Carousel (locale별) 주소값
     private ResponseEntity<?> buildDepartmentCarouselReply(Locale locale) {
         String baseUrl = "http://localhost/images/chatbot.png";
         List<Map<String, Object>> cards = new ArrayList<>();
@@ -367,17 +367,27 @@ public class ChatController {
             return "";
         }
     }
-
     private String callGPT(String message, Locale locale) {
         List<Department> departments = departmentService.findAll();
         List<Doctor> doctors = doctorService.findAll();
         Map<Long, List<Schedule>> doctorSchedules = scheduleService.getAllGroupedByDoctor();
 
-        String systemHeader = locale.getLanguage().equals("en") ?
-                "You are a hospital consultation AI. Answer only based on the following info:\n"
-                : "너는 병원 상담 AI야. 아래 정보를 기반으로만 응답해.\n";
+        // ✅ 입력 언어 감지 (한글 포함 여부)
+        boolean isKorean = message.matches(".*[ㄱ-ㅎㅏ-ㅣ가-힣].*");
 
-        StringBuilder systemPrompt = new StringBuilder(systemHeader);
+        // ✅ 병원 정보는 참고, 일반 질문도 자유롭게
+        StringBuilder systemPrompt = new StringBuilder();
+        if (isKorean) {
+            systemPrompt.append("너는 병원 AI 상담사야. ")
+                    .append("병원 관련 질문은 아래 정보를 참고하고, 병원과 무관한 질문은 일반 AI처럼 답해도 돼. ")
+                    .append("**하지만 반드시 한국어로만 답변해.**\n\n");
+        } else {
+            systemPrompt.append("You are a hospital AI assistant. ")
+                    .append("If the user asks about the hospital, use the info below, otherwise you can answer freely. ")
+                    .append("**But always answer in English.**\n\n");
+        }
+
+        // ✅ 병원 데이터 추가
         for (Department dept : departments) {
             systemPrompt.append("진료과: ").append(getDepartmentNameByLocale(dept, locale)).append("\n");
             for (Doctor doc : doctors.stream().filter(d -> d.getDepartment().getId().equals(dept.getId())).toList()) {
@@ -393,6 +403,7 @@ public class ChatController {
             }
         }
 
+        // ✅ GPT 호출
         WebClient client = WebClient.builder()
                 .baseUrl("https://openrouter.ai/api/v1/chat/completions")
                 .defaultHeader("Authorization", "Bearer " + openaiApiKey)
@@ -400,14 +411,14 @@ public class ChatController {
                 .build();
 
         String requestBody = """
-                {
-                  "model": "mistralai/mistral-7b-instruct",
-                  "messages": [
-                    {"role": "system", "content": "%s"},
-                    {"role": "user", "content": "%s"}
-                  ]
-                }
-                """.formatted(systemPrompt.toString(), message);
+            {
+              "model": "mistralai/mistral-7b-instruct",
+              "messages": [
+                {"role": "system", "content": "%s"},
+                {"role": "user", "content": "%s"}
+              ]
+            }
+            """.formatted(systemPrompt.toString(), message);
 
         try {
             String response = client.post().bodyValue(requestBody).retrieve().bodyToMono(String.class).block();
@@ -420,4 +431,6 @@ public class ChatController {
             return messageSource.getMessage("chat.error", null, locale);
         }
     }
+
+
 }
