@@ -192,6 +192,13 @@
             return false;
         }
 
+        // 생년월일 입력 확인
+        const birthDate = document.getElementById("birthDate").value.trim();
+        if (!birthDate) {
+            alert("[[#{doctors.new.error.missingBirthDate}]]");
+            return false;
+        }
+
         // 직책 입력 확인
         const position = document.getElementById("position").value.trim();
         if (!position) {

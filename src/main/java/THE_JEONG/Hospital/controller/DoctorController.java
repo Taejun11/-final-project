@@ -376,7 +376,7 @@ public class DoctorController {
     @PostMapping("/delete/{id}")
     public String deleteDoctor(@PathVariable Long id) {
         doctorService.deleteDoctorById(id);
-        return "redirect:/doctors";
+        return "redirect:/doctors/manage";
     }
 
     @GetMapping("/medical_certificate/{id}")
