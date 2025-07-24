@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
@@ -171,6 +173,7 @@ public class ChatController {
 
     // ✅ 의사 스케줄 안내
     private ResponseEntity<?> buildDoctorScheduleReply(Doctor doctor, LocalDate date, Locale locale) {
+
         boolean isHoliday = reservationService.isHoliday(doctor.getId(), date);
         String dayOfWeek = reservationService.getKoreanDayOfWeek(date.getDayOfWeek());
         List<Schedule> schedules = scheduleService.getByDoctor(doctor).stream()
@@ -207,12 +210,34 @@ public class ChatController {
                 if ((i + 1) % col == 0) reply.append("\n");
             }
         }
-        String link = messageSource.getMessage("chat.schedule.link",
-                new Object[]{doctor.getDepartment().getName(), doctor.getId(), doctor.getName(), date}, locale);
 
-        reply.append("\n────────────\n").append(link);
+        // ✅ URL 인코딩 (한글 깨짐 방지)
+        String deptEncoded = URLEncoder.encode(doctor.getDepartment().getName(), StandardCharsets.UTF_8);
+        String doctorNameEncoded = URLEncoder.encode(doctor.getName(), StandardCharsets.UTF_8);
+        String doctorImageEncoded = URLEncoder.encode(
+                doctor.getProfileImage() != null ? doctor.getProfileImage() : "/images/default-doctor.jpg",
+                StandardCharsets.UTF_8
+        );
+
+        // ✅ 직접 URL 생성
+        String url = String.format(
+                "/reservation?dept=%s&doctorId=%d&doctorName=%s&doctorImage=%s&date=%s",
+                deptEncoded,
+                doctor.getId(),
+                doctorNameEncoded,
+                doctorImageEncoded,
+                date != null ? date.toString() : ""
+        );
+
+        // ✅ 버튼 문구만 다국어 처리
+        String reserveText = messageSource.getMessage("chat.schedule.reserve", new Object[]{doctor.getName()}, locale);
+
+        reply.append("\n────────────\n");
+        reply.append("👉 <a href='").append(url).append("'>").append(reserveText).append("</a>");
+
         return simpleText(reply.toString());
     }
+
 
     private ResponseEntity<?> buildAvailableTimesReply(Doctor doctor, LocalDate date, Locale locale) {
         List<String> available = reservationService.getAvailableTimes(doctor.getId(), date);
@@ -226,13 +251,27 @@ public class ChatController {
     }
 
     private ResponseEntity<?> buildDoctorReservationLinkReply(Doctor doctor, LocalDate date, Locale locale) {
-        String url = "/reservation?dept=" + doctor.getDepartment().getName()
-                + "&doctorId=" + doctor.getId()
-                + "&doctorName=" + doctor.getName()
-                + (date != null ? "&date=" + date : "");
-        String reply = messageSource.getMessage("chat.doctor.link", new Object[]{doctor.getName(), url}, locale);
+        String deptEncoded = URLEncoder.encode(doctor.getDepartment().getName(), StandardCharsets.UTF_8);
+        String doctorNameEncoded = URLEncoder.encode(doctor.getName(), StandardCharsets.UTF_8);
+        String doctorImageEncoded = URLEncoder.encode(
+                doctor.getProfileImage() != null ? doctor.getProfileImage() : "/images/default-doctor.jpg",
+                StandardCharsets.UTF_8
+        );
+
+        String url = "/reservation?dept=" + deptEncoded +
+                "&doctorId=" + doctor.getId() +
+                "&doctorName=" + doctorNameEncoded +
+                "&doctorImage=" + doctorImageEncoded +
+                (date != null ? "&date=" + date : "");
+
+        String reply = messageSource.getMessage(
+                "chat.doctor.link",
+                new Object[]{doctor.getName(), url},
+                locale
+        );
         return simpleText(reply);
     }
+
 
     // ✅ 진료과 목록 Carousel (locale별)
     private ResponseEntity<?> buildDepartmentCarouselReply(Locale locale) {
