@@ -47,6 +47,10 @@ public class Notice {
     private String titleEn;
     private String contentEn;
 
+    private String filenameEn;
+    private String storedFilenameEn;
+    private String filePathEn;
+
     public static NoticeDto fromEntity(Notice notice) {
         return new NoticeDto(
                 notice.getId(),
@@ -60,8 +64,17 @@ public class Notice {
                 notice.getStoredFilename(),
                 notice.getFilePath(),
                 notice.getTitleEn(),
-                notice.getContentEn()
+                notice.getContentEn(),
+                notice.getFilenameEn(),
+                notice.getStoredFilenameEn(),
+                notice.getFilePathEn()
         );
     }
 
+    public String getFilenameEn() { return filenameEn; }
+    public void setFilenameEn(String filenameEn) { this.filenameEn = filenameEn; }
+    public String getStoredFilenameEn() { return storedFilenameEn; }
+    public void setStoredFilenameEn(String storedFilenameEn) { this.storedFilenameEn = storedFilenameEn; }
+    public String getFilePathEn() { return filePathEn; }
+    public void setFilePathEn(String filePathEn) { this.filePathEn = filePathEn; }
 }

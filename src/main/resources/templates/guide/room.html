@@ -241,40 +241,40 @@
     <!-- 층별 메뉴 -->
     <ul class="nav nav-pills justify-content-center mb-4">
         <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(1)">1층</a>
+            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(1)" th:text="#{parking.1f}">1층</a>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" onclick="selectDept('내과')">내과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('산부인과')">산부인과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('소아청소년과')">소아청소년과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('신경과')">신경과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('이비인후과')">이비인후과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('재활의학과')">재활의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('정형외과')">정형외과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('외과')">외과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('내과')" th:text="#{dept.internal}">내과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('산부인과')" th:text="#{dept.obgyn}">산부인과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('소아청소년과')" th:text="#{dept.pediatrics}">소아청소년과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('신경과')" th:text="#{dept.neurology}">신경과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('이비인후과')" th:text="#{dept.ent}">이비인후과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('재활의학과')" th:text="#{dept.rehab}">재활의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('정형외과')" th:text="#{dept.orthopedics}">정형외과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('외과')" th:text="#{dept.surgery}">외과</a></li>
             </ul>
         </li>
         <li class="nav-item">
-            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(2)">2층</a>
+            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(2)" th:text="#{parking.2f}">2층</a>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" onclick="selectDept('가정의학과')">가정의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('마취통증의학과')">마취통증의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('비뇨의학과')">비뇨의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('영상의학과')">영상의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('안과')">안과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('응급의학과')">응급의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('정신건강의학과')">정신건강의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('피부과')">피부과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('가정의학과')" th:text="#{dept.family}">가정의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('마취통증의학과')" th:text="#{dept.anesthesia}">마취통증의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('비뇨의학과')" th:text="#{dept.urology}">비뇨의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('영상의학과')" th:text="#{dept.radiology}">영상의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('안과')" th:text="#{dept.ophthalmology}">안과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('응급의학과')" th:text="#{dept.emergency}">응급의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('정신건강의학과')" th:text="#{dept.psychiatry}">정신건강의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('피부과')" th:text="#{dept.dermatology}">피부과</a></li>
             </ul>
         </li>
         <li class="nav-item">
-            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(3)">3층</a>
+            <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(3)" th:text="#{parking.3f}">3층</a>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" onclick="selectDept('병리과')">병리과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('진단검사의학과')">진단검사의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('직업환경의학과')">직업환경의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('치과')">치과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('한방과')">한방과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('핵의학과')">핵의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('병리과')" th:text="#{dept.clinical}">병리과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('진단검사의학과')" th:text="#{dept.laboratory}">진단검사의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('직업환경의학과')" th:text="#{dept.occupational}">직업환경의학과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('치과')" th:text="#{dept.dental}">치과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('한방과')" th:text="#{dept.oriental}">한방과</a></li>
+                <li><a class="dropdown-item" onclick="selectDept('핵의학과')" th:text="#{dept.nuclear}">핵의학과</a></li>
             </ul>
         </li>
     </ul>
@@ -284,7 +284,7 @@
     <!-- 지도 영역 -->
     <div class="map-area" id="mapArea">
         <div class="map-wrapper" id="floor1MapWrapper">
-            <img src="/images/floor1.jpg" usemap="#hospitalMap_1" class="map-image" alt="1층 안내도">
+            <img th:src="${#locale.language == 'en'} ? @{/images/floor1_en.jpg} : @{/images/floor1.jpg}" usemap="#hospitalMap_1" class="map-image" th:alt="#{floor1.image.alt}">
             <img id="marker_1" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
             <map name="hospitalMap_1">
                 <area shape="rect" coords="52,170,130,244" alt="내과" onclick="selectDept('내과')">
@@ -298,7 +298,7 @@
             </map>
         </div>
         <div class="map-wrapper" id="floor2MapWrapper">
-            <img src="/images/floor2.jpg" usemap="#hospitalMap_2" class="map-image" alt="2층 안내도">
+            <img th:src="${#locale.language == 'en'} ? @{/images/floor2_en.jpg} : @{/images/floor2.jpg}" usemap="#hospitalMap_1" class="map-image" th:alt="#{floor2.image.alt}">
             <map name="hospitalMap_2">
             <img id="marker_2" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
                 <area shape="rect" coords="52,170,130,244" alt="안과" onclick="selectDept('안과')">
@@ -312,7 +312,7 @@
             </map>
         </div>
         <div class="map-wrapper" id="floor3MapWrapper">
-            <img src="/images/floor3.jpg" usemap="#hospitalMap_3" class="map-image" alt="3층 안내도">
+            <img th:src="${#locale.language == 'en'} ? @{/images/floor3_en.jpg} : @{/images/floor3.jpg}" usemap="#hospitalMap_1" class="map-image" th:alt="#{floor3.image.alt}">
             <img id="marker_3" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
             <map name="hospitalMap_3">
                 <area shape="rect" coords="26,186,150,310" alt="한방과" onclick="selectDept('한방과')">

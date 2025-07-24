@@ -20,12 +20,14 @@ public class NoticeService {
 
     private final NoticeRepository noticeRepository;
     private final String uploadDir = "C:/upload/notice/";
+    private final DeepLService deepLService;
 
-    public NoticeService(NoticeRepository articleRepository) {
+    public NoticeService(NoticeRepository articleRepository, DeepLService deepLService) {
         this.noticeRepository = articleRepository;
+        this.deepLService = deepLService;
     }
 
-    public void saveNotice(Notice notice, List<MultipartFile> files) throws IOException {
+    public void saveNotice(Notice notice, List<MultipartFile> files, List<MultipartFile> filesEn) throws IOException {
         File directory = new File(uploadDir);
         if (!directory.exists()) directory.mkdirs();
 
@@ -47,6 +49,34 @@ public class NoticeService {
                 }
             }
         }
+        // 영문 첨부파일 저장
+        List<String> originalFilenamesEn = new ArrayList<>();
+        List<String> storedFilenamesEn = new ArrayList<>();
+        List<String> filePathsEn = new ArrayList<>();
+        if (filesEn != null && !filesEn.isEmpty()) {
+            for (MultipartFile file : filesEn) {
+                if (!file.isEmpty()) {
+                    String originalFilename = file.getOriginalFilename();
+                    String storedFilename = UUID.randomUUID() + "_" + originalFilename;
+                    File dest = new File(directory, storedFilename);
+                    file.transferTo(dest);
+                    originalFilenamesEn.add(originalFilename);
+                    storedFilenamesEn.add(storedFilename);
+                    filePathsEn.add("/images/notice/" + storedFilename);
+                }
+            }
+        }
+        notice.setFilenameEn(String.join(",", originalFilenamesEn));
+        notice.setStoredFilenameEn(String.join(",", storedFilenamesEn));
+        notice.setFilePathEn(String.join(",", filePathsEn));
+
+        String title = notice.getTitle();
+        String titleEn = deepLService.translateToEnglish(title);
+        notice.setTitleEn(titleEn);
+
+        String content = notice.getContent();
+        String contentEn = deepLService.translateToEnglish(content);
+        notice.setContentEn(contentEn);
 
         notice.setFilename(String.join(",", originalFilenames));
         notice.setStoredFilename(String.join(",", storedFilenames));
