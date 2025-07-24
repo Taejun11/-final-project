@@ -11,14 +11,26 @@
         body {
           padding-top: 70px;
         }
+        .volunteer-add-btn {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            background: #1976d2;
+            color: #fff !important;
+            border-radius: 2rem;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+            border: none;
+            transition: background 0.2s;
+        }
     </style>
 </head>
 <body>
     <div th:replace="fragments/header :: header"></div>
 
     <div class="container mt-5 mb-5">
-        <a th:href="@{/volunteer/volunteerWrite}" sec:authorize="hasRole('A')" class="volunteer-add-btn"
-           th:text="#{volunteer.home.add}">봉사활동 프로그램 추가</a>
+        <a th:href="@{/volunteer/volunteerWrite}" sec:authorize="hasRole('A')"
+           th:text="#{volunteer.home.add}" class="volunteer-add-btn">봉사활동 프로그램 추가</a>
 
         <!--    프로그램 하나씩 불러오기-->
         <div class="row">
