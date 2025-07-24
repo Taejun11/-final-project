@@ -2,6 +2,7 @@ package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.dto.NoticeDto;
 import THE_JEONG.Hospital.entity.Notice;
+import THE_JEONG.Hospital.service.DeepLService;
 import THE_JEONG.Hospital.service.NoticeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.InputStreamResource;
@@ -36,6 +37,7 @@ import java.util.UUID;
 public class NoticeController {
 
     private final NoticeService noticeService;
+    
 
     public NoticeController(NoticeService noticeService) {
         this.noticeService = noticeService;
@@ -111,8 +113,6 @@ public class NoticeController {
                              @RequestParam("files") List<MultipartFile> files) throws IOException {
         Notice notice = noticeDto.toEntity(); // DTO를 엔티티로 변환
         noticeService.saveNotice(notice, files); // 파일 저장 + DB 저장
-        System.out.println("이 파일 이름은????????"+notice.getFilename());
-        System.out.println("이 파일 경로는????????"+notice.getFilePath());
         return "redirect:/board/notice";
     }
 

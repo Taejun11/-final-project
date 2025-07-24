@@ -44,6 +44,9 @@ public class Notice {
     private String storedFilename;  // 저장된 UUID 파일명 목록
     private String filePath;        // 서버 경로 목록
 
+    private String titleEn;
+    private String contentEn;
+
     public static NoticeDto fromEntity(Notice notice) {
         return new NoticeDto(
                 notice.getId(),
@@ -55,7 +58,9 @@ public class Notice {
                 notice.isDeleted(),
                 notice.getFilename(),
                 notice.getStoredFilename(),
-                notice.getFilePath()
+                notice.getFilePath(),
+                notice.getTitleEn(),
+                notice.getContentEn()
         );
     }
 

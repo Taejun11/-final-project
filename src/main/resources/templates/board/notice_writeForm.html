@@ -165,7 +165,7 @@
 <body class="container">
 <h2 class="text-center mb-4" th:text="#{notice.write}">공지사항 등록</h2>
 
-<form th:action="@{/board/notice/new}" method="post" enctype="multipart/form-data" th:object="${notice}">
+<form id="writeForm" th:action="@{/board/notice/new}" method="post" enctype="multipart/form-data" th:object="${notice}">
     <div class="mb-3">
         <label for="category" class="form-label" th:text="#{notice.list.selectCategory.category}">카테고리</label>
         <select th:field="*{category}" class="form-select" id="category" style="width: 240px;" required>
@@ -180,12 +180,30 @@
 
     <div class="mb-3">
         <label for="title" class="form-label" th:text="#{notice.list.postTitle}">제목</label>
-        <input type="text" th:field="*{title}" class="form-control" required>
+        <input type="text" th:field="*{title}" class="form-control" id="title" required>
+    </div>
+
+    <!-- 숨김 필드: 실제 제출용 영문 제목 -->
+    <input type="hidden" id="titleEn" name="titleEn">
+
+    <!-- 미리보기: 자동 번역된 영문 제목 -->
+    <div class="mb-3">
+        <label class="form-label" th:text="#{notice.list.postTitle}">영문제목</label>
+        <input type="text" class="form-control" id="titleEnPreview" required>
     </div>
 
     <div class="mb-3">
         <label for="content" class="form-label" th:text="#{news.author.content}">내용</label>
         <textarea id="content" th:field="*{content}" class="form-control" rows="10"></textarea>
+    </div>
+
+    <!-- 숨김 필드: 실제 제출용 영문 내용 -->
+    <textarea type="hidden" id="contentEn" name="contentEn"></textarea>
+
+    <!-- 미리보기: 자동 번역된 영문 내용 -->
+    <div class="mb-3">
+        <label class="form-label" th:text="#{news.author.content}">영문내용</label>
+        <textarea type="text" class="form-control" id="contentEnPreview" required></textarea>
     </div>
 
     <div class="mb-3" id="file-inputs">
@@ -195,7 +213,7 @@
     <button type="button" class="btn btn-secondary mb-3" id="add-file-input" th:text="#{notice.new.addfile}">파일 추가</button>
 
     <div class="text-end">
-        <button type="submit" class="btn burgundy-btn" th:text="#{news.contents.registration}">등록</button>
+        <button type="submit" class="btn burgundy-btn" id="submitBtn" th:text="#{news.contents.registration}">등록</button>
         <a th:href="@{/board/notice}" class="btn btn-secondary" th:text="#{news.back}">취소</a>
     </div>
 </form>
@@ -208,6 +226,90 @@
         newInput.name = 'files';
         newInput.className = 'form-control mb-2';
         fileInputsDiv.appendChild(newInput);
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // 제목 번역
+        var title = document.getElementById("title");
+        var titleEn = document.getElementById("titleEn");
+        var titleEnPreview = document.getElementById("titleEnPreview");
+        var titleDebounce = null;
+
+        if (title && titleEn && titleEnPreview) {
+            title.addEventListener("input", function() {
+                const koreanText = this.value;
+                if (!koreanText.trim() || koreanText.length < 2) {
+                    titleEn.value = "";
+                    titleEnPreview.value = "";
+                    return;
+                }
+                if (titleDebounce) clearTimeout(titleDebounce);
+                titleDebounce = setTimeout(function() {
+                    fetch('/api/translate', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                        body: 'text=' + encodeURIComponent(koreanText)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        titleEn.value = data.en || "";
+                        titleEnPreview.value = data.en || "";
+                    })
+                    .catch(() => {
+                        titleEn.value = "";
+                        titleEnPreview.value = "";
+                    });
+                }, 700); // 0.7초 지연
+            });
+        }
+
+        // 내용 번역
+        var content = document.getElementById("content");
+        var contentEn = document.getElementById("contentEn");
+        var contentEnPreview = document.getElementById("contentEnPreview");
+        var contentDebounce = null;
+
+        if (content && contentEn && contentEnPreview) {
+            content.addEventListener("input", function() {
+                const koreanText = this.value;
+                if (!koreanText.trim() || koreanText.length < 2) {
+                    contentEn.value = "";
+                    contentEnPreview.value = "";
+                    return;
+                }
+                if (contentDebounce) clearTimeout(contentDebounce);
+                contentDebounce = setTimeout(function() {
+                    fetch('/api/translate', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                        body: 'text=' + encodeURIComponent(koreanText)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        contentEn.value = data.en || "";
+                        contentEnPreview.value = data.en || "";
+                    })
+                    .catch(() => {
+                        contentEn.value = "";
+                        contentEnPreview.value = "";
+                    });
+                }, 700); // 0.7초 지연
+            });
+        }
+
+        // 폼 제출 시 값 복사 및 버튼 처리
+        var writeForm = document.getElementById("writeForm");
+        var submitBtn = document.getElementById("submitBtn");
+        if (writeForm) {
+            writeForm.addEventListener("submit", function() {
+                if (titleEn && titleEnPreview) titleEn.value = titleEnPreview.value;
+                if (contentEn && contentEnPreview) contentEn.value = contentEnPreview.value;
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = submitBtn.getAttribute('data-submitting-text') || '등록 중...';
+                }
+            });
+        }
     });
 </script>
 
