@@ -2,6 +2,7 @@ package THE_JEONG.Hospital.controller;
 
 import THE_JEONG.Hospital.dto.ReservationDto;
 import THE_JEONG.Hospital.entity.*;
+import THE_JEONG.Hospital.repository.DepartmentRepository;
 import THE_JEONG.Hospital.repository.DisableScheduleRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.UserRepository;
@@ -18,13 +19,18 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Controller
 @RequiredArgsConstructor
 public class ReservationController {
 
+    private final DepartmentRepository departmentRepository;
     private final ReservationService reservationService;
     private final UserRepository userRepository;
     private final DoctorRepository doctorRepository;
@@ -227,23 +233,94 @@ public class ReservationController {
     }
 
 
-
-
-
     @GetMapping("/reservation/complete")
     public String reservationCompletePage(
             @RequestParam String name,
-            @RequestParam String date,
-            @RequestParam String time,
+            @RequestParam String date,      // yyyy-MM-dd
+            @RequestParam String time,      // HH:mm
             @RequestParam String department,
             @RequestParam String doctorName,
+            Authentication authentication,
+            Locale locale,
             Model model
     ) {
-        model.addAttribute("name", name);
-        model.addAttribute("date", date);
-        model.addAttribute("time", time);
-        model.addAttribute("department", department);
-        model.addAttribute("doctorName", doctorName);
+        // ✅ 현재 로그인 사용자 이메일 가져오기 → 성별 확인용
+        String email = extractEmail(authentication);
+        String gender = null;
+
+        if (email != null) {
+            User user = userRepository.findByEmail(email);
+            if (user != null) {
+                gender = user.getGender(); // DB에 저장된 gender (M/F)
+            }
+        }
+
+        /* ✅ 예약일 + 시간 → LocalDateTime으로 변환 */
+        LocalDate localDate = LocalDate.parse(date);   // 2025-07-29
+        LocalTime localTime = LocalTime.parse(time);   // 09:30
+        LocalDateTime dateTime = LocalDateTime.of(localDate, localTime);
+
+        // 한국어 요일
+        String[] daysKo = {"월","화","수","목","금","토","일"};
+        String formattedDateTime;
+
+        if ("en".equals(locale.getLanguage())) {
+            // ✅ 영어 → July 29, 2025 (Tue) 09:30 AM
+            DateTimeFormatter engFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy (EEE) hh:mm a", Locale.ENGLISH);
+            formattedDateTime = dateTime.format(engFormatter);
+        } else {
+            // ✅ 한국어 → 2025-07-29(화) 09:30
+            DayOfWeek dayOfWeek = localDate.getDayOfWeek(); // MONDAY(1) ~ SUNDAY(7)
+            String dayKo = daysKo[dayOfWeek.getValue() - 1];
+            formattedDateTime = date + "(" + dayKo + ") " + time;
+        }
+
+        /* ✅ 진료과명 로케일 맞춰 변환 */
+        String localizedDept = department;
+        Optional<Department> deptOpt = departmentRepository.findByNameOrNameEn(department, department);
+        if (deptOpt.isPresent()) {
+            Department deptEntity = deptOpt.get();
+            localizedDept = "en".equals(locale.getLanguage())
+                    ? deptEntity.getNameEn()   // 영어 모드면 영문명
+                    : deptEntity.getName();    // 한국어면 한글명
+        }
+
+        /* ✅ 의사 프로필 이미지 (없으면 기본 이미지) */
+        String doctorImage = "/images/default-doctor.jpg";
+        List<Doctor> doctorList = doctorRepository.findByNameContaining(doctorName);
+        if (!doctorList.isEmpty()) {
+            Doctor doctor = doctorList.get(0); // 동일 이름 시 첫 번째만 사용
+            if (doctor.getProfileImage() != null && !doctor.getProfileImage().isEmpty()) {
+                doctorImage = doctor.getProfileImage();
+            }
+        }
+
+        /* ✅ 담당의 이름도 로케일 맞게 */
+        String doctorDisplayName;
+        if ("en".equals(locale.getLanguage())) {
+            doctorDisplayName = "Dr. " + doctorName;     // 영어 → Dr. 홍길동
+        } else {
+            doctorDisplayName = doctorName + " 선생님";   // 한국어 → 홍길동 선생님
+        }
+
+        /* ✅ 예약자 이름도 Mr./Ms. or 홍길동님 으로 가공 */
+        String displayPatientName;
+        if ("en".equals(locale.getLanguage())) {
+            if ("M".equals(gender)) displayPatientName = "Mr. " + name;
+            else if ("F".equals(gender)) displayPatientName = "Ms. " + name;
+            else displayPatientName = name;
+        } else {
+            displayPatientName = name + "님";
+        }
+
+        /* ✅ Model에 데이터 추가 */
+        model.addAttribute("displayPatientName", displayPatientName);  // 환자 이름 완성
+        model.addAttribute("formattedDateTime", formattedDateTime);    // 완성된 예약일시
+        model.addAttribute("department", localizedDept);               // 로케일 맞춘 진료과명
+        model.addAttribute("doctorDisplayName", doctorDisplayName);    // 담당의 최종 이름
+        model.addAttribute("doctorImage", doctorImage);
+        model.addAttribute("lang", locale.getLanguage());              // ko / en 구분
+
         return "reservationComplete";
     }
 
