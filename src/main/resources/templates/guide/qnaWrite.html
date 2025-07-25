@@ -118,10 +118,15 @@
 
     <div th:replace="fragments/footer :: footer"></div>
 <!-- 파일 여러개 올리는 기능, 삭제 버튼 스크립트-->
-    <script>
+    <script th:inline="javascript">
         const filesInput = document.getElementById('files');
         const fileListUI = document.getElementById('fileList');
         const form = document.getElementById('qnaForm');
+        // 다국어 처리 메시지
+        let msgFileUploadMax3 = [[#{qna.write.file.upload.max3}]];
+        let msgFileUploadMax10mb = [[#{qna.write.file.upload.max10mb}]];
+        let msgFileUploadInvalid = [[#{qna.write.file.upload.invalid}]];
+        let msgFileUploadError = [[#{qna.write.file.upload.error}]];
 
         // 누적된 파일을 저장할 전역 배열
         let uploadedFiles = [];
@@ -131,11 +136,11 @@
 
             for (let file of newFiles) {
                 if (uploadedFiles.length >= 3) {
-                    alert("최대 3개의 파일만 첨부할 수 있습니다.");
+                    alert(msgFileUploadMax3);
                     break;
                 }
                 if (file.size > 10 * 1024 * 1024) {
-                    alert("각 파일은 10MB 이하만 가능합니다.");
+                    alert(msgFileUploadMax10mb);
                     continue;
                 }
 
@@ -183,12 +188,12 @@
                 if (response.redirected) {
                     window.location.href = response.url;
                 } else {
-                    alert("제출이 완료되었거나 문제가 발생했습니다.");
+                    alert(msgFileUploadInvalid);
                 }
             })
             .catch(error => {
                 console.error("업로드 실패", error);
-                alert("서버 오류가 발생했습니다.");
+                alert(msgFileUploadError);
             });
         });
     </script>

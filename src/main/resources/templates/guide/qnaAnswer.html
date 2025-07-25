@@ -103,6 +103,9 @@
                             </span>
                             &nbsp;|&nbsp;
                             <span th:text="#{qna.answer.createdAt} + ' ' + ${#temporals.format(qna.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span>
+                            &nbsp;|&nbsp;
+                            <span th:text="#{qna.answer.detail.username}">작성자:</span>
+                            <span th:text="${qna.user.name}">작성자</span>
                         </div>
                     </div>
                     <span class="qna-list-badge badge rounded-pill"
