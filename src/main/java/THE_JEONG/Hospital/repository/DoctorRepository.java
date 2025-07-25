@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
@@ -40,6 +41,10 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     // ✅ 이름 LIKE 검색 (페이징 지원)
     Page<Doctor> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
+    Optional<Doctor> findByName(String doctorName);
+
+    List<Doctor> findByNameContaining(String doctorName);
 
 
 //    추가좀할게요
