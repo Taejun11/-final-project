@@ -82,6 +82,7 @@ public class VolunteerController {
     @GetMapping("/volunteer/volunteerWrite")
     public String volunteerWriteForm(Model model) {
         VolunteerDto volunteerDto = new VolunteerDto();
+        volunteerDto.setMaxApplyCount(1);
         model.addAttribute("volunteerForm", volunteerDto);
         return "volunteer/volunteerWrite";
     }

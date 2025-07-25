@@ -68,7 +68,7 @@
     <div class="container mt-5 mb-5">
         <div class="qna-card">
             <h2 class="qna-title mb-4" th:text="#{qna.write.title}">1:1 문의 작성</h2>
-            <form th:action="@{/guide/qnaWrite}" th:object="${qnaForm}" method="post" enctype="multipart/form-data">
+            <form id="qnaForm" th:action="@{/guide/qnaWrite}" th:object="${qnaForm}" method="post" enctype="multipart/form-data">
                 <!-- 제목 + 문의 분류 드롭다운 -->
                 <div class="row mb-3">
                     <!-- 제목 입력 -->
@@ -96,7 +96,7 @@
                 <!-- 파일 첨부 -->
                 <div class="mb-3">
                     <label for="files" class="form-label" th:text="#{qna.write.label.file}">첨부 파일</label>
-                    <input type="file" th:field="*{files}" class="form-control" id="files" multiple>
+                    <input type="file" class="form-control" id="files" multiple>
                     <!-- 안내 문구 -->
                     <div class="form-text mt-1" style="font-size: 0.9em; color: gray;">
                         <!--최대 3개까지 첨부할 수 있습니다. (각 파일 10MB 이하)-->
@@ -117,13 +117,34 @@
     </div>
 
     <div th:replace="fragments/footer :: footer"></div>
-<!--    올릴 파일 삭제 버튼 스크립트-->
+<!-- 파일 여러개 올리는 기능, 삭제 버튼 스크립트-->
     <script>
         const filesInput = document.getElementById('files');
-        const fileList = document.getElementById('fileList');
+        const fileListUI = document.getElementById('fileList');
+        const form = document.getElementById('qnaForm');
+
+        // 누적된 파일을 저장할 전역 배열
+        let uploadedFiles = [];
 
         filesInput.addEventListener('change', function () {
-            Array.from(filesInput.files).forEach((file, index) => {
+            const newFiles = Array.from(filesInput.files);
+
+            for (let file of newFiles) {
+                if (uploadedFiles.length >= 3) {
+                    alert("최대 3개의 파일만 첨부할 수 있습니다.");
+                    break;
+                }
+                if (file.size > 10 * 1024 * 1024) {
+                    alert("각 파일은 10MB 이하만 가능합니다.");
+                    continue;
+                }
+
+                // 중복 체크 (이름+크기)
+                const exists = uploadedFiles.some(f => f.name === file.name && f.size === file.size);
+                if (exists) continue;
+
+                uploadedFiles.push(file);
+
                 const listItem = document.createElement('li');
                 listItem.className = 'list-group-item d-flex justify-content-between align-items-center';
                 listItem.innerText = file.name;
@@ -133,19 +154,41 @@
                 deleteBtn.className = 'btn btn-sm btn-danger';
                 deleteBtn.innerText = '삭제';
                 deleteBtn.onclick = () => {
-                    const dt = new DataTransfer();
-                    const files = filesInput.files;
-
-                    for (let i = 0; i < files.length; i++) {
-                        if (i !== index) dt.items.add(files[i]);
-                    }
-
-                    filesInput.files = dt.files;
+                    uploadedFiles = uploadedFiles.filter(f => f !== file);
                     listItem.remove();
                 };
 
                 listItem.appendChild(deleteBtn);
-                fileList.appendChild(listItem);
+                fileListUI.appendChild(listItem);
+            }
+
+            filesInput.value = ''; // input 초기화 (같은 파일 다시 선택 가능하게)
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault(); // 기본 submit 막음
+
+            const formData = new FormData(form);
+
+            // FormData에 파일 추가
+            uploadedFiles.forEach(file => {
+                formData.append("files", file); // 서버의 MultipartFile[] files 와 매칭됨
+            });
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    alert("제출이 완료되었거나 문제가 발생했습니다.");
+                }
+            })
+            .catch(error => {
+                console.error("업로드 실패", error);
+                alert("서버 오류가 발생했습니다.");
             });
         });
     </script>

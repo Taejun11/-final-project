@@ -95,20 +95,19 @@
                               th:text="#{${qna.isAnswered ? 'myqna.detail.status.answered' : 'myqna.detail.status.pending'}}">상태</span>
                     </li>
                 </ul>
-                <div class="qna-detail-section" th:if="${qna.filename != null}">
+                <div class="qna-detail-section" th:if="${qna.filenames != null and #lists.size(qna.filenames) > 0}">
                     <h5 th:text="#{myqna.detail.attachment}">첨부파일</h5>
-                    <!--이미지 미리보기 코드-->
-                    <!--<div th:with="ext=${#strings.toLowerCase(#strings.substring(qna.filename, qna.filename.lastIndexOf('.') + 1))}">
-                        <div th:if="${ext == 'jpg' or ext == 'jpeg' or ext == 'png' or ext == 'gif' or ext == 'bmp'}">
-                            <img th:src="@{'/guide/qnaDownload/' + ${qna.filename}}" alt="첨부 이미지" style="max-width:100%; border-radius:1rem; margin-bottom:0.7rem;">
-                        </div>
-                    </div>-->
-                    <a th:href="@{/guide/qnaDownload/{filename}(filename=${qna.filename})}"
-                       th:text="${qna.filename}"
-                       class="btn btn-outline-secondary btn-sm ms-2"
-                       download>
-                    </a>
+                    <ul class="list-group">
+                        <li class="list-group-item" th:each="filename : ${qna.filenames}">
+                            <a th:href="@{/guide/qnaDownload/{filename}(filename=${filename})}"
+                               th:text="${filename}"
+                               class="btn btn-outline-secondary btn-sm"
+                               download>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
+
                 <div class="qna-detail-section">
                     <h5 th:text="#{myqna.detail.content}">문의 내용</h5>
                     <p th:text="${qna.content}">내용</p>

@@ -31,7 +31,9 @@
     <div class="container mt-5 mb-5">
         <a th:href="@{/volunteer/volunteerWrite}" sec:authorize="hasRole('A')"
            th:text="#{volunteer.home.add}" class="volunteer-add-btn">봉사활동 프로그램 추가</a>
-
+        <div class="mb-4 d-flex justify-content-center" >
+            <img src="/images/volunteer_img01.jpg" alt="봉사활동메인이미지" style="height: 500px; width: auto;">
+        </div>
         <div th:if="${volunteers.content.isEmpty()}" class="text-center text-muted my-5">
             <p th:text="#{volunteer.home.none}">신청가능한 봉사활동이 없습니다.</p>
         </div>
