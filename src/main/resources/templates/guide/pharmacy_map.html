@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
   <meta charset="utf-8">
   <title>전국 약국 지도</title>
@@ -123,7 +123,7 @@
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container">
-  <h2 class="mt-4">전국 약국 지도</h2>
+  <h2 class="mt-4" th:text="#{pharmacy.title}">전국 약국 지도</h2>
   <div id="map"></div>
 </div>
 
@@ -175,15 +175,16 @@
         position: new kakao.maps.LatLng(lat, lon),
         image: customMarkerImage
       });
-
+      const lang = document.documentElement.lang || 'ko';
+      const linkText = (lang === 'en') ? 'Get directions with Kakao Map' : '카카오맵 길찾기';
       const mapUrl = `https://map.kakao.com/link/to/${encodeURIComponent(p.dutyname)},${lat},${lon}`;
-
+      console.log('linkText:', linkText);
       const infowindow = new kakao.maps.InfoWindow({
         content: `
           <div class="infowindow-content">
             <strong>${p.dutyname}</strong><br>
             ${p.dutytel1}<br>
-            <a class="kakao-link" href="${mapUrl}" target="_blank">카카오맵 길찾기</a>
+            <a class="kakao-link" href="${mapUrl}" target="_blank">${linkText}</a>
           </div>
         `
       });
