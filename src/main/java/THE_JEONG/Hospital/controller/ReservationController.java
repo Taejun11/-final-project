@@ -51,35 +51,37 @@ public class ReservationController {
 
         return "reservation";
     }
-
     @PostMapping("/reservation")
     @ResponseBody
     public ResponseEntity<Map<String, String>> reserve(@RequestBody ReservationDto dto, Authentication authentication) {
         String email = extractEmail(authentication);
         if (email == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("status", "fail", "message", "로그인이 필요합니다."));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("status", "fail", "message", "로그인이 필요합니다."));
         }
 
         User user = userRepository.findByEmail(email);
         if (user == null) {
-            return ResponseEntity.badRequest().body(Map.of("status", "fail", "message", "사용자 정보를 찾을 수 없습니다."));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("status", "fail", "message", "사용자 정보를 찾을 수 없습니다."));
         }
 
         Doctor doctor = doctorRepository.findById(dto.getDoctorId()).orElse(null);
         if (doctor == null) {
-            return ResponseEntity.badRequest().body(Map.of("status", "fail", "message", "의사를 찾을 수 없습니다."));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("status", "fail", "message", "의사를 찾을 수 없습니다."));
         }
 
-        // 디버깅을 위한 로그 추가
         log.info("예약 시도: 로그인 사용자 이메일 = {}, 대상 의사 이메일 = {}", email, doctor.getEmail());
 
-        // 의사 본인이 본인에게 예약하는 경우 방지 (이메일로 비교)
+        // 의사 본인이 본인에게 예약하는 경우 방지
         if (doctor.getEmail() != null && doctor.getEmail().equals(email)) {
             log.warn("본인 예약 시도 차단: 의사 이메일 = {}", email);
-            return ResponseEntity.badRequest().body(Map.of("status", "fail", "message", "의사 본인은 본인에게 예약할 수 없습니다."));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("status", "fail", "message", "의사 본인은 본인에게 예약할 수 없습니다."));
         }
 
-        // 안전하게 날짜 파싱
+        // 날짜 파싱
         LocalDate date;
         try {
             String[] parts = dto.getDate().split("-");
@@ -89,21 +91,31 @@ public class ReservationController {
                     Integer.parseInt(parts[2])
             );
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("status", "fail", "message", "날짜 형식이 올바르지 않습니다."));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("status", "fail", "message", "날짜 형식이 올바르지 않습니다."));
         }
-
 
         // 점심시간(12:00~13:59) 예약 불가
         try {
             String[] timeParts = dto.getTime().split(":");
             int hour = Integer.parseInt(timeParts[0]);
             if (hour == 12 || hour == 13) {
-                return ResponseEntity.badRequest().body(Map.of("status", "fail", "message", "점심시간(12:00~13:59)에는 예약이 불가합니다."));
+                return ResponseEntity.badRequest()
+                        .body(Map.of("status", "fail", "message", "점심시간(12:00~13:59)에는 예약이 불가합니다."));
             }
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("status", "fail", "message", "시간 형식이 올바르지 않습니다."));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("status", "fail", "message", "시간 형식이 올바르지 않습니다."));
         }
 
+        // ✅ 중복 예약 체크 (예약중 R 상태만 확인)
+        boolean alreadyReserved = reservationService.isAlreadyReserved(doctor, date, dto.getTime());
+        if (alreadyReserved) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("status", "fail", "message", "이미 예약된 시간입니다."));
+        }
+
+        // ✅ 중복 없으면 예약 진행
         reservationService.reserveWithDoctorAndTime(
                 date,
                 dto.getTime(),
@@ -114,6 +126,7 @@ public class ReservationController {
 
         return ResponseEntity.ok(Map.of("status", "success"));
     }
+
 
     @GetMapping("/reservation/my/json")
     @ResponseBody
@@ -199,7 +212,10 @@ public class ReservationController {
             @RequestParam Long doctorId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
 
+        System.out.println("[DEBUG] API called doctorId=" + doctorId + ", date=" + date);
+
         Map<String, Object> availability = reservationService.getAvailabilityByDoctorAndDate(doctorId, date);
+        System.out.println("[DEBUG] API response availability=" + availability);
         boolean isDisabled = disableScheduleRepository.existsByDoctorIdAndDate(doctorId, date);
 
         Map<String, Object> response = new HashMap<>();

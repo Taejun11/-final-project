@@ -349,27 +349,27 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
 <script th:inline="javascript">
-   // 아래처럼 i18n 객체를 만들어서 JS에서 사용
-   var i18n = {
-     selectDepartment: /*[[#{reservation.select.department}]]*/ '진료과를 선택하세요',
-     loadDepartmentError: /*[[#{reservation.load.department.error}]]*/ '진료과 목록을 불러오지 못했습니다.',
-     selectDoctor: /*[[#{reservation.select.doctor}]]*/ '의료진 선택',
-     loadDoctorError: /*[[#{reservation.load.doctor.error}]]*/ '의료진 정보를 불러오지 못했습니다.',
-     noDoctor: /*[[#{reservation.no.doctor}]]*/ '해당하는 과 선생님이 안계십니다',
-     noDoctorDesc: /*[[#{reservation.no.doctor.desc}]]*/ '다른 진료과를 선택해주시거나, 나중에 다시 확인해주세요.',
-     noDoctorButton: /*[[#{reservation.no.doctor.button}]]*/ '진료과 다시 선택',
-     selectDate: /*[[#{reservation.select.date}]]*/ '예약 날짜 선택',
-     selectTime: /*[[#{reservation.select.time}]]*/ '시간 선택',
-     loadTimeError: /*[[#{reservation.load.time.error}]]*/ '시간 슬롯을 불러오지 못했습니다.',
-     disabledDate: /*[[#{reservation.disabled.date}]]*/ '해당 날짜는 의료진 휴무일입니다. 다른 날짜를 선택해주세요.',
-     timeClosed: /*[[#{reservation.time.closed}]]*/ '예약 마감',
-     timeReserved: /*[[#{reservation.time.reserved}]]*/ '이미 예약된 시간입니다.',
-     timeSoon: /*[[#{reservation.time.soon}]]*/ '임박한 시간(2시간 이내) 예약 불가',
-     confirmTitle: /*[[#{reservation.confirm.title}]]*/ '진료예약 하시겠습니까?',
-     confirmButton: /*[[#{reservation.confirm.button}]]*/ '예약하기',
-     confirmFail: /*[[#{reservation.confirm.fail}]]*/ '예약에 실패했습니다. 다시 시도해주세요.'
-   };
-   </script>
+    // 아래처럼 i18n 객체를 만들어서 JS에서 사용
+    var i18n = {
+      selectDepartment: /*[[#{reservation.select.department}]]*/ '진료과를 선택하세요',
+      loadDepartmentError: /*[[#{reservation.load.department.error}]]*/ '진료과 목록을 불러오지 못했습니다.',
+      selectDoctor: /*[[#{reservation.select.doctor}]]*/ '의료진 선택',
+      loadDoctorError: /*[[#{reservation.load.doctor.error}]]*/ '의료진 정보를 불러오지 못했습니다.',
+      noDoctor: /*[[#{reservation.no.doctor}]]*/ '해당하는 과 선생님이 안계십니다',
+      noDoctorDesc: /*[[#{reservation.no.doctor.desc}]]*/ '다른 진료과를 선택해주시거나, 나중에 다시 확인해주세요.',
+      noDoctorButton: /*[[#{reservation.no.doctor.button}]]*/ '진료과 다시 선택',
+      selectDate: /*[[#{reservation.select.date}]]*/ '예약 날짜 선택',
+      selectTime: /*[[#{reservation.select.time}]]*/ '시간 선택',
+      loadTimeError: /*[[#{reservation.load.time.error}]]*/ '시간 슬롯을 불러오지 못했습니다.',
+      disabledDate: /*[[#{reservation.disabled.date}]]*/ '해당 날짜는 의료진 휴무일입니다. 다른 날짜를 선택해주세요.',
+      timeClosed: /*[[#{reservation.time.closed}]]*/ '예약 마감',
+      timeReserved: /*[[#{reservation.time.reserved}]]*/ '이미 예약된 시간입니다.',
+      timeSoon: /*[[#{reservation.time.soon}]]*/ '임박한 시간(2시간 이내) 예약 불가',
+      confirmTitle: /*[[#{reservation.confirm.title}]]*/ '진료예약 하시겠습니까?',
+      confirmButton: /*[[#{reservation.confirm.button}]]*/ '예약하기',
+      confirmFail: /*[[#{reservation.confirm.fail}]]*/ '예약에 실패했습니다. 다시 시도해주세요.'
+    };
+</script>
 <script>
     let selected = {
       dept: '',
@@ -478,6 +478,7 @@
       selected.dept = dept;
       render();
     }
+
 
 function renderDoctors() {
   const currentLang = new URLSearchParams(window.location.search).get('lang') || 'ko';
@@ -595,32 +596,36 @@ function renderDoctors() {
 
 
 
-    function generateTimeSlots() {
-      const slots = [];
-      const selectedDate = new Date(selected.date);
-      const dayOfWeek = selectedDate.getDay(); // 0:일요일, 6:토요일
+  function generateTimeSlots() {
+  const slots = [];
+  const selectedDate = new Date(selected.date);
+  const dayOfWeek = selectedDate.getDay(); // 0:일요일, 6:토요일
 
-      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-      const endHour = isWeekend ? 16 : 18;
+  const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
 
-      for (let hour = 9; hour <= endHour; hour++) {
-        for (let minute = 0; minute < 60; minute += 30) {
-          // 점심시간(12:00~13:59) 제외
-          if (hour === 12 || hour === 13) continue;
+  // ✅ 시작시간 / 종료시간을 주말/평일 구분
+  const startHour = isWeekend ? 10 : 9;   // 주말은 10시부터
+  const endHour   = isWeekend ? 16 : 18;  // 주말은 16시까지
 
-          // 주말 마감 시간 (16:30) 처리
-          if (isWeekend && hour === 16 && minute > 0) continue;
+  for (let hour = startHour; hour <= endHour; hour++) {
+    for (let minute = 0; minute < 60; minute += 30) {
+      // 점심시간(12:00~13:59) 제외
+      if (hour === 12 || hour === 13) continue;
 
-          // 평일 마감 시간 (18:00) 처리
-          if (!isWeekend && hour === 18 && minute > 0) continue;
+      // 주말 마감 시간 (16:30까지만 허용)
+      if (isWeekend && hour === 16 && minute > 0) continue;
 
-          const hh = String(hour).padStart(2, '0');
-          const mm = String(minute).padStart(2, '0');
-          slots.push(`${hh}:${mm}`);
-        }
-      }
-      return slots;
+      // 평일 마감 시간 (18:30까지만 허용)
+      if (!isWeekend && hour === 18 && minute > 30) continue;
+
+      const hh = String(hour).padStart(2, '0');
+      const mm = String(minute).padStart(2, '0');
+      slots.push(`${hh}:${mm}`);
     }
+  }
+  return slots;
+}
+
 
     function loadTimeSlots() {
       console.log('loadTimeSlots called, doctorId:', selected.doctorId, 'date:', selected.date);
