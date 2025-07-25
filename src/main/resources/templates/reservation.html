@@ -439,7 +439,9 @@
 
   // ✅ 날짜 + 시간 모두 선택된 경우 → 최종 예약 확인
   renderConfirm();
-}function renderDepartments() {
+}
+
+function renderDepartments() {
   content.innerHTML = `
     <h5 class="section-title">
       <i class="fas fa-hospital me-2"></i>${i18n.selectDepartment}
@@ -447,7 +449,7 @@
     <div class="row row-cols-2 g-3" id="deptContainer"></div>
   `;
 
-  const currentLang = new URLSearchParams(window.location.search).get('lang') || 'ko';
+ const currentLang = getLangFromCookie();
 
   // ✅ 수정: 다국어 API 사용
   fetch('/departments/all-with-lang')
@@ -472,6 +474,12 @@
     });
 }
 
+function getLangFromCookie() {
+  const cookie = document.cookie
+    .split('; ')
+    .find(c => c.startsWith('lang='));
+  return cookie ? cookie.split('=')[1] : 'ko';
+}
 
 
     function selectDept(dept) {
@@ -479,9 +487,8 @@
       render();
     }
 
-
 function renderDoctors() {
-  const currentLang = new URLSearchParams(window.location.search).get('lang') || 'ko';
+  const currentLang = getLangFromCookie();  // ✅ 쿠키값으로 통일
 
   content.innerHTML = `
     <h5 class="section-title">
@@ -512,6 +519,7 @@ function renderDoctors() {
       }
 
       grid.innerHTML = data.map(doc => {
+        // ✅ 언어 쿠키에 따라 다국어 처리
         const deptDisplay = (currentLang === 'en' && doc.departmentEn)
             ? doc.departmentEn
             : doc.department || '';
@@ -541,6 +549,7 @@ function renderDoctors() {
       </div>`;
     });
 }
+
 
 
 
@@ -718,23 +727,24 @@ function renderDoctors() {
 }
 
 
-    function submitReservation() {
-      fetch('/reservation', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ date: selected.date, time: selected.time, doctorId: selected.doctorId })
-      }).then(res => {
-        if (res.ok) {
-          // 실제 사용자 이름을 input에서 읽어서 넘김
-          const userName = document.getElementById('sessionUserName')?.value || '고객';
-          window.location.href = `/reservation/complete?name=${encodeURIComponent(userName)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}&doctorImage=${encodeURIComponent(selected.doctorImage)}`;
-        } else {
-          res.json().then(data => {
-            alert(data.message || i18n.confirmFail);
-          });
-        }
+function submitReservation() {
+  fetch('/reservation', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ date: selected.date, time: selected.time, doctorId: selected.doctorId })
+  }).then(res => {
+    if (res.ok) {
+      const userName = document.getElementById('sessionUserName')?.value || '고객';
+      const currentLang = getLangFromCookie(); // ✅ 쿠키 기반으로 lang 읽기
+
+      window.location.href = `/reservation/complete?name=${encodeURIComponent(userName)}&date=${selected.date}&time=${selected.time}&department=${encodeURIComponent(selected.dept)}&doctorName=${encodeURIComponent(selected.doctorName)}&doctorImage=${encodeURIComponent(selected.doctorImage)}&lang=${currentLang}`;
+    } else {
+      res.json().then(data => {
+        alert(data.message || i18n.confirmFail);
       });
     }
+  });
+}
 
     window.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
