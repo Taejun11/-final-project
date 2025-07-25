@@ -218,11 +218,12 @@ public class QnAController {
         model.addAttribute("qna", qna);
 //        답변이 이미 존재하는지 확인
         QnAAnswer qnaAnswer = qnaAnswerService.findByQnAId(qnaId);
+        QnAAnswerDto qnaAnswerDto;
         if (qnaAnswer != null){ //답변이 이미 존재할 경우
-            QnAAnswerDto answerDto = new QnAAnswerDto(qnaAnswer);
-            model.addAttribute("qnaAnswer", answerDto); //존재하는 답변 출력
+            qnaAnswerDto = new QnAAnswerDto(qnaAnswer);
+            model.addAttribute("qnaAnswer", qnaAnswerDto); //존재하는 답변 출력
         } else { //답변이 존재하지 않을 경우
-            QnAAnswerDto qnaAnswerDto = new QnAAnswerDto();
+            qnaAnswerDto = new QnAAnswerDto();
             qnaAnswerDto.setQnaId(qnaId);
             model.addAttribute("qnaAnswerForm", qnaAnswerDto); //답변 입력 폼 출력
         }
@@ -256,6 +257,6 @@ public class QnAController {
     public String qnaAnswerPost(@PathVariable Integer qnaId, @ModelAttribute QnAAnswerDto qnaAnswerDto){
         QnA qna = qnaService.findById(qnaId);
         qnaAnswerService.save(qnaAnswerDto, qna);
-        return "redirect:/guide/myQnA/" + qnaId;
+        return "redirect:/guide/qnaAnswerDetail/" + qnaId;
     }
 }

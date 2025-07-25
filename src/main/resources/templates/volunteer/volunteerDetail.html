@@ -27,7 +27,8 @@
             </div>
         </div>
     <!--    모집 상태-->
-        <p><strong th:text="#{volunteer.detail.status} + ':'">상태:</strong>
+        <p>
+            <strong th:text="#{volunteer.detail.status} + ':'">상태:</strong>
             <span th:switch="${volunteer.status}">
                 <span th:case="'RECRUITING'" th:text="#{volunteer.status.RECRUITING}">모집중</span>
                 <span th:case="'CLOSED'" th:text="#{volunteer.status.CLOSED}">모집완료</span>
@@ -37,9 +38,9 @@
             </span>
         </p>
         <p>
-        <strong th:text="#{volunteer.detail.count}">인원 수:</strong>
-        <span th:text="${volunteer.applyCount}">0</span> / <span th:text="${volunteer.maxApplyCount}">0</span>
-    </p>
+            <strong th:text="#{volunteer.detail.count}">인원 수:</strong>
+            <span th:text="${volunteer.applyCount}">0</span> / <span th:text="${volunteer.maxApplyCount}">0</span>
+        </p>
     <!--    file 내용-->
     <!--    이미지-->
         <div th:if="${volunteer.filename != null and
@@ -69,17 +70,21 @@
         <div th:if="${!isLoggedIn}">
             <p><a th:href="@{/login}" th:text="#{volunteer.detail.login}">로그인</a> <span th:text="#{volunteer.detail.loginRequired}">후 신청 가능합니다.</span></p>
         </div>
-        <!-- 로그인 했고 아직 신청 안 한 경우, 모집이 종료되지 않은 경우 신청버튼 -->
+        <!-- 로그인 했고 아직 신청 안 한 경우, 모집이 종료되지 않은 경우 신청버튼
+        관리자일 경우 표시 안함-->
         <form th:if="${isLoggedIn and !isApplied and volunteer.applyCount < volunteer.maxApplyCount and volunteer.status != 'CLOSED'
         and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).CLOSED and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED}"
-              th:action="@{/volunteer/apply/{id}(id=${volunteer.volunteerId})}" method="post">
+              th:action="@{/volunteer/apply/{id}(id=${volunteer.volunteerId})}" method="post"
+              sec:authorize="!hasRole('A')">
             <button type="submit" class="btn btn-primary" th:text="#{volunteer.detail.apply}">신청하기</button>
         </form>
-        <!-- 로그인 했고 이미 신청한 경우이면서 모집 기간이 지나지 않은 경우 모집이 종료되어도 표시, 모집이 종료되지 않은 경우 표시 -->
+        <!-- 로그인 했고 이미 신청한 경우이면서 모집 기간이 지나지 않은 경우 모집이 종료되어도 표시, 모집이 종료되지 않은 경우 표시
+        관리자일 경우 표시 안함-->
         <form th:if="${isLoggedIn and isApplied
                  and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED
                  and volunteer.applyEndTime.isAfter(T(java.time.LocalDateTime).now())}"
-              th:action="@{/volunteer/cancel/{id}(id=${volunteer.volunteerId})}" method="post">
+              th:action="@{/volunteer/cancel/{id}(id=${volunteer.volunteerId})}" method="post"
+              sec:authorize="!hasRole('A')">
             <button type="submit" class="btn btn-warning" th:text="#{volunteer.detail.cancel}">신청 취소</button>
         </form>
         <!-- 프로그램 삭제버튼-->

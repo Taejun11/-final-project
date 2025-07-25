@@ -31,7 +31,7 @@ public class Volunteer {
     private VolunteerStatus status; //프로그램 진행 상태 (모집중, 모집완료, 진행중, 완료)
 
     private int applyCount; //신청 인원
-    private int maxApplyCount; //신청 최대 인원
+    private Integer maxApplyCount = 1; //신청 최대 인원
     private String filename; //파일 이름
 
     @ManyToMany

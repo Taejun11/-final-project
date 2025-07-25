@@ -39,53 +39,76 @@
     </style>
 </head>
 <body>
-<div th:replace="fragments/header :: header"></div>
+    <div th:replace="fragments/header :: header"></div>
 
-<div class="container mt-5 mb-5">
-    <h2 class="mb-4" th:text="#{volunteer.update.title}">봉사활동 프로그램 수정</h2>
-    <form th:action="@{/volunteer/volunteerUpdate/{id}(id=${volunteerForm.volunteerId})}" th:object="${volunteerForm}" method="post" enctype="multipart/form-data">
-        <!--        title input형태-->
-        <div class="mb-3">
-            <label for="title" class="form-label" th:text="#{volunteer.update.label.title}">제목</label>
-            <input type="text" th:field="*{title}" class="form-control" id="title" required >
-        </div>
-        <!--        content textarea 형태-->
-        <div class="mb-3">
-            <label for="content" class="form-label" th:text="#{volunteer.update.label.content}">내용</label>
-            <textarea th:field="*{content}" class="form-control" id="content" name="content" ></textarea>
-        </div>
-        <!--        applyStartTime, applyEndTime 달력형태-->
-        <div class="mb-3">
-            <label for="applyStartTime" class="form-label" th:text="#{volunteer.update.label.applyStartTime}">신청 시작일</label>
-            <input type="datetime-local" th:field="*{applyStartTime}" th:value="${formattedApplyStartTime}" class="form-control" id="applyStartTime" required>
-        </div>
-        <div class="mb-3">
-            <label for="applyEndTime" class="form-label" th:text="#{volunteer.update.label.applyEndTime}">신청 마감일</label>
-            <input type="datetime-local" th:field="*{applyEndTime}" th:value="${formattedApplyEndTime}" class="form-control" id="applyEndTime" required>
-        </div>
-        <input type="hidden" th:field="*{applyCount}" value="0" />
-        <!--        status select형태-->
-        <select th:field="*{status}" class="form-select">
-            <option th:each="status : ${T(THE_JEONG.Hospital.constant.VolunteerStatus).values()}"
-                    th:value="${status}"
-                    th:text="#{'volunteer.status.' + ${status.name()}}">
-            </option>
-        </select>
-        <!--        maxApplyCount input형태-->
-        <div class="mb-3">
-            <label for="maxApplyCount" class="form-label" th:text="#{volunteer.update.label.maxApplyCount}">최대 신청 인원</label>
-            <input type="number" th:field="*{maxApplyCount}" class="form-control" id="maxApplyCount" required >
-        </div>
-        <!--        file input형태-->
-        <div class="mb-3">
-            <label for="file" class="form-label" th:text="#{volunteer.update.label.file}">첨부파일</label>
-            <input type="file" th:field="*{file}" class="form-control" id="file">
-        </div>
-        <button type="submit" class="btn btn-primary" th:text="#{volunteer.update.submit}">등록하기</button>
-    </form>
+    <div class="container mt-5 mb-5">
+        <h2 class="mb-4" th:text="#{volunteer.update.title}">봉사활동 프로그램 수정</h2>
+        <form th:action="@{/volunteer/volunteerUpdate/{id}(id=${volunteerForm.volunteerId})}" th:object="${volunteerForm}" method="post" enctype="multipart/form-data">
+            <!--        title input형태-->
+            <div class="mb-3">
+                <label for="title" class="form-label" th:text="#{volunteer.update.label.title}">제목</label>
+                <input type="text" th:field="*{title}" class="form-control" id="title" required >
+            </div>
+            <!--        content textarea 형태-->
+            <div class="mb-3">
+                <label for="content" class="form-label" th:text="#{volunteer.update.label.content}">내용</label>
+                <textarea th:field="*{content}" class="form-control" id="content" name="content" ></textarea>
+            </div>
+            <!--        applyStartTime, applyEndTime 달력형태-->
+            <div class="mb-3">
+                <label for="applyStartTime" class="form-label" th:text="#{volunteer.update.label.applyStartTime}">신청 시작일</label>
+                <input type="datetime-local" th:field="*{applyStartTime}" th:value="${formattedApplyStartTime}" class="form-control" id="applyStartTime" required>
+            </div>
+            <div class="mb-3">
+                <label for="applyEndTime" class="form-label" th:text="#{volunteer.update.label.applyEndTime}">신청 마감일</label>
+                <input type="datetime-local" th:field="*{applyEndTime}" th:value="${formattedApplyEndTime}" class="form-control" id="applyEndTime" required>
+            </div>
+            <input type="hidden" th:field="*{applyCount}" value="0" />
+            <!--        status select형태-->
+            <select th:field="*{status}" class="form-select">
+                <option th:each="status : ${T(THE_JEONG.Hospital.constant.VolunteerStatus).values()}"
+                        th:value="${status}"
+                        th:text="#{'volunteer.status.' + ${status.name()}}">
+                </option>
+            </select>
+            <!--        maxApplyCount input형태-->
+            <div class="mb-3">
+                <label for="maxApplyCount" class="form-label" th:text="#{volunteer.update.label.maxApplyCount}">최대 신청 인원</label>
+                <input type="number" th:field="*{maxApplyCount}" class="form-control" id="maxApplyCount"
+                       min="1" required >
+            </div>
+            <!--        file input형태-->
+            <div class="mb-3">
+                <label for="file" class="form-label" th:text="#{volunteer.update.label.file}">첨부파일</label>
+                <input type="file" th:field="*{file}" class="form-control" id="file">
+            </div>
+            <button type="submit" class="btn btn-primary" th:text="#{volunteer.update.submit}"
+                    id="submitBtn">등록하기</button>
+        </form>
 
-</div>
+    </div>
 
-<div th:replace="fragments/footer :: footer"></div>
+    <div th:replace="fragments/footer :: footer"></div>
+    <script>
+        document.getElementById('submitBtn').addEventListener('click', function (e) {
+            const start = document.getElementById('applyStartTime').value;
+            const end = document.getElementById('applyEndTime').value;
+
+            if (start && end && new Date(end) < new Date(start)) {
+                alert("신청 마감일은 신청 시작일보다 늦어야 합니다.");
+                e.preventDefault(); // 폼 제출 막기
+            }
+
+            const maxApplyCountInput = document.getElementById('maxApplyCount');
+            const maxApplyCount = parseInt(maxApplyCountInput.value, 10);
+
+            if (isNaN(maxApplyCount) || maxApplyCount < 1) {
+                alert("최대 신청 인원은 1명 이상이어야 합니다.");
+                maxApplyCountInput.focus();
+                e.preventDefault(); // 폼 제출 막기
+                return;
+            }
+        });
+    </script>
 </body>
 </html>
