@@ -1,16 +1,9 @@
 package THE_JEONG.Hospital.service;
 
 import THE_JEONG.Hospital.dto.DoctorDto;
-import THE_JEONG.Hospital.entity.Department;
-import THE_JEONG.Hospital.entity.Doctor;
-import THE_JEONG.Hospital.entity.User;
+import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.constant.Role;
-import THE_JEONG.Hospital.repository.DepartmentRepository;
-import THE_JEONG.Hospital.repository.DoctorRepository;
-import THE_JEONG.Hospital.repository.UserRepository;
-import THE_JEONG.Hospital.repository.DisableScheduleRepository;
-import THE_JEONG.Hospital.entity.Reservation;
-import THE_JEONG.Hospital.repository.ReservationRepository;
+import THE_JEONG.Hospital.repository.*;
 import THE_JEONG.Hospital.constant.ReservationState;
 import THE_JEONG.Hospital.service.EmailService;
 import THE_JEONG.Hospital.service.DeepLService;
@@ -23,13 +16,11 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.context.MessageSource;
 import java.util.Locale;
-import THE_JEONG.Hospital.entity.News;
-import THE_JEONG.Hospital.repository.NewsRepository;
-import THE_JEONG.Hospital.repository.DiagnosisRepository;
 
 @Service
 public class DoctorService {
@@ -63,6 +54,9 @@ public class DoctorService {
 
     @Autowired
     private DeepLService deepLService;
+
+    @Autowired
+    private ScheduleRepository scheduleRepository;
 
     private final String uploadDir = "C:/upload/profile/";
 
@@ -170,4 +164,75 @@ public class DoctorService {
         return doctorRepository.findByDepartment(dept);
     }
 
+    @Transactional
+    public void registerDoctorWithDefaultSchedule(DoctorDto dto) throws IOException {
+        // ✅ 1. Department 조회
+        Department dept = departmentRepository.findByName(dto.getDepartment());
+        if (dept == null) {
+            throw new IllegalArgumentException("존재하지 않는 진료과입니다.");
+        }
+
+        // ✅ 2. 프로필 이미지 저장
+        String profileImagePath = saveProfileImage(dto.getProfileImageFile());
+
+        // ✅ 3. 한글 자기소개 → 영어 번역
+        String description = dto.getDescription();
+        String descriptionEn = deepLService.translateToEnglish(description);
+
+        // ✅ 4. Doctor 생성 & 저장
+        Doctor doctor = Doctor.builder()
+                .name(dto.getName())
+                .email(dto.getEmail())
+                .phone(dto.getPhone())
+                .position(dto.getPosition())
+                .description(description)
+                .descriptionEn(descriptionEn)
+                .profileImage(profileImagePath)
+                .department(dept)
+                .build();
+
+        Doctor savedDoctor = doctorRepository.save(doctor);
+
+        // ✅ 5. User 엔티티 생성 (의사 계정 생성)
+        User user = User.builder()
+                .name(dto.getName())
+                .email(dto.getEmail())
+                .phone(dto.getPhone())
+                .address("-/-/-/-")
+                .gender(dto.getGender())
+                .birthDate(parseDate(dto.getBirthDate()))
+                .role(Role.D)  // 의사 역할
+                .password("$2a$10$F6prpBVm/2Wao5QGRkhCauHJmWkRmC1lcMSH9hVDOod928ci5Eria") // 더미 암호
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        userRepository.save(user);
+
+        // ✅ 6. 기본 스케줄 자동 추가
+        createDefaultSchedule(savedDoctor);
+    }
+
+    private void createDefaultSchedule(Doctor doctor) {
+        // 평일 (월~금) → 09:00~18:30
+        String[] weekdays = {"월", "화", "수", "목", "금"};
+        for (String day : weekdays) {
+            Schedule s = new Schedule();
+            s.setDoctor(doctor);
+            s.setDayOfWeek(day);
+            s.setStartTime(LocalTime.of(9, 0));
+            s.setEndTime(LocalTime.of(18, 30));
+            scheduleRepository.save(s);
+        }
+
+        // 주말 (토/일) → 10:00~16:00
+        String[] weekends = {"토", "일"};
+        for (String day : weekends) {
+            Schedule s = new Schedule();
+            s.setDoctor(doctor);
+            s.setDayOfWeek(day);
+            s.setStartTime(LocalTime.of(10, 0));
+            s.setEndTime(LocalTime.of(16, 0));
+            scheduleRepository.save(s);
+        }
+    }
 }
