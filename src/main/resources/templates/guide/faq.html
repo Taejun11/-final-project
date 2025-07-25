@@ -176,7 +176,8 @@
                         <form th:action="@{/guide/faqUpdate/{id}(id=${faq.faqId})}" method="get" style="display:inline;">
                             <button type="submit" class="btn btn-sm btn-warning" th:text="#{faq.edit}">수정</button>
                         </form>
-                        <form th:action="@{/guide/faqDelete/{id}(id=${faq.faqId})}" method="post" style="display:inline;">
+                        <form th:action="@{/guide/faqDelete/{id}(id=${faq.faqId})}" method="post" style="display:inline;"
+                              onsubmit="return confirm('정말 삭제하시겠습니까?');">
                             <button type="submit" class="btn btn-sm btn-danger" th:text="#{delete}">삭제</button>
                         </form>
                     </div>

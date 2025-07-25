@@ -234,7 +234,12 @@
       </td>
 
       <td>
-        <a th:href="@{'/board/notice_view/' + ${notice.id}}" th:text="${notice.title}">제목</a>
+        <a th:href="@{'/board/notice_view/' + ${notice.id}}">
+          <span th:if="${notice.deleted}" style="color:#dc2626;"><del th:text="${notice.title}"></del></span>
+          <span th:unless="${notice.deleted}"
+                th:text="${#locale.language == 'en'} ? ${notice.titleEn} : ${notice.title}"></span>
+
+        </a>
       </td>
       <td th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd')}">2025-07-10</td>
     </tr>

@@ -188,7 +188,7 @@
 
     <!-- 미리보기: 자동 번역된 영문 제목 -->
     <div class="mb-3">
-        <label class="form-label" th:text="#{notice.list.postTitle}">영문제목</label>
+        <label class="form-label" th:text="#{notice.list.postTitleEnpreview}">영문제목</label>
         <input type="text" class="form-control" id="titleEnPreview" required>
     </div>
 
@@ -197,12 +197,39 @@
         <textarea id="content" th:field="*{content}" class="form-control" rows="10"></textarea>
     </div>
 
+    <!-- 번역하기 버튼 -->
+    <div class="mb-3 text-end">
+        <button type="button" class="btn btn-info" id="translateContentBtn">번역하기</button>
+    </div>
+
     <!-- 숨김 필드: 실제 제출용 영문 내용 -->
-    <textarea type="hidden" id="contentEn" name="contentEn"></textarea>
+    <input type="hidden" id="contentEn" name="contentEn">
+
+    <!-- 번역 결과 모달 -->
+    <div class="modal fade" id="translateModal" tabindex="-1" aria-labelledby="translateModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="translateModalLabel">영문 번역 결과</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <textarea id="modalContentEn" class="form-control" rows="10"></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" id="confirmTranslateBtn">확인</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 숨김 필드: 원본 내용 저장 (tinymce에서 입력받은 텍스트) -->
+    <textarea style="display: none" id="contentRaw"></textarea>
 
     <!-- 미리보기: 자동 번역된 영문 내용 -->
     <div class="mb-3">
-        <label class="form-label" th:text="#{news.author.content}">영문내용</label>
+        <label class="form-label" th:text="#{news.author.contentEnpreview}">영문내용</label>
         <textarea type="text" class="form-control" id="contentEnPreview" required></textarea>
     </div>
 
@@ -211,6 +238,13 @@
         <input type="file" name="files" class="form-control mb-2">
     </div>
     <button type="button" class="btn btn-secondary mb-3" id="add-file-input" th:text="#{notice.new.addfile}">파일 추가</button>
+
+    <!-- 영문 첨부파일 업로드 -->
+    <div class="mb-3" id="fileEn-inputs">
+        <label class="form-label">영문 첨부파일</label>
+        <input type="file" name="filesEn" class="form-control mb-2">
+    </div>
+    <button type="button" class="btn btn-secondary mb-3" id="add-fileEn-input">영문 파일 추가</button>
 
     <div class="text-end">
         <button type="submit" class="btn burgundy-btn" id="submitBtn" th:text="#{news.contents.registration}">등록</button>
@@ -224,6 +258,15 @@
         const newInput = document.createElement('input');
         newInput.type = 'file';
         newInput.name = 'files';
+        newInput.className = 'form-control mb-2';
+        fileInputsDiv.appendChild(newInput);
+    });
+
+    document.getElementById('add-fileEn-input').addEventListener('click', function() {
+        const fileInputsDiv = document.getElementById('fileEn-inputs');
+        const newInput = document.createElement('input');
+        newInput.type = 'file';
+        newInput.name = 'filesEn';
         newInput.className = 'form-control mb-2';
         fileInputsDiv.appendChild(newInput);
     });
@@ -263,14 +306,14 @@
             });
         }
 
-        // 내용 번역
-        var content = document.getElementById("content");
+        // 내용 번역: contentRaw textarea의 input 이벤트에서만 처리
+        var contentRaw = document.getElementById("contentRaw");
         var contentEn = document.getElementById("contentEn");
         var contentEnPreview = document.getElementById("contentEnPreview");
         var contentDebounce = null;
 
-        if (content && contentEn && contentEnPreview) {
-            content.addEventListener("input", function() {
+        if (contentRaw && contentEn && contentEnPreview) {
+            contentRaw.addEventListener("input", function() {
                 const koreanText = this.value;
                 if (!koreanText.trim() || koreanText.length < 2) {
                     contentEn.value = "";
@@ -293,7 +336,55 @@
                         contentEn.value = "";
                         contentEnPreview.value = "";
                     });
-                }, 700); // 0.7초 지연
+                }, 700);
+            });
+        }
+
+        // tinymce에서 입력받은 텍스트를 contentRaw에 저장
+        if (window.tinymce) {
+            tinymce.init({
+                selector: '#content',
+                language: 'ko',
+                language_url: '/js/notice_ko.js',
+                height: 400,
+                plugins: 'link lists code table',
+                toolbar: 'undo redo | bold italic underline | alignleft aligncenter alignright | bullist numlist | code table',
+                branding: false,
+                promotion: false,
+                images_upload_url: '/upload/image',
+                images_upload_handler: function (blobInfo, success, failure) {
+                    const formData = new FormData();
+                    formData.append('file', blobInfo.blob(), blobInfo.filename());
+
+                    return fetch('/upload/image', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.location) throw new Error("서버 응답에 'location' 키 없음");
+                        success(data.location);
+                    })
+                    .catch(error => {
+                        alert('에디터 이미지 업로드 실패: ' + error.message);
+                        failure(error.message);
+                    });
+                },
+                setup: function (editor) {
+                    editor.on('change keyup', function () {
+                        var textContent = editor.getContent({ format: 'text' }).trim();
+                        document.getElementById('contentRaw').value = textContent;
+                        document.getElementById('contentRaw').dispatchEvent(new Event('input'));
+                    });
+                    document.querySelector('form').addEventListener('submit', function (e) {
+                        const content = tinymce.get('content').getContent({ format: 'text' }).trim();
+                        if (!content) {
+                            alert("내용을 입력해주세요.");
+                            e.preventDefault();
+                            tinymce.get('content').focus();
+                        }
+                    });
+                }
             });
         }
 
@@ -308,6 +399,48 @@
                     submitBtn.disabled = true;
                     submitBtn.innerText = submitBtn.getAttribute('data-submitting-text') || '등록 중...';
                 }
+            });
+        }
+
+        // 번역하기 버튼 클릭 이벤트
+        var translateBtn = document.getElementById('translateContentBtn');
+        var modal = new bootstrap.Modal(document.getElementById('translateModal'));
+        var modalContentEn = document.getElementById('modalContentEn');
+        var contentEn = document.getElementById('contentEn');
+        if (translateBtn && modalContentEn && contentEn) {
+            translateBtn.addEventListener('click', function() {
+                var contentText = '';
+                if (window.tinymce && tinymce.get('content')) {
+                    contentText = tinymce.get('content').getContent({ format: 'text' }).trim();
+                } else {
+                    var contentTextarea = document.getElementById('content');
+                    contentText = contentTextarea ? contentTextarea.value.trim() : '';
+                }
+                if (!contentText || contentText.length < 2) {
+                    alert('내용을 입력해주세요.');
+                    return;
+                }
+                modalContentEn.value = '번역 중...';
+                modal.show();
+                fetch('/api/translate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: 'text=' + encodeURIComponent(contentText)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    modalContentEn.value = data.en || '';
+                })
+                .catch(() => {
+                    modalContentEn.value = '번역 실패';
+                });
+            });
+            // 확인 버튼 클릭 시 숨김 필드와 미리보기 textarea에 저장
+            document.getElementById('confirmTranslateBtn').addEventListener('click', function() {
+                contentEn.value = modalContentEn.value;
+                var contentEnPreview = document.getElementById('contentEnPreview');
+                if(contentEnPreview) contentEnPreview.value = modalContentEn.value;
+                modal.hide();
             });
         }
     });
