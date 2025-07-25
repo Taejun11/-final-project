@@ -363,7 +363,7 @@
         </div>
     </div>
 
-    <form method="post" action="/social_signup" onsubmit="return mergePhoneAndAddress()">
+    <form method="post" id="signupForm" action="/social_signup" onsubmit="mergePhoneAndAddress()">
 
         <!-- 기본 정보 -->
         <div class="form-section">
@@ -412,14 +412,14 @@
 
             <div class="address-section">
                 <div class="input-group mb-3">
-                    <input type="text" id="postcode" class="form-control" th:placeholder="#{postcode.placeholder}" placeholder="우편번호" readonly>
+                    <input type="text" id="postcode" class="form-control" th:placeholder="#{postcode.placeholder}" readonly>
                     <button type="button" class="btn btn-outline-secondary" onclick="execDaumPostcode()">
                         <i class="bi bi-search me-1"></i><span th:text="#{postcode.search}">우편번호 찾기</span>
                     </button>
                 </div>
-                <input type="text" id="roadAddress" class="form-control mb-3" th:placeholder="#{roadaddress.placeholder}" placeholder="도로명주소" readonly>
-                <input type="text" id="detailAddress" class="form-control mb-3" th:placeholder="#{detailaddress.placeholder}" placeholder="상세주소">
-                <input type="text" id="extraAddress" class="form-control mb-2" th:placeholder="#{extraaddress.placeholder}" placeholder="참고항목" readonly>
+                <input type="text" id="roadAddress" class="form-control mb-3" th:placeholder="#{roadaddress.placeholder}" readonly>
+                <input type="text" id="detailAddress" class="form-control mb-3" th:placeholder="#{detailaddress.placeholder}">
+                <input type="text" id="extraAddress" class="form-control mb-2" th:placeholder="#{extraaddress.placeholder}" readonly>
                 <span id="guide" style="display:none;"></span>
             </div>
         </div>
@@ -436,11 +436,11 @@
                 </label>
                 <div class="gender-options">
                     <label class="gender-option" onclick="selectGender('M')">
-                        <input type="radio" name="gender" value="M" required>
+                        <input type="radio" name="gender" value="M">
                         <i class="bi bi-gender-male me-2"></i><span th:text="#{gender.male}">남성</span>
                     </label>
                     <label class="gender-option" onclick="selectGender('F')">
-                        <input type="radio" name="gender" value="F" required>
+                        <input type="radio" name="gender" value="F">
                         <i class="bi bi-gender-female me-2"></i><span th:text="#{gender.female}">여성</span>
                     </label>
                 </div>
@@ -460,7 +460,7 @@
 
         <!-- 제출 -->
         <div class="d-grid gap-3">
-            <button type="submit" class="btn btn-primary" id="signupCompleteBtn">
+            <button type="button" class="btn btn-primary" id="signupCompleteBtn">
                 <i class="bi bi-check-circle me-2"></i><span th:text="#{social.signup.complete}">회원가입 완료</span>
             </button>
             <button type="button" class="btn btn-outline-secondary" onclick="logoutAndRedirect()">
@@ -477,7 +477,7 @@
 
 <!-- Daum 주소 API -->
 <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
-<script>
+<script th:inline="javascript">
     // 진행률 업데이트 함수
     function updateProgress() {
       const inputs = document.querySelectorAll('input[required], select[required]');
@@ -550,23 +550,34 @@
         }
       }).open();
     }
-// 성별 선택 함수
-function selectGender(gender) {
-    document.querySelectorAll('.gender-option').forEach(option => {
-        option.classList.remove('selected');
-    });
-    event.target.closest('.gender-option').classList.add('selected');
-    document.querySelector(`input[value="${gender}"]`).checked = true;
-    updateProgress(); // 진행률 업데이트
-}
+    // 성별 선택 함수
+    function selectGender(gender) {
+        document.querySelectorAll('.gender-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        event.target.closest('.gender-option').classList.add('selected');
+        document.querySelector(`input[value="${gender}"]`).checked = true;
+        updateProgress(); // 진행률 업데이트
+    }
 
     function mergePhoneAndAddress() {
+      const selected = document.querySelector('input[name="gender"]:checked');
+      if (!selected) {
+        alert(/*[[#{gender.select}]]*/);
+        return false;
+      }
+
       const phone1 = document.getElementById("phone1").value;
       const phone2 = document.getElementById("phone2").value;
       const phone3 = document.getElementById("phone3").value;
       const phone = `${phone1}-${phone2}-${phone3}`;
 
       const postCode = document.getElementById("postcode").value;
+      if (postCode === "") {
+        alert(/*[[#{social_signup.postcode.required}]]*/ "우편번호를 입력해주세요.");
+        document.getElementById("postcode").focus();
+        return false; // 제출 막기
+      }
       const road = document.getElementById("roadAddress").value;
       const detail = document.getElementById("detailAddress").value;
       const extra = document.getElementById("extraAddress").value;
@@ -583,12 +594,29 @@ function selectGender(gender) {
             .then(() => { window.location.href = '/'; });
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
-        var signupForm = document.querySelector('form[action="/social_signup"]');
-        var signupBtn = document.getElementById('signupCompleteBtn');
-        if(signupForm && signupBtn) {
-            signupForm.addEventListener('submit', function() {
-                signupBtn.disabled = true;
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById("signupForm");
+        const btn = document.getElementById('signupCompleteBtn');
+
+        if (form && btn) {
+            btn.addEventListener('click', function () {
+                // 1. 브라우저 기본 유효성 검사
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                // 2. 커스텀 유효성 검사
+                const merged = mergePhoneAndAddress();
+                if (!merged) {
+                    return; // 실패 → 제출 안함, 버튼 비활성화도 안함
+                }
+
+                // 3. 제출 직전 버튼 비활성화
+                btn.disabled = true;
+
+                // 4. 실제 제출
+                form.submit();
             });
         }
     });

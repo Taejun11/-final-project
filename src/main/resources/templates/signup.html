@@ -396,7 +396,7 @@
         <div class="progress-step" data-step="4">4</div>
     </div>
 
-    <form method="post" action="/signup" onsubmit="return mergePhoneAndAddress()">
+    <form method="post" action="/signup" onsubmit="mergePhoneAndAddress()" id="signupForm">
         <!-- 이름 -->
         <div class="mb-4">
             <label class="form-label required">
@@ -471,11 +471,11 @@
             </label>
             <div class="gender-options">
                 <label class="gender-option" onclick="selectGender('M')">
-                    <input type="radio" name="gender" value="M" required>
+                    <input type="radio" name="gender" value="M">
                     <i class="bi bi-gender-male me-2"></i><span th:text="#{gender.male}">남성</span>
                 </label>
                 <label class="gender-option" onclick="selectGender('F')">
-                    <input type="radio" name="gender" value="F" required>
+                    <input type="radio" name="gender" value="F">
                     <i class="bi bi-gender-female me-2"></i><span th:text="#{gender.female}">여성</span>
                 </label>
             </div>
@@ -486,7 +486,7 @@
         <input type="hidden" name="address" id="fullAddress">
 
         <div class="d-grid">
-            <button type="submit" class="btn btn-primary btn-lg">
+            <button type="button" onclick="submitForm()" class="btn btn-primary btn-lg">
                 <i class="bi bi-person-plus me-2"></i><span th:text="#{signup}">회원가입</span>
             </button>
         </div>
@@ -608,6 +608,12 @@
         return false;
       }
 
+      const selected = document.querySelector('input[name="gender"]:checked');
+      if (!selected) {
+        alert("[[#{gender.select}]]");
+        return false;
+      }
+
       // 전화번호 병합
       const p1 = document.getElementById("phone1").value;
       const p2 = document.getElementById("phone2").value;
@@ -616,12 +622,32 @@
 
       // 주소 병합
       const postCode = document.getElementById("postcode").value;
+      if (postCode === "") {
+        alert("[[#{social_signup.postcode.required}]]");
+        document.getElementById("postcode").focus();
+        return false; // 제출 막기
+      }
       const road = document.getElementById("roadAddress").value;
       const detail = document.getElementById("detailAddress").value;
       const extra = document.getElementById("extraAddress").value;
       document.getElementById("fullAddress").value = `${postCode}/${road}/${detail}/${extra}`.trim();
 
       return true;
+    }
+
+    function submitForm() {
+        const form = document.getElementById("signupForm");
+
+        // 브라우저 기본 유효성 검사 실행
+        if (!form.checkValidity()) {
+            form.reportValidity();  // 사용자에게 어떤 항목이 문제인지 보여줌
+            return;
+        }
+
+        // 커스텀 유효성 검사 (이메일 체크됨, 성별, 주소 등)
+        if (mergePhoneAndAddress()) {
+            form.submit();
+        }
     }
 
     function checkEmail() {

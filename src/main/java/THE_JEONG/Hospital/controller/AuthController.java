@@ -119,6 +119,7 @@ public class AuthController {
 
             userRepository.save(user);
         } else {
+            user.setName(dto.getName());
             user.setPhone(dto.getPhone());
             user.setAddress(dto.getAddress());
             user.setGender(dto.getGender());
