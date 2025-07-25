@@ -10,4 +10,6 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
     List<Schedule> findByDoctor(Doctor doctor);
 
     List<Schedule> findByDoctorIdAndDayOfWeek(Long doctorId, String dayOfWeek);
+
+    void deleteByDoctor(Doctor doctor);
 }

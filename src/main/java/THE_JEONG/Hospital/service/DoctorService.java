@@ -142,6 +142,10 @@ public class DoctorService {
             for (Reservation reservation : reservations) {
                 diagnosisRepository.deleteByReservation(reservation);
             }
+
+            // 0-3. schedule 테이블에서 해당 의사의 일정 삭제 (추가)
+            scheduleRepository.deleteByDoctor(doctor);
+
             reservationRepository.deleteByDoctor(doctor);
             // 1. 휴가일(DisableSchedule) 삭제
             disableScheduleRepository.deleteByDoctor(doctor);
