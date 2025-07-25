@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>층별 병원 안내</title>
@@ -198,6 +198,7 @@
             color: var(--hospital-dark);
             border-radius: 8px;
             transition: background 0.2s, color 0.2s;
+            cursor:  pointer;
         }
         .dropdown-item:hover {
             background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
@@ -243,38 +244,82 @@
         <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(1)" th:text="#{parking.1f}">1층</a>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" onclick="selectDept('내과')" th:text="#{dept.internal}">내과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('산부인과')" th:text="#{dept.obgyn}">산부인과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('소아청소년과')" th:text="#{dept.pediatrics}">소아청소년과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('신경과')" th:text="#{dept.neurology}">신경과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('이비인후과')" th:text="#{dept.ent}">이비인후과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('재활의학과')" th:text="#{dept.rehab}">재활의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('정형외과')" th:text="#{dept.orthopedics}">정형외과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('외과')" th:text="#{dept.surgery}">외과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Internal Medicine\')' : 'selectDept(\'내과\')'"
+                       th:text="#{dept.internal}">내과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Obstetrics and Gynecology\')' : 'selectDept(\'산부인과\')'"
+                       th:text="#{dept.obgyn}">산부인과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Pediatrics\')' : 'selectDept(\'소아청소년과\')'"
+                       th:text="#{dept.pediatrics}">소아청소년과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Neurology\')' : 'selectDept(\'신경과\')'"
+                       th:text="#{dept.neurology}">신경과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Otolaryngology\')' : 'selectDept(\'이비인후과\')'"
+                       th:text="#{dept.ent}">이비인후과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Rehabilitation\')' : 'selectDept(\'재활의학과\')'"
+                       th:text="#{dept.rehab}">재활의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Orthopedics\')' : 'selectDept(\'정형외과\')'"
+                       th:text="#{dept.orthopedics}">정형외과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Surgical\')' : 'selectDept(\'외과\')'"
+                       th:text="#{dept.surgery}">외과</a></li>
             </ul>
         </li>
         <li class="nav-item">
             <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(2)" th:text="#{parking.2f}">2층</a>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" onclick="selectDept('가정의학과')" th:text="#{dept.family}">가정의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('마취통증의학과')" th:text="#{dept.anesthesia}">마취통증의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('비뇨의학과')" th:text="#{dept.urology}">비뇨의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('영상의학과')" th:text="#{dept.radiology}">영상의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('안과')" th:text="#{dept.ophthalmology}">안과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('응급의학과')" th:text="#{dept.emergency}">응급의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('정신건강의학과')" th:text="#{dept.psychiatry}">정신건강의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('피부과')" th:text="#{dept.dermatology}">피부과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Family Medicine\')' : 'selectDept(\'가정의학과\')'"
+                       th:text="#{dept.family}">가정의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Anesthesiology and Pain Medicine\')' : 'selectDept(\'마취통증의학과\')'"
+                       th:text="#{dept.anesthesia}">마취통증의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Urology\')' : 'selectDept(\'비뇨의학과\')'"
+                       th:text="#{dept.urology}">비뇨의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Radiology\')' : 'selectDept(\'영상의학과\')'"
+                       th:text="#{dept.radiology}">영상의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Ophthalmology\')' : 'selectDept(\'안과\')'"
+                       th:text="#{dept.ophthalmology}">안과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Emergency Medicine\')' : 'selectDept(\'응급의학과\')'"
+                       th:text="#{dept.emergency}">응급의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Psychiatry\')' : 'selectDept(\'정신건강의학과\')'"
+                       th:text="#{dept.psychiatry}">정신건강의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Dermatology\')' : 'selectDept(\'피부과\')'"
+                       th:text="#{dept.dermatology}">피부과</a></li>
             </ul>
         </li>
         <li class="nav-item">
             <a class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" role="button" aria-expanded="false" onclick="showFloor(3)" th:text="#{parking.3f}">3층</a>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" onclick="selectDept('병리과')" th:text="#{dept.clinical}">병리과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('진단검사의학과')" th:text="#{dept.laboratory}">진단검사의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('직업환경의학과')" th:text="#{dept.occupational}">직업환경의학과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('치과')" th:text="#{dept.dental}">치과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('한방과')" th:text="#{dept.oriental}">한방과</a></li>
-                <li><a class="dropdown-item" onclick="selectDept('핵의학과')" th:text="#{dept.nuclear}">핵의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Clinical Pathology\')' : 'selectDept(\'병리과\')'"
+                       th:text="#{dept.clinical}">병리과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Department of Diagnostic Laboratory Medicine\')' : 'selectDept(\'진단검사의학과\')'"
+                       th:text="#{dept.laboratory}">진단검사의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Occupational and Environmental Medicine\')' : 'selectDept(\'직업환경의학과\')'"
+                       th:text="#{dept.occupational}">직업환경의학과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Dental\')' : 'selectDept(\'치과\')'"
+                       th:text="#{dept.dental}">치과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Herbal Medicine\')' : 'selectDept(\'한방과\')'"
+                       th:text="#{dept.oriental}">한방과</a></li>
+                <li><a class="dropdown-item"
+                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Nuclear Medicine\')' : 'selectDept(\'핵의학과\')'"
+                       th:text="#{dept.nuclear}">핵의학과</a></li>
             </ul>
         </li>
     </ul>
@@ -306,7 +351,8 @@
             </map>
         </div>
         <div class="map-wrapper" id="floor2MapWrapper">
-            <img th:src="${#locale.language == 'en'} ? @{/images/floor2_en.jpg} : @{/images/floor2.jpg}" usemap="#hospitalMap_1" class="map-image" th:alt="#{floor2.image.alt}">
+            <img th:src="${#locale.language == 'en'} ? @{/images/floor2_en.jpg} : @{/images/floor2.jpg}" usemap="#hospitalMap_2" class="map-image" th:alt="#{floor2.image.alt}">
+            <img id="marker_2" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
             <map name="hospitalMap_2">
                 <area shape="rect" coords="52,170,130,244" th:alt="#{dept.ophthalmology}"
                       th:onclick="${#locale.language == 'en'} ? 'selectDept(\'Ophthalmology\')' : 'selectDept(\'안과\')'" />
@@ -327,7 +373,7 @@
             </map>
         </div>
         <div class="map-wrapper" id="floor3MapWrapper">
-            <img th:src="${#locale.language == 'en'} ? @{/images/floor3_en.jpg} : @{/images/floor3.jpg}" usemap="#hospitalMap_1" class="map-image" th:alt="#{floor3.image.alt}">
+            <img th:src="${#locale.language == 'en'} ? @{/images/floor3_en.jpg} : @{/images/floor3.jpg}" usemap="#hospitalMap_3" class="map-image" th:alt="#{floor3.image.alt}">
             <img id="marker_3" src="/images/marker.png" class="marker" style="display: none;" alt="여기">
             <map name="hospitalMap_3">
                 <area shape="rect" coords="26,186,150,310" th:alt="#{dept.oriental}"
@@ -400,16 +446,23 @@
         });
 
         const heading = document.createElement('h4');
-        heading.textContent = deptName + ' 진료과 의사 목록';
+        const lang = document.documentElement.lang || 'ko';
+        heading.textContent = lang === 'en'
+            ? deptName + ' Doctor List'
+            : deptName + ' 의사 목록';
         container.appendChild(heading);
 
-        fetch('/api/doctors?department=' + encodeURIComponent(deptName))
+        const queryParam = (lang === 'en')
+            ? deptNameMap[deptName] || deptName
+            : deptName;
+
+        fetch('/api/doctors?department=' + encodeURIComponent(queryParam))
             .then(res => res.json())
             .then(data => {
                 if (data.length === 0) {
                     const msg = document.createElement('p');
                     msg.className = 'text-muted';
-                    msg.textContent = '등록된 의사가 없습니다.';
+                    msg.textContent = (lang === 'en') ? 'There is no registered doctor.' : '등록된 의사가 없습니다.';
                     container.appendChild(msg);
                     return;
                 }
@@ -442,7 +495,7 @@
 
                     const description = document.createElement('p');
                     description.className = 'card-text';
-                    description.textContent = doc.description;
+                    description.textContent = (lang === 'en' && doc.descriptionEn) ? doc.descriptionEn : doc.description;
 
                     const dept = document.createElement('p');
                     dept.className = 'text-muted';
@@ -451,7 +504,7 @@
                     const link = document.createElement('a');
                     link.href = `http://localhost/doctors/${doc.id}`;
                     link.className = 'btn btn-sm btn-outline-primary mt-2';
-                    link.textContent = '프로필 보기';
+                    link.textContent = (lang === 'en') ? 'Doctor Profile' : '프로필 보기';
 
                     body.appendChild(name);
                     body.appendChild(description);
@@ -481,6 +534,32 @@
         mainContent.classList.toggle('only-map', isEmpty);
         mapArea.classList.toggle('only', isEmpty);
     }
+
+    const deptNameMap = {
+        'Internal Medicine': '내과',
+        'Surgical': '외과',
+        'Pediatrics': '소아청소년과',
+        'Orthopedics': '정형외과',
+        'Department of Rehabilitation': '재활의학과',
+        'Obstetrics and Gynecology': '산부인과',
+        'Neurology': '신경과',
+        'Otolaryngology': '이비인후과',
+        'Ophthalmology': '안과',
+        'Urology': '비뇨의학과',
+        'Department of Psychiatry': '정신건강의학과',
+        'Family Medicine': '가정의학과',
+        'Emergency Medicine': '응급의학과',
+        'Radiology': '영상의학과',
+        'Dermatology': '피부과',
+        'Department of Anesthesiology and Pain Medicine': '마취통증의학과',
+        'Herbal Medicine': '한방과',
+        'Occupational and Environmental Medicine': '직업환경의학과',
+        'Nuclear Medicine': '핵의학과',
+        'Department of Diagnostic Laboratory Medicine': '진단검사의학과',
+        'Department of Clinical Pathology': '병리과',
+        'Dental': '치과',
+    };
+
 
     // 과 이름과 해당 좌표의 중앙 위치 매핑
     const markerCoordsByFloor = {
@@ -522,25 +601,27 @@
     }
 
     function moveMarker(deptName) {
-        const floor = getCurrentFloor(); // 현재 층을 알아야 어느 marker 쓸지 결정
-        const coords = markerCoordsByFloor[floor]?.[deptName];
+        const floor = getCurrentFloor();
+        const isKorean = document.documentElement.lang === 'ko';
+        const realName = isKorean ? deptName : deptNameMap[deptName]; // ← 매핑
+        const coords = markerCoordsByFloor[floor]?.[realName];
 
         // 마커 ID 지정
         const marker = document.getElementById(`marker_${floor}`);
 
-        // 모든 마커 숨김
+        // 마커 초기화
         [1, 2, 3].forEach(f => {
             const m = document.getElementById(`marker_${f}`);
             if (m) m.style.display = 'none';
         });
 
-        // 현재 층의 마커만 표시
         if (marker && coords) {
             marker.style.left = coords.x + 'px';
             marker.style.top = coords.y + 'px';
             marker.style.display = 'block';
         }
     }
+
 
     window.onload = () => showFloor(1);
 </script>
