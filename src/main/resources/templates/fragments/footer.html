@@ -252,12 +252,12 @@
                 <!-- 진료과 -->
                 <div class="col-lg-2 footer-section">
                     <h6 class="footer-title" th:text="#{footer.section.departments}">진료과</h6>
-                    <a th:href="@{/departments/internal}" class="footer-link" th:text="#{footer.department.internal}">내과</a>
-                    <a th:href="@{/departments/surgery}" class="footer-link" th:text="#{footer.department.surgery}">외과</a>
-                    <a th:href="@{/departments/pediatrics}" class="footer-link" th:text="#{footer.department.pediatrics}">소아청소년과</a>
-                    <a th:href="@{/departments/orthopedics}" class="footer-link" th:text="#{footer.department.orthopedics}">정형외과</a>
-                    <a th:href="@{/departments/neurology}" class="footer-link" th:text="#{footer.department.neurology}">신경과</a>
-                    <a th:href="@{/departments/cardiology}" class="footer-link" th:text="#{footer.department.cardiology}">심장내과</a>
+                    <a th:href="@{/doctors?department=내과}" class="footer-link" th:text="#{footer.department.internal}">내과</a>
+                    <a th:href="@{/doctors?department=외과}" class="footer-link" th:text="#{footer.department.surgery}">외과</a>
+                    <a th:href="@{/doctors?department=소아청소년과}" class="footer-link" th:text="#{footer.department.pediatrics}">소아청소년과</a>
+                    <a th:href="@{/doctors?department=정형외과}" class="footer-link" th:text="#{footer.department.orthopedics}">정형외과</a>
+                    <a th:href="@{/doctors?department=신경과}" class="footer-link" th:text="#{footer.department.neurology}">신경과</a>
+                    <a th:href="@{/doctors?department=심장내과}" class="footer-link" th:text="#{footer.department.cardiology}">심장내과</a>
                 </div>
 
                 <!-- 환자 서비스 -->
@@ -266,9 +266,7 @@
                     <a th:href="@{/reservation}" class="footer-link" th:text="#{footer.service.reservation}">진료 예약</a>
                     <a th:href="@{/guide/visit}" class="footer-link" th:text="#{footer.service.way}">오시는 길</a>
                     <a th:href="@{/guide/parking}" class="footer-link" th:text="#{footer.service.parking}">주차안내</a>
-                    <a th:href="@{/document/issue}" class="footer-link" th:text="#{footer.service.certificate}">증명서 발급</a>
-                    <a th:href="@{/guide/faq}" class="footer-link" th:text="#{footer.service.faq}">자주 묻는 질문</a>
-                    <a th:href="@{/guide/consult}" class="footer-link" th:text="#{footer.service.voice}">고객의 소리</a>
+                    <a th:href="@{/diagnosis/list}" class="footer-link" th:text="#{footer.service.certificate}">증명서 발급</a>
                 </div>
 
                 <!-- 병원 정보 -->
@@ -277,9 +275,8 @@
                     <a th:href="@{/about/greeting}" class="footer-link" th:text="#{footer.info.greeting}">병원장 인사말</a>
                     <a th:href="@{/about/org}" class="footer-link" th:text="#{footer.info.org}">조직도</a>
                     <a th:href="@{/about/history}" class="footer-link" th:text="#{footer.info.history}">연혁</a>
-                    <a th:href="@{/about/mission}" class="footer-link" th:text="#{footer.info.mission}">미션/비전</a>
-                    <a th:href="@{/notice}" class="footer-link" th:text="#{footer.info.notice}">공지사항</a>
-                    <a th:href="@{/news}" class="footer-link" th:text="#{footer.info.news}">뉴스</a>
+                    <a th:href="@{/board/notice}" class="footer-link" th:text="#{footer.info.notice}">공지사항</a>
+                    <a th:href="@{/board/news}" class="footer-link" th:text="#{footer.info.news}">뉴스</a>
                 </div>
 
                 <!-- 고객 지원 -->
@@ -287,20 +284,17 @@
                     <h6 class="footer-title" th:text="#{footer.section.customer.support}">고객 지원</h6>
                     <a th:href="@{/guide/faq}" class="footer-link" th:text="#{footer.support.faq}">FAQ</a>
                     <a th:href="@{/guide/consult}" class="footer-link" th:text="#{footer.support.voice}">고객의 소리</a>
-                    <a th:href="@{/volunteer/apply}" class="footer-link" th:text="#{footer.support.volunteer}">자원봉사</a>
-                    <a th:href="@{/volunteer/social}" class="footer-link" th:text="#{footer.support.social}">사회공헌</a>
-                    <a th:href="@{/recruit}" class="footer-link" th:text="#{footer.support.recruit}">채용정보</a>
-                    <a th:href="@{/press}" class="footer-link" th:text="#{footer.support.press}">언론보도</a>
+                    <a th:href="@{/volunteer/volunteerHome}" class="footer-link" th:text="#{footer.support.volunteer}">자원봉사</a>
+                    <a th:href="@{/board/press}" class="footer-link" th:text="#{footer.support.press}">언론보도</a>
                 </div>
             </div>
 
             <div class="footer-bottom">
                 <p class="mb-2" th:text="#{footer.copyright}">&copy; 2025 더좋은 병원. All rights reserved.</p>
                 <div class="d-flex justify-content-center gap-4 flex-wrap">
-                    <a href="#" class="footer-link d-inline" th:text="#{footer.privacy}">개인정보처리방침</a>
-                    <a href="#" class="footer-link d-inline" th:text="#{footer.terms}">이용약관</a>
-                    <a href="#" class="footer-link d-inline" th:text="#{footer.sitemap}">사이트맵</a>
-                    <a href="#" class="footer-link d-inline" th:text="#{footer.related}">관련사이트</a>
+                    <a href="/policy/privacy-policy" class="footer-link d-inline" th:text="#{footer.privacy}">개인정보처리방침</a>
+                    <a href="/policy/terms-of-service" class="footer-link d-inline" th:text="#{footer.terms}">이용약관</a>
+                    <a href="/policy/related-sites" class="footer-link d-inline" th:text="#{footer.related}">관련사이트</a>
                 </div>
             </div>
         </div>
