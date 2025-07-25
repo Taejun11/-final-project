@@ -40,4 +40,8 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     // ✅ 이름 LIKE 검색 (페이징 지원)
     Page<Doctor> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
+
+//    추가좀할게요
+
 }

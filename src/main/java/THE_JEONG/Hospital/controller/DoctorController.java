@@ -162,7 +162,7 @@ public class DoctorController {
                 return "redirect:/doctors/add?error=invalidDepartment";
             }
             doctorDto.setDepartment(dept.getName()); // 한글명으로 통일해서 저장
-            doctorService.registerDoctor(doctorDto);
+            doctorService.registerDoctorWithDefaultSchedule(doctorDto);
         } catch (Exception e) {
             e.printStackTrace();
             return "error";
@@ -482,4 +482,7 @@ public class DoctorController {
         doctorService.updateDoctorInfo(id, position, description, descriptionEn);
         return Map.of("status", "success");
     }
+
+
+
 }
