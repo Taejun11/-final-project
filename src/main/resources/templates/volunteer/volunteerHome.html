@@ -53,7 +53,6 @@
                                     <span th:case="'ONGOING'" th:text="#{volunteer.status.ONGOING}">진행중</span>
                                     <span th:case="'COMPLETED'" th:text="#{volunteer.status.COMPLETED}">프로그램종료</span>
                                     <span th:text="#{'volunteer.status.' + ${volunteer.status}}">상태</span>
-    <!--                                <span th:case="*" th:text="${volunteer.status}">상태</span>-->
                                 </span>
                             </span>
                         </h5>
@@ -68,15 +67,15 @@
         <nav th:if="${volunteers.totalPages > 0}">
             <ul class="pagination justify-content-center">
                 <li class="page-item" th:classappend="${volunteers.first} ? 'disabled'">
-                    <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${volunteers.number - 1})}"
+                    <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${volunteers.number - 1}, title=${title})}"
                        th:text="#{volunteer.home.prev}">이전</a>
                 </li>
                 <li class="page-item" th:each="i : ${#numbers.sequence(0, volunteers.totalPages - 1)}"
                     th:classappend="${volunteers.number == i} ? 'active'">
-                    <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${i})}" th:text="${i + 1}">1</a>
+                    <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${i}, title=${title})}" th:text="${i + 1}">1</a>
                 </li>
                 <li class="page-item" th:classappend="${volunteers.last} ? 'disabled'">
-                    <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${volunteers.number + 1})}"
+                    <a class="page-link" th:href="@{/volunteer/volunteerHome(page=${volunteers.number + 1}, title=${title})}"
                        th:text="#{volunteer.home.next}">다음</a>
                 </li>
             </ul>
@@ -90,7 +89,6 @@
             </div>
             <button class="btn btn-primary" type="submit" th:text="#{notice.list.searchButton}">검색</button>
         </form>
-
     </div>
 
     <div th:replace="fragments/footer :: footer"></div>

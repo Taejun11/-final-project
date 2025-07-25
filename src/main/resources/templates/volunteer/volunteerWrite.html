@@ -90,27 +90,31 @@
     </div>
 
     <div th:replace="fragments/footer :: footer"></div>
-<!-- 신청기간, 신청인원 유효성 검사 스크립트 -->
-<script>
-    document.getElementById('submitBtn').addEventListener('click', function (e) {
-        const start = document.getElementById('applyStartTime').value;
-        const end = document.getElementById('applyEndTime').value;
+    <!-- 신청기간, 신청인원 유효성 검사 스크립트 -->
+    <script th:inline="javascript">
+        // 다국어 처리 메시지
+        let msgVolunteerUpdateDate = [[#{volunteer.update.msg.date}]];
+        let msgVolunteerUpdateMax1 = [[#{volunteer.update.msg.max1}]];
 
-        if (start && end && new Date(end) < new Date(start)) {
-            alert("신청 마감일은 신청 시작일보다 늦어야 합니다.");
-            e.preventDefault(); // 폼 제출 막기
-        }
+        document.getElementById('submitBtn').addEventListener('click', function (e) {
+            const start = document.getElementById('applyStartTime').value;
+            const end = document.getElementById('applyEndTime').value;
 
-        const maxApplyCountInput = document.getElementById('maxApplyCount');
-        const maxApplyCount = parseInt(maxApplyCountInput.value, 10);
+            if (start && end && new Date(end) < new Date(start)) {
+                alert(msgVolunteerUpdateDate);
+                e.preventDefault(); // 폼 제출 막기
+            }
 
-        if (isNaN(maxApplyCount) || maxApplyCount < 1) {
-            alert("최대 신청 인원은 1명 이상이어야 합니다.");
-            maxApplyCountInput.focus();
-            e.preventDefault(); // 폼 제출 막기
-            return;
-        }
-    });
-</script>
+            const maxApplyCountInput = document.getElementById('maxApplyCount');
+            const maxApplyCount = parseInt(maxApplyCountInput.value, 10);
+
+            if (isNaN(maxApplyCount) || maxApplyCount < 1) {
+                alert(msgVolunteerUpdateMax1);
+                maxApplyCountInput.focus();
+                e.preventDefault(); // 폼 제출 막기
+                return;
+            }
+        });
+    </script>
 </body>
 </html>
