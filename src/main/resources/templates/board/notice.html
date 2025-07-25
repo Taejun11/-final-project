@@ -74,7 +74,7 @@
       color: var(--hospital-primary);
       text-decoration: underline;
     }
-    .btn, .burgundy-btn, .btn-primary {
+    .burgundy-btn, .btn-primary {
       background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-accent));
       border: none;
       color: #fff;
@@ -84,7 +84,7 @@
       transition: background 0.2s, box-shadow 0.2s;
       box-shadow: 0 2px 8px var(--hospital-shadow);
     }
-    .btn:hover, .burgundy-btn:hover, .btn-primary:hover {
+    .burgundy-btn:hover, .btn-primary:hover {
       background: linear-gradient(135deg, var(--hospital-accent), var(--hospital-primary));
       color: #fff;
       box-shadow: 0 4px 16px var(--hospital-shadow-lg);
@@ -198,6 +198,7 @@
       <th th:text="#{notice.list.postCategory}">분류</th>
       <th th:text="#{notice.list.postTitle}">제목</th>
       <th th:text="#{notice.list.postCreatedDate}">등록일</th>
+      <th th:text="#{press.trash.restorationordelete}">삭제/복구</th>
     </tr>
     </thead>
     <tbody>
@@ -206,42 +207,44 @@
       <td>
         <span class="category-badge"
               th:attr="data-category=${notice.category}">
-
           <span th:if="${notice.category == '일반공지'}"
                 th:text="#{notice.list.selectCategory.generalNotice}">일반공지</span>
-
           <span th:if="${notice.category == '이벤트'}"
                 th:text="#{notice.list.selectCategory.event}">이벤트</span>
-
           <span th:if="${notice.category == '사이트안내'}"
                 th:text="#{notice.list.selectCategory.siteGuide}">사이트 안내</span>
-
           <span th:if="${notice.category == '의료상식'}"
                 th:text="#{notice.list.selectCategory.medicalTips}">의료상식</span>
-
           <span th:if="${notice.category == '이달의 우수사원'}"
                 th:text="#{notice.list.selectCategory.mvp}">이달의 우수사원</span>
-
-          <!-- fallback -->
           <span th:unless="${notice.category == '일반공지' or
                             notice.category == '이벤트' or
                             notice.category == '사이트안내' or
                             notice.category == '의료상식' or
                             notice.category == '이달의 우수사원'}"
                 th:text="${notice.category}">기타</span>
-
         </span>
       </td>
-
       <td>
         <a th:href="@{'/board/notice_view/' + ${notice.id}}">
           <span th:if="${notice.deleted}" style="color:#dc2626;"><del th:text="${notice.title}"></del></span>
           <span th:unless="${notice.deleted}"
                 th:text="${#locale.language == 'en'} ? ${notice.titleEn} : ${notice.title}"></span>
-
         </a>
       </td>
       <td th:text="${#temporals.format(notice.createdDate, 'yyyy-MM-dd')}">2025-07-10</td>
+      <td>
+        <!-- 삭제 버튼: 삭제되지 않은 공지 + 관리자만 -->
+        <form th:if="!${notice.deleted}" th:action="@{'/board/notice/delete/' + ${notice.id}}" method="post" style="display:inline;" sec:authorize="hasRole('A')">
+          <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <button type="submit" class="btn btn-danger btn-sm" th:text="#{news.delete}">삭제</button>
+        </form>
+        <!-- 복구 버튼: 삭제된 공지에만 -->
+        <form th:if="${notice.deleted}" th:action="@{/board/notice/restore/{id}(id=${notice.id})}" method="post" style="display:inline;">
+          <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <button class="btn btn-secondary btn-sm" th:text="#{notice.trash.restoration}" onclick="return confirm('복구하시겠습니까?')">복구</button>
+        </form>
+      </td>
     </tr>
     </tbody>
   </table>
