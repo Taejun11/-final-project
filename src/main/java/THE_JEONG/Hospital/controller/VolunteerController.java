@@ -155,7 +155,8 @@ public class VolunteerController {
     public String deleteVolunteer(@PathVariable Long id) {
         Volunteer volunteer = volunteerService.findById(id);
         if (volunteer != null) {
-            volunteerService.deleteById(id);
+//            volunteerService.deleteById(id);
+            volunteerService.updateProgram(id);
         }
         return "redirect:/volunteer/volunteerHome";
     }
