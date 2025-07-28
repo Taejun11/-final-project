@@ -239,10 +239,24 @@
     <button type="button" class="btn btn-secondary mb-3" id="add-fileEn-input">영문 파일 추가</button>
 
     <div class="text-end">
-        <button type="submit" class="btn burgundy-btn" th:text="#{news.edit}">수정</button>
+        <button type="submit" class="btn burgundy-btn" id="submitBtn" th:text="#{news.edit}">수정</button>
         <a th:href="@{/board/notice}" class="btn btn-secondary" th:text="#{news.back}">취소</a>
     </div>
 </form>
+
+<script th:inline="javascript">
+    const currentLang = /*[[${#locale.language}]]*/ 'ko';
+</script>
+
+<script th:inline="javascript">
+    const i18n = {
+        contentRequired: [[#{validation.content.required}]],
+    translationFail: [[#{translation.fail}]],
+    translationInProgress: [[#{translation.inprogress}]],
+    imageUploadFail: [[#{upload.image.error}]],
+    missingLocation: [[#{upload.image.missingLocation}]]
+    };
+</script>
 
 <script>
     document.getElementById('add-file-input').addEventListener('click', function() {
@@ -357,7 +371,7 @@
                             success(data.location);
                         })
                         .catch(error => {
-                            alert('에디터 이미지 업로드 실패: ' + error.message);
+                            alert(i18n.imageUploadFail + ': ' + error.message);
                             failure(error.message);
                         });
                 },
@@ -370,7 +384,7 @@
                     document.querySelector('form').addEventListener('submit', function (e) {
                         const content = tinymce.get('content').getContent({ format: 'text' }).trim();
                         if (!content) {
-                            alert("내용을 입력해주세요.");
+                            alert(i18n.contentRequired);
                             e.preventDefault();
                             tinymce.get('content').focus();
                         }
@@ -388,7 +402,7 @@
                 if (contentEn && contentEnPreview) contentEn.value = contentEnPreview.value;
                 if (submitBtn) {
                     submitBtn.disabled = true;
-                    submitBtn.innerText = submitBtn.getAttribute('data-submitting-text') || '등록 중...';
+                    submitBtn.innerText = (currentLang === 'en') ? 'Submitting...' : '수정 중...';
                 }
             });
         }
@@ -408,10 +422,10 @@
                     contentText = contentTextarea ? contentTextarea.value.trim() : '';
                 }
                 if (!contentText || contentText.length < 2) {
-                    alert('내용을 입력해주세요.');
+                    alert(i18n.contentRequired);
                     return;
                 }
-                modalContentEn.value = '번역 중...';
+                modalContentEn.value = i18n.translationInProgress;
                 modal.show();
                 fetch('/api/translate', {
                     method: 'POST',
@@ -423,7 +437,7 @@
                         modalContentEn.value = data.en || '';
                     })
                     .catch(() => {
-                        modalContentEn.value = '번역 실패';
+                        modalContentEn.value = i18n.translationFail;
                     });
             });
             // 확인 버튼 클릭 시 숨김 필드와 미리보기 textarea에 저장
@@ -435,6 +449,44 @@
             });
         }
     });
+
+    var writeForm = document.getElementById("writeForm");
+    var submitBtn = document.getElementById("submitBtn");
+
+    if (writeForm && submitBtn) {
+        submitBtn.addEventListener("click", function () {
+            // 예: 유효성 검사 함수. 실패 시 제출 중단
+            if (typeof mergePhoneAndAddress === 'function' && !mergePhoneAndAddress()) {
+                submitBtn.disabled = false;
+                return;
+            }
+
+            // 제목/내용 영문 필드에 미리보기 복사
+            var titleEn = document.getElementById("titleEn");
+            var titleEnPreview = document.getElementById("titleEnPreview");
+            var contentEn = document.getElementById("contentEn");
+            var contentEnPreview = document.getElementById("contentEnPreview");
+
+            if (titleEn && titleEnPreview) titleEn.value = titleEnPreview.value;
+            if (contentEn && contentEnPreview) contentEn.value = contentEnPreview.value;
+
+            // 내용 입력 확인 (tinymce 사용)
+            var contentText = tinymce.get('content').getContent({ format: 'text' }).trim();
+            if (!contentText) {
+                alert(i18n.contentRequired);
+                tinymce.get('content').focus();
+                return;
+            }
+
+            // 버튼 상태 처리
+            submitBtn.disabled = true;
+            submitBtn.innerText = (currentLang === 'en') ? 'Submitting...' : '수정 중...';
+
+            // 폼 제출
+            writeForm.submit();
+        });
+    }
+
 </script>
 <div th:replace="fragments/footer :: footer"></div>
 </body>
