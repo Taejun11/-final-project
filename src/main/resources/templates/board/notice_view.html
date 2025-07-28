@@ -371,7 +371,7 @@
     <div class="border p-3 notice-download mt-4"
          th:if="${#locale.language != 'en' and notice.filename != null and notice.storedFilename != null and !notice.filename.isEmpty()}">
       <div>
-        <h5 th:text="#{{notice.view.fileDownload}}">첨부 파일</h5>
+        <h5 th:text="#{notice.view.fileDownload}">첨부 파일</h5>
         <ul class="list-unstyled">
           <li th:each="fileName, iterStat : ${#strings.arraySplit(notice.filename, ',')}">
             <span th:with="storedFileName=${#strings.arraySplit(notice.storedFilename, ',')[iterStat.index]}">
