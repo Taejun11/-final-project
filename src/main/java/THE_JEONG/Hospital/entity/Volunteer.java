@@ -41,6 +41,4 @@ public class Volunteer {
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private List<User> applicants; //신청한 유저들
-    
-    private Boolean deleteYN; //프로그램 삭제 유무
 }
