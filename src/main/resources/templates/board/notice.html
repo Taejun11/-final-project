@@ -198,7 +198,7 @@
       <th th:text="#{notice.list.postCategory}">분류</th>
       <th th:text="#{notice.list.postTitle}">제목</th>
       <th th:text="#{notice.list.postCreatedDate}">등록일</th>
-      <th th:text="#{press.trash.restorationordelete}">삭제/복구</th>
+      <th th:text="#{press.trash.restorationordelete}" sec:authorize="hasRole('A')">삭제/복구</th>
     </tr>
     </thead>
     <tbody>
