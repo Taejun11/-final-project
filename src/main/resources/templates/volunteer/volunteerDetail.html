@@ -106,5 +106,19 @@
     </div>
 
     <div th:replace="fragments/footer :: footer"></div>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var deleteConfirmMessage = [[#{volunteer.detail.alert.delete}]]; // 삭제 알림 다국어처리 메시지
+        const applyCount = [[${volunteer.applyCount}]];
+        const updateForm = document.getElementById('updateForm');
+
+        updateForm.addEventListener('submit', function (e) {
+            if (applyCount > 0) {
+                e.preventDefault();
+                alert([[#{volunteer.detail.alert.noEdit}]]);
+            }
+        });
+        /*]]>*/
+    </script>
 </body>
 </html>
