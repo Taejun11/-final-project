@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -37,12 +38,22 @@ public class VolunteerService {
     }
 //    봉사활동 프로그램 전체를 페이지 형식으로 받아오기
     public Page<Volunteer> findAll(Pageable pageable) {
-        return volunteerRepository.findAll(pageable);
+//        return volunteerRepository.findAll(pageable);
+        return volunteerRepository.findByDeleteYNTrue(pageable);
     }
 
-//    봉사활동 프로그램 한 개 삭제하기
+//    봉사활동 프로그램 한 개 완전 삭제하기
     public void deleteById(Long id) {
-        volunteerRepository.deleteById(id);
+//        volunteerRepository.deleteById(id);
+    }
+//    봉사활동 프로그램 한 개 숨기기
+    @Transactional
+    public void softDeleteById(Long id) {
+        Volunteer volunteer = volunteerRepository.findById(id).orElse(null);
+        if (volunteer != null){
+            volunteer.setDeleteYN(false);
+            volunteerRepository.save(volunteer);
+        }
     }
     
 //    봉사활동 신청하기
@@ -138,6 +149,9 @@ private String saveFile(MultipartFile file) {
     }
     //    제목으로 봉사활동 검색하는 부분
     public Page<Volunteer> findByTitle(Pageable pageable, String title) {
-        return volunteerRepository.findByTitleContaining(pageable, title);
+//        return volunteerRepository.findByTitleContaining(pageable, title);
+        return volunteerRepository.findByTitleContainingAndDeleteYNTrue(pageable, title);
     }
+
+    
 }
