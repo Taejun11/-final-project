@@ -18,8 +18,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import static THE_JEONG.Hospital.constant.VolunteerStatus.CLOSED;
-import static THE_JEONG.Hospital.constant.VolunteerStatus.RECRUITING;
+import static THE_JEONG.Hospital.constant.VolunteerStatus.*;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +42,14 @@ public class VolunteerService {
 //    봉사활동 프로그램 한 개 삭제하기
     public void deleteById(Long id) {
         volunteerRepository.deleteById(id);
+    }
+//    봉사활동 프로그램 삭제 부분(프로그램 종료)
+    public void updateProgram(Long id) {
+        Volunteer volunteer = volunteerRepository.findById(id).orElse(null);
+        if (volunteer != null){
+            volunteer.setStatus(COMPLETED);
+            volunteerRepository.save(volunteer);
+        }
     }
     
 //    봉사활동 신청하기
@@ -88,36 +95,36 @@ public class VolunteerService {
         volunteerRepository.save(volunteer);
     }
 //    봉사활동 수정 중 파일 관련
-private String saveFile(MultipartFile file) {
-    if (file == null || file.isEmpty()) {
-        return null;
-    }
-
-    try {
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null) {
-            throw new IOException("파일 이름이 존재하지 않습니다.");
+    private String saveFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            return null;
         }
 
-        String uploadDir = "C:/upload/volunteer/";
-        File directory = new File(uploadDir);
-        if (!directory.exists()) {
-            directory.mkdirs();
+        try {
+            String originalFilename = file.getOriginalFilename();
+            if (originalFilename == null) {
+                throw new IOException("파일 이름이 존재하지 않습니다.");
+            }
+
+            String uploadDir = "C:/upload/volunteer/";
+            File directory = new File(uploadDir);
+            if (!directory.exists()) {
+                directory.mkdirs();
+            }
+
+            // 원본 파일명 그대로 사용
+            Path savePath = Paths.get(uploadDir, originalFilename);
+
+            file.transferTo(savePath.toFile());
+
+            // 원본 파일 이름을 반환 (DB에는 원본 이름 저장)
+            return originalFilename;
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
         }
-
-        // 원본 파일명 그대로 사용
-        Path savePath = Paths.get(uploadDir, originalFilename);
-
-        file.transferTo(savePath.toFile());
-
-        // 원본 파일 이름을 반환 (DB에는 원본 이름 저장)
-        return originalFilename;
-
-    } catch (IOException e) {
-        e.printStackTrace();
-        return null;
     }
-}
 //    봉사활동 수정에 필요한 엔티티 -> DTO 변환 부분
     public VolunteerDto convertToDto(Volunteer volunteer) {
         return VolunteerDto.builder()
