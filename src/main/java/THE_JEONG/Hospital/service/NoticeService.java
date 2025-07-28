@@ -81,6 +81,11 @@ public class NoticeService {
         notice.setFilename(String.join(",", originalFilenames));
         notice.setStoredFilename(String.join(",", storedFilenames));
         notice.setFilePath(String.join(",", filePaths));
+
+        if (!filePathsEn.isEmpty()) {
+            notice.setFilePathEn(String.join(",", filePathsEn));
+        }
+
         noticeRepository.save(notice);
     }
 
@@ -280,6 +285,11 @@ public class NoticeService {
         notice.setFilenameEn(String.join(",", originalFilenamesEn));
         notice.setStoredFilenameEn(String.join(",", storedFilenamesEn));
         notice.setFilePathEn(String.join(",", filePathsEn));
+
+        if (!filePathsEn.isEmpty()) {
+            notice.setFilePathEn(String.join(",", filePathsEn));
+        }
+
 
         noticeRepository.save(notice);
     }

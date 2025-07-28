@@ -171,7 +171,7 @@
 
     <!-- 번역하기 버튼 -->
     <div class="mb-3 text-end">
-        <button type="button" class="btn btn-info" id="translateContentBtn">번역하기</button>
+        <button type="button" class="btn btn-info" id="translateContentBtn" th:text="#{notice.translation}">번역하기</button>
     </div>
 
     <!-- 숨김 필드: 실제 제출용 영문 내용 -->
@@ -244,8 +244,6 @@
     </div>
 </form>
 
-
-<div th:replace="fragments/footer :: footer"></div>
 <script>
     document.getElementById('add-file-input').addEventListener('click', function() {
         const fileInputsDiv = document.getElementById('file-inputs');
@@ -438,5 +436,6 @@
         }
     });
 </script>
+<div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>
