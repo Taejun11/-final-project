@@ -34,6 +34,7 @@ public class VolunteerDto {
     private List<User> applicants; //신청한 유저들
     private String filename; //파일 이름
     private MultipartFile file; //실제 파일
+    private Boolean deleteYN; //프로그램 삭제 유무
 
     public VolunteerDto(Volunteer volunteer){
         this.title = volunteer.getTitle();
@@ -46,6 +47,7 @@ public class VolunteerDto {
         this.applicants = volunteer.getApplicants();
         this.filename = volunteer.getFilename();
         this.title = volunteer.getTitle();
+        this.deleteYN = volunteer.getDeleteYN(); //추가된 부분
     }
 
     public Volunteer createVolunteer(){
@@ -60,6 +62,7 @@ public class VolunteerDto {
                 .maxApplyCount(this.maxApplyCount)
                 .applicants(this.applicants != null ? this.applicants : new ArrayList<>())
                 .filename(this.filename)
+                .deleteYN(true) //추가된 부분
                 .build();
     }
 }

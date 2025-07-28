@@ -90,13 +90,13 @@
         <!-- 프로그램 삭제버튼-->
         <div class="mt-3" sec:authorize="hasRole('A')">
             <form th:action="@{/volunteer/delete/{id}(id=${volunteer.volunteerId})}" method="post"
-                  onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                  onsubmit="return confirm(deleteConfirmMessage);">
                 <button type="submit" class="btn btn-danger" th:text="#{volunteer.detail.delete}">삭제하기</button>
             </form>
         </div>
     <!--    프로그램 수정버튼-->
         <div class="mt-3" sec:authorize="hasRole('A')">
-            <form th:action="@{/volunteer/volunteerUpdate/{id}(id=${volunteer.volunteerId})}" method="get">
+            <form id="updateForm" th:action="@{/volunteer/volunteerUpdate/{id}(id=${volunteer.volunteerId})}" method="get">
                 <button type="submit" class="btn btn-warning" th:text="#{volunteer.detail.update}">수정하기</button>
             </form>
         </div>
@@ -106,5 +106,20 @@
     </div>
 
     <div th:replace="fragments/footer :: footer"></div>
+    <!-- 신청인원이 있을 경우 수정 방지 스크립트 -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var deleteConfirmMessage = [[#{volunteer.detail.alert.delete}]]; // 삭제 알림 다국어처리 메시지
+        const applyCount = [[${volunteer.applyCount}]];
+        const updateForm = document.getElementById('updateForm');
+
+        updateForm.addEventListener('submit', function (e) {
+            if (applyCount > 0) {
+                e.preventDefault();
+                alert([[#{volunteer.detail.alert.noEdit}]]);
+            }
+        });
+        /*]]>*/
+    </script>
 </body>
 </html>

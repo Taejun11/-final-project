@@ -148,14 +148,24 @@ public class VolunteerController {
 
         return "redirect:/volunteer/volunteerDetail/{id}";
     }
-
-    //    봉사활동 삭제
-    @Secured("ROLE_ADMIN")
+    //    봉사활동 삭제(완전 삭제)
+    /*@Secured("ROLE_ADMIN")
     @PostMapping("/volunteer/delete/{id}")
     public String deleteVolunteer(@PathVariable Long id) {
         Volunteer volunteer = volunteerService.findById(id);
         if (volunteer != null) {
             volunteerService.deleteById(id);
+        }
+        return "redirect:/volunteer/volunteerHome";
+    }*/
+
+    //    봉사활동 삭제(숨기기)
+    @Secured("ROLE_ADMIN")
+    @PostMapping("/volunteer/delete/{id}")
+    public String deleteVolunteer(@PathVariable Long id) {
+        Volunteer volunteer = volunteerService.findById(id);
+        if (volunteer != null) {
+            volunteerService.softDeleteById(id);
         }
         return "redirect:/volunteer/volunteerHome";
     }
