@@ -199,7 +199,7 @@
 
     <!-- 번역하기 버튼 -->
     <div class="mb-3 text-end">
-        <button type="button" class="btn btn-info" id="translateContentBtn">번역하기</button>
+        <button type="button" class="btn btn-info" id="translateContentBtn" th:text="#{notice.translation}">번역하기</button>
     </div>
 
     <!-- 숨김 필드: 실제 제출용 영문 내용 -->
@@ -241,10 +241,10 @@
 
     <!-- 영문 첨부파일 업로드 -->
     <div class="mb-3" id="fileEn-inputs">
-        <label class="form-label">영문 첨부파일</label>
+        <label class="form-label" th:text="#{notice.enfileDownload}">영문 첨부파일</label>
         <input type="file" name="filesEn" class="form-control mb-2">
     </div>
-    <button type="button" class="btn btn-secondary mb-3" id="add-fileEn-input">영문 파일 추가</button>
+    <button type="button" class="btn btn-secondary mb-3" id="add-fileEn-input" th:text="#{notice.addenfile}">영문 파일 추가</button>
 
     <div class="text-end">
         <button type="submit" class="btn burgundy-btn" id="submitBtn" th:text="#{news.contents.registration}">등록</button>
