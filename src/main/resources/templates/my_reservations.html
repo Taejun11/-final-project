@@ -268,7 +268,14 @@
     var noHistoryText = /*[[#{reservation.no.history}]]*/ '';
     var cancelText = /*[[#{cancel.reservation}]]*/ '';
     var cancelledReservationText = /*[[#{cancelled.reservation}]]*/ '';
+
+    // ✅ 추가 메시지
+    var cancelConfirmText = /*[[#{reservation.cancel.confirm}]]*/ '';
+    var cancelSuccessText = /*[[#{reservation.cancel.success}]]*/ '';
+    var cancelFailText = /*[[#{reservation.cancel.fail}]]*/ '';
+    var cancelErrorText = /*[[#{reservation.cancel.error}]]*/ '';
 </script>
+
 <input type="hidden" id="sessionUserRole" th:value="${currentUser?.role}"/>
 <div th:replace="fragments/header :: header"></div>
 
@@ -418,31 +425,32 @@
         `;
       });
     }
-
-    function cancelReservation(reservationId) {
-      if (confirm("예약을 취소하시겠습니까?")) {
-        fetch(`/reservation/cancel`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-          },
-          body: `reservationId=${reservationId}`,
-          credentials: 'include'
-        })
-        .then(res => res.json())
-        .then(result => {
-          if (result.status === "success") {
-            alert("예약이 취소되었습니다.");
-            loadMyReservations();
-          } else {
-            alert("취소 실패: " + (result.message || ""));
-          }
-        })
-        .catch(error => {
-          alert("취소 중 오류가 발생했습니다.");
-        });
+function cancelReservation(reservationId) {
+  if (confirm(cancelConfirmText)) {
+    fetch(`/reservation/cancel`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: `reservationId=${reservationId}`,
+      credentials: 'include'
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.status === "success") {
+        alert(cancelSuccessText);
+        loadMyReservations();
+      } else {
+        const msg = cancelFailText.replace("{0}", result.message || '');
+        alert(msg);
       }
-    }
+    })
+    .catch(error => {
+      alert(cancelErrorText);
+    });
+  }
+}
+
 
     window.onload = loadMyReservations;
 </script>
