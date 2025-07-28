@@ -332,22 +332,28 @@ public class ChatController {
 
     private ResponseEntity<?> buildAllDoctorsCarouselReply(Locale locale) {
         List<Map<String, Object>> cards = new ArrayList<>();
+
+        String labelSchedule = messageSource.getMessage("chatbot.button.schedule", null, locale); // ex. 진료표 / Schedule
+        String labelReservation = messageSource.getMessage("chatbot.button.reserve", null, locale); // ex. 예약하기 / Book
+
         for (Doctor doctor : doctorService.findAll()) {
             String img = doctor.getProfileImage() != null ? doctor.getProfileImage() : "https://via.placeholder.com/80";
-            String deptName = getDepartmentNameByLocale(doctor.getDepartment(), locale); // ✅ 다국어 지원
+            String deptName = getDepartmentNameByLocale(doctor.getDepartment(), locale);
 
             cards.add(Map.of(
-                    "title", doctor.getName(), // ✅ 이름은 그대로
-                    "dept", deptName,          // ✅ 진료과 추가
+                    "title", doctor.getName(),
+                    "dept", deptName,
                     "thumbnail", Map.of("imageUrl", img),
                     "buttons", List.of(
-                            Map.of("action", "message", "label", "⏰ 진료표", "messageText", doctor.getName() + " 진료표"),
-                            Map.of("action", "message", "label", "📅 예약하기", "messageText", doctor.getName())
+                            Map.of("action", "message", "label", "⏰ " + labelSchedule, "messageText", doctor.getName() + " " + labelSchedule),
+                            Map.of("action", "message", "label", "📅 " + labelReservation, "messageText", doctor.getName() + " " + labelReservation)
                     )
             ));
         }
+
         return carousel(cards);
     }
+
 
     private ResponseEntity<?> carousel(List<Map<String, Object>> items) {
         return ResponseEntity.ok(Map.of(
