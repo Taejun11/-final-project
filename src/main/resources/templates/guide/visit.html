@@ -30,12 +30,12 @@
             padding: 5rem 0;
         }
 
-        h4.section-title {
-            font-size: 28px;
-            color: #c62828;
-            margin-bottom: 24px;
-            border-left: 5px solid #c62828;
-            padding-left: 12px;
+        .container h1 {
+            color: var(--hospital-primary);
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
         }
 
         #map {
@@ -220,8 +220,7 @@
 <body>
 <div th:replace="fragments/header :: header"></div>
 <div class="container">
-    <h3 th:text="#{location.title}">찾아오시는 길</h3>
-    <h4 class="section-title" th:text="#{location.subtitle}">더조은병원 위치안내</h4>
+    <h1 class="text-center fw-bold" th:text="#{location.title}">찾아오시는 길</h1>
     <div id="map"></div>
 
     <div class="info-box">
@@ -234,7 +233,7 @@
         </div>
 
         <div class="info-links">
-            <a href="#" th:text="#{location.link.departments}">진료과안내</a>
+            <a href="/doctors/Search" th:text="#{location.link.departments}">진료과안내</a>
             <a href="/guide/parking" th:text="#{location.link.parking}">주차안내</a>
             <a href="https://kko.kakao.com/XObQZGQmfh" target="_blank"
                th:text="#{location.link.kakao}">카카오맵 길찾기 (새창열기)</a>
