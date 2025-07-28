@@ -211,13 +211,33 @@
                             <a class="nav-link fw-semibold text-dark dropdown-toggle" href="#" id="resvDropdown"
                                role="button" data-bs-toggle="dropdown" aria-expanded="false"
                                th:text="#{header.menu.reservation}">예약/발급</a>
+
                             <ul class="dropdown-menu" aria-labelledby="resvDropdown">
-                                <li><a class="dropdown-item" th:href="@{/reservation}" th:text="#{header.menu.reservation.first}">첫 방문</a></li>
-                                <li><a class="dropdown-item" th:href="@{/reservation/my}" th:text="#{header.menu.reservation.my}">나의 예약</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" th:href="@{/diagnosis/list}" th:text="#{header.menu.certificate.issue}">진단서 발급</a></li>
+
+                                <!-- ✅ 관리자(A)가 아닐 때만 예약 메뉴 표시 (로그인 안 한 경우도 포함) -->
+                                <li th:if="${currentUser == null or !currentUser.role.toString().equals('A')}">
+                                    <a class="dropdown-item" th:href="@{/reservation}"
+                                       th:text="#{header.menu.reservation.first}">첫 방문</a>
+                                </li>
+
+                                <li th:if="${currentUser == null or !currentUser.role.toString().equals('A')}">
+                                    <a class="dropdown-item" th:href="@{/reservation/my}"
+                                       th:text="#{header.menu.reservation.my}">나의 예약</a>
+                                </li>
+
+                                <li th:if="${currentUser == null or !currentUser.role.toString().equals('A')}">
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/diagnosis/list}"
+                                       th:text="#{header.menu.certificate.issue}">진단서 발급</a>
+                                </li>
+
                             </ul>
                         </li>
+
+
 
                         <!-- 이용안내 -->
                         <li class="nav-item dropdown">
