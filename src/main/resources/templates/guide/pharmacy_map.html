@@ -34,13 +34,13 @@
       margin: 120px auto;
     }
 
-    h2 {
-      text-align: center;
-      color: var(--hospital-dark);
-      margin-bottom: 20px;
-      font-weight: 700;
-      letter-spacing: -1px;
-    }
+    h1.text-center.fw-bold {
+            color: var(--hospital-primary);
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
+        }
 
     #map {
       width: 100%;
@@ -111,9 +111,6 @@
       #map {
         height: 350px;
       }
-      h2 {
-        font-size: 1.2rem;
-      }
     }
   </style>
   <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=a75b3ebaf9ca88626fb36010800557aa"></script>
@@ -123,7 +120,7 @@
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container">
-  <h2 class="mt-4" th:text="#{pharmacy.title}">전국 약국 지도</h2>
+  <h1 class="text-center fw-bold" th:text="#{pharmacy.title}">전국 약국 지도</h1>
   <div id="map"></div>
 </div>
 
