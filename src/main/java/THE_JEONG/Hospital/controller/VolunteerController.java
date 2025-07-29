@@ -41,7 +41,7 @@ public class VolunteerController {
     public String volunteerHome(@RequestParam(defaultValue = "0") int page,
                                 @RequestParam(required = false) String title, Model model) {
 //        페이지 기능
-        Pageable pageable = PageRequest.of(page, 8, Sort.by(Sort.Direction.DESC, "volunteerId"));
+        Pageable pageable = PageRequest.of(page, 9, Sort.by(Sort.Direction.DESC, "volunteerId"));
         Page<Volunteer> volunteers;
 
         if (title != null){
@@ -51,7 +51,6 @@ public class VolunteerController {
 //            검색어가 없을 경우
             volunteers = volunteerService.findAll(pageable);
         }
-
 
         model.addAttribute("volunteers", volunteers);
         model.addAttribute("title", title);
