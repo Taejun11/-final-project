@@ -153,14 +153,19 @@
     </ul>
 
     <!-- ✅ 예약 링크: Locale 따라 dept도 영문/한글 선택 -->
-    <a th:href="@{/reservation(
+    <a th:if="${currentUser == null or currentUser.email != doctor.email}"
+       th:href="@{/reservation(
         dept=${#locale.language == 'en' ? doctor.department.nameEn : doctor.department.name},
         doctorId=${doctor.id},
         doctorName=${doctor.name},
         doctorImage=${doctor.profileImage != null ? doctor.profileImage : '/images/default-doctor.jpg'}
-    )}" class="btn btn-primary">
-      <i class="fas fa-calendar-check me-1"></i><span th:text="#{doctors.view.reserve}">예약하기</span>
+   )}"
+       class="btn btn-primary">
+      <i class="fas fa-calendar-check me-1"></i>
+      <span th:text="#{doctors.view.reserve}">예약하기</span>
     </a>
+
+
 
     <a href="/doctors" class="btn btn-outline-primary"><i class="fas fa-arrow-left me-1"></i><span th:text="#{doctors.view.back}">목록으로 돌아가기</span></a>
   </div>

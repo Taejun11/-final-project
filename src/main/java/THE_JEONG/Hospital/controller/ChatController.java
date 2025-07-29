@@ -264,8 +264,32 @@ public class ChatController {
         // ✅ 버튼 문구만 다국어 처리
         String reserveText = messageSource.getMessage("chat.schedule.reserve", new Object[]{doctor.getName()}, locale);
 
+        // 본인 예약 버튼 차단 로직 추가
+        String currentUserEmail = null;
+        try {
+            org.springframework.security.core.Authentication authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
+                Object principal = authentication.getPrincipal();
+                if (principal instanceof org.springframework.security.core.userdetails.UserDetails userDetails) {
+                    currentUserEmail = userDetails.getUsername();
+                } else if (principal instanceof String str) {
+                    currentUserEmail = str;
+                }
+            }
+        } catch (Exception e) {
+            // ignore
+        }
+        // 예약 버튼 노출 조건 분기
+        boolean showReserveButton = currentUserEmail == null || !currentUserEmail.equals(doctor.getEmail());
+
         reply.append("\n────────────\n");
-        reply.append("👉 <a href='").append(url).append("'>").append(reserveText).append("</a>");
+        // 예약 버튼 부분만 조건부로 출력
+        if (showReserveButton) {
+            reply.append("👉 <a href='").append(url).append("'>").append(reserveText).append("</a>");
+        } else {
+            String msg = messageSource.getMessage("chat.reservation.self_block", null, locale);
+            reply.append(msg);
+        }
 
         return simpleText(reply.toString());
     }
@@ -283,6 +307,15 @@ public class ChatController {
     }
 
     private ResponseEntity<?> buildDoctorReservationLinkReply(Doctor doctor, LocalDate date, Locale locale) {
+        String currentUserEmail = getCurrentUserEmail();
+
+        // 🔒 본인이면 예약 링크 금지
+        if (currentUserEmail != null && currentUserEmail.equals(doctor.getEmail())) {
+            String blockMsg = messageSource.getMessage("chat.reservation.self_block", null, locale);
+            return simpleText(blockMsg);
+        }
+
+        // 예약 링크 생성
         String deptEncoded = URLEncoder.encode(doctor.getDepartment().getName(), StandardCharsets.UTF_8);
         String doctorNameEncoded = URLEncoder.encode(doctor.getName(), StandardCharsets.UTF_8);
         String doctorImageEncoded = URLEncoder.encode(
@@ -328,9 +361,16 @@ public class ChatController {
     }
     private ResponseEntity<?> buildDoctorCarouselReply(Department dept, Locale locale) {
         List<Doctor> doctors = doctorService.findByDepartment(dept);
+        String currentUserEmail = getCurrentUserEmail();
 
-        // ✅ 현재 locale에 맞는 진료과 이름 (en이면 name_en, 아니면 name)
         String deptName = getDepartmentNameByLocale(dept, locale);
+
+        // 로그인한 유저 본인은 제외
+        if (currentUserEmail != null) {
+            doctors = doctors.stream()
+                    .filter(doc -> !currentUserEmail.equals(doc.getEmail()))
+                    .toList();
+        }
 
         if (doctors.isEmpty()) {
             String reply = messageSource.getMessage("chat.noDoctor", new Object[]{deptName}, locale);
@@ -340,35 +380,38 @@ public class ChatController {
         List<Map<String, Object>> cards = new ArrayList<>();
         for (Doctor doctor : doctors) {
             String img = doctor.getProfileImage() != null ? doctor.getProfileImage() : "https://via.placeholder.com/80";
-
-            // ✅ 의사 이름 (현재 영어 컬럼 없으므로 그대로 name 사용)
             String doctorName = doctor.getName();
-
             String title = messageSource.getMessage("chat.carousel.doctor", new Object[]{doctorName}, locale);
             String btnSchedule = messageSource.getMessage("chat.doctor.schedule", null, locale);
-            String btnReserve  = messageSource.getMessage("chat.doctor.reserve", null, locale);
+            String btnReserve = messageSource.getMessage("chat.doctor.reserve", null, locale);
 
             cards.add(Map.of(
                     "title", title,
-                    "dept", deptName,   // ✅ 진료과 추가
+                    "dept", deptName,
                     "thumbnail", Map.of("imageUrl", img),
                     "buttons", List.of(
                             Map.of("action", "message", "label", btnSchedule, "messageText", doctorName + " 진료표"),
-                            Map.of("action", "message", "label", btnReserve,  "messageText", doctorName)
+                            Map.of("action", "message", "label", btnReserve, "messageText", doctorName)
                     )
             ));
         }
+
         return carousel(cards);
     }
 
 
-    private ResponseEntity<?> buildAllDoctorsCarouselReply(Locale locale) {
-        List<Map<String, Object>> cards = new ArrayList<>();
 
-        String labelSchedule = messageSource.getMessage("chatbot.button.schedule", null, locale); // ex. 진료표 / Schedule
-        String labelReservation = messageSource.getMessage("chatbot.button.reserve", null, locale); // ex. 예약하기 / Book
+    private ResponseEntity<?> buildAllDoctorsCarouselReply(Locale locale) {
+        String currentUserEmail = getCurrentUserEmail();
+
+        List<Map<String, Object>> cards = new ArrayList<>();
+        String labelSchedule = messageSource.getMessage("chatbot.button.schedule", null, locale);
+        String labelReservation = messageSource.getMessage("chatbot.button.reserve", null, locale);
 
         for (Doctor doctor : doctorService.findAll()) {
+            // 로그인한 유저 본인은 건너뜀
+            if (currentUserEmail != null && currentUserEmail.equals(doctor.getEmail())) continue;
+
             String img = doctor.getProfileImage() != null ? doctor.getProfileImage() : "https://via.placeholder.com/80";
             String deptName = getDepartmentNameByLocale(doctor.getDepartment(), locale);
 
@@ -385,6 +428,7 @@ public class ChatController {
 
         return carousel(cards);
     }
+
 
 
     private ResponseEntity<?> carousel(List<Map<String, Object>> items) {
@@ -468,6 +512,20 @@ public class ChatController {
         } catch (Exception e) {
             return messageSource.getMessage("chat.error", null, locale);
         }
+    }
+    private String getCurrentUserEmail() {
+        try {
+            org.springframework.security.core.Authentication authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
+                Object principal = authentication.getPrincipal();
+                if (principal instanceof org.springframework.security.core.userdetails.UserDetails userDetails) {
+                    return userDetails.getUsername();
+                } else if (principal instanceof String str) {
+                    return str;
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
     }
 
 
