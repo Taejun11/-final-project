@@ -559,7 +559,7 @@ function renderDoctors() {
       selected.doctorImage = image;
       render();
     }
-    function renderDateTime() {
+function renderDateTime() {
   // ✅ 날짜가 이미 URL 파라미터로 넘어온 경우 → 달력 생략하고 시간만 표시
   if (selected.date) {
     content.innerHTML = `
@@ -568,8 +568,8 @@ function renderDoctors() {
       </h5>
       <div id="timeSlots" class="row row-cols-3 g-3"></div>
     `;
-    loadTimeSlots(); // 바로 시간 슬롯 로드
-    return; // 더 이상 달력 로딩하지 않음
+    loadTimeSlots();
+    return;
   }
 
   // ✅ 날짜가 없으면 기존처럼 달력 + 시간 선택 UI 렌더
@@ -587,21 +587,67 @@ function renderDoctors() {
   fetch(`/doctors/${selected.doctorId}/disable-dates`)
     .then(res => res.json())
     .then(disabledDates => {
-      const fp = flatpickr("#datePicker", {
+      flatpickr("#datePicker", {
         locale: "ko",
         minDate: "today",
         dateFormat: "Y-m-d",
         disable: disabledDates,
         onChange: function(selectedDates) {
           const jsDate = selectedDates[0];
-          const localISODate = new Date(jsDate.getTime() - jsDate.getTimezoneOffset() * 60000)
-            .toISOString().split("T")[0];
-          selected.date = localISODate;
+          const year = jsDate.getFullYear();
+          const month = String(jsDate.getMonth() + 1).padStart(2, '0');
+          const day = String(jsDate.getDate()).padStart(2, '0');
+          const localDate = `${year}-${month}-${day}`;
+          selected.date = localDate;
           loadTimeSlots();
+        },
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+          const dayDate = dayElem.dateObj;
+          const formatted = `${dayDate.getFullYear()}-${String(dayDate.getMonth() + 1).padStart(2, '0')}-${String(dayDate.getDate()).padStart(2, '0')}`;
+
+          if (disabledDates.includes(formatted)) {
+            // 시각적 강조
+            dayElem.style.background = "#f8d7da";
+            dayElem.style.color = "#721c24";
+            dayElem.style.borderRadius = "6px";
+            dayElem.style.cursor = "not-allowed";
+            dayElem.style.pointerEvents = "auto"; // 마우스 이벤트 허용
+
+            // 툴팁 요소 추가
+            const tooltip = document.createElement('div');
+            tooltip.textContent = i18n.disabledDate || "의사 휴가일입니다.";
+            tooltip.style.position = 'absolute';
+            tooltip.style.background = '#333';
+            tooltip.style.color = '#fff';
+            tooltip.style.padding = '4px 8px';
+            tooltip.style.fontSize = '0.75rem';
+            tooltip.style.borderRadius = '4px';
+            tooltip.style.whiteSpace = 'nowrap';
+            tooltip.style.zIndex = '9999';
+            tooltip.style.display = 'none';
+            tooltip.style.top = '100%';
+            tooltip.style.left = '50%';
+            tooltip.style.transform = 'translateX(-50%)';
+
+            dayElem.style.position = 'relative';
+            dayElem.appendChild(tooltip);
+
+            dayElem.addEventListener('mouseenter', () => {
+              tooltip.style.display = 'block';
+            });
+            dayElem.addEventListener('mouseleave', () => {
+              tooltip.style.display = 'none';
+            });
+
+            // 클릭 차단 (더블 보완)
+            dayElem.addEventListener('click', e => e.preventDefault());
+          }
         }
       });
     });
 }
+
+
 
 
 
