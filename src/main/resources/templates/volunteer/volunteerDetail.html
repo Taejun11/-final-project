@@ -96,7 +96,8 @@
         </div>
     <!--    프로그램 수정버튼-->
         <div class="mt-3" sec:authorize="hasRole('A')">
-            <form th:action="@{/volunteer/volunteerUpdate/{id}(id=${volunteer.volunteerId})}" method="get">
+            <form th:if="${volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED}"
+                    th:action="@{/volunteer/volunteerUpdate/{id}(id=${volunteer.volunteerId})}" method="get">
                 <button type="submit" class="btn btn-warning" th:text="#{volunteer.detail.update}">수정하기</button>
             </form>
         </div>
