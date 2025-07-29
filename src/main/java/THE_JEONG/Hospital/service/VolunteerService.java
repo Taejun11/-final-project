@@ -47,8 +47,12 @@ public class VolunteerService {
     public void updateProgram(Long id) {
         Volunteer volunteer = volunteerRepository.findById(id).orElse(null);
         if (volunteer != null){
-            volunteer.setStatus(COMPLETED);
-            volunteerRepository.save(volunteer);
+            if (volunteer.getStatus() == COMPLETED){
+                volunteerRepository.deleteById(id);
+            } else {
+                volunteer.setStatus(COMPLETED);
+                volunteerRepository.save(volunteer);
+            }
         }
     }
     
