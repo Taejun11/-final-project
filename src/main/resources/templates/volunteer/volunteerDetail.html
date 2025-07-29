@@ -235,7 +235,7 @@
 
         <!-- 첨부 파일 섹션 -->
         <div th:if="${volunteer.filename != null}" class="content-card">
-            <h5 class="mb-3"><i class="bi bi-paperclip me-2"></i>첨부 파일</h5>
+            <h5 class="mb-3"><i class="bi bi-paperclip me-2"></i><span th:text="#{volunteer.detail.attachment}"></span></h5>
             
             <!-- 이미지 파일 -->
             <div th:if="${volunteer.filename != null and
