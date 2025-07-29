@@ -161,7 +161,7 @@
     <!-- 미리보기: 자동 번역된 영문 제목 -->
     <div class="mb-3">
         <label class="form-label" th:text="#{notice.list.postTitleEnpreview}">영문제목</label>
-        <input type="text" class="form-control" id="titleEnPreview" required>
+        <input type="text" class="form-control" id="titleEnPreview" th:value="${notice.titleEn}" required>
     </div>
 
     <div class="mb-3">
@@ -180,7 +180,7 @@
     <!-- 미리보기: 자동 번역된 영문 내용 -->
     <div class="mb-3">
         <label class="form-label">영문내용 미리보기</label>
-        <textarea type="text" class="form-control" id="contentEnPreview" readonly th:text="${notice.contentEn}"></textarea>
+        <textarea type="text" class="form-control" id="contentEnPreview" th:text="${notice.contentEn}"></textarea>
     </div>
 
     <!-- 번역 결과 모달 -->
