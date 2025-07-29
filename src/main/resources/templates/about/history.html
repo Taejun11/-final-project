@@ -49,31 +49,9 @@
 <div class="container org-chart-container">
     <!-- 페이지 제목 -->
     <h1 class="title_history" th:text="#{about.history.title}">연혁</h1>
-    <img id="history-img" src="/images/history.jpg" alt="연혁 이미지">
+    <img th:if="${#locale.language == 'en'}" th:src="@{/images/history_en.jpg}" alt="연혁 이미지">
+    <img th:unless="${#locale.language == 'en'}" th:src="@{/images/history.jpg}" alt="연혁 이미지">
 </div>
-
-<script>
-  // URL에서 lang 파라미터 추출 함수
-  function getLangFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('lang');
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    let lang = getLangFromUrl();
-    if (lang) {
-      localStorage.setItem('lang', lang); // URL에 있으면 localStorage도 갱신
-    } else {
-      lang = localStorage.getItem('lang');
-    }
-    const img = document.getElementById('history-img');
-    if (lang === 'en') {
-      img.src = '/images/history_en.jpg';
-    } else {
-      img.src = '/images/history.jpg';
-    }
-  });
-</script>
 
 <!-- 하단 공통 푸터 -->
 <div th:replace="fragments/footer :: footer"></div>
