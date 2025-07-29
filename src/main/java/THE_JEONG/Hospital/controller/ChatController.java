@@ -20,6 +20,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
@@ -73,8 +74,9 @@ public class ChatController {
 
         LocalDate today = LocalDate.now();
 
+
         // ✅ 진료표 (스케줄)
-        if (normalizedMsg.contains("진료표") || userMessage.equalsIgnoreCase("Schedule")) {
+        if (normalizedMsg.contains("진료표") || normalizedMsg.toLowerCase().contains("schedule")) {
             String doctorName = findDoctorName(normalizedMsg);
             LocalDate date = parseDate(normalizedMsg, today);
             if (doctorName != null) {
@@ -151,12 +153,38 @@ public class ChatController {
     }
 
     private LocalDate parseDate(String msg, LocalDate today) {
-        var m = java.util.regex.Pattern.compile("(\\d{1,2})일").matcher(msg);
-        if (m.find()) return LocalDate.of(today.getYear(), today.getMonthValue(), Integer.parseInt(m.group(1)));
-        var m2 = java.util.regex.Pattern.compile("(\\d{4}-\\d{2}-\\d{2})").matcher(msg);
-        if (m2.find()) return LocalDate.parse(m2.group(1));
+        // 1. "30일" 한글 형식
+        var m1 = java.util.regex.Pattern.compile("(\\d{1,2})일").matcher(msg);
+        if (m1.find()) {
+            int day = Integer.parseInt(m1.group(1));
+            try {
+                return LocalDate.of(today.getYear(), today.getMonthValue(), day);
+            } catch (DateTimeException e) {
+                return today;
+            }
+        }
+
+        // 2. "30day" 영어 형식
+        var m2 = java.util.regex.Pattern.compile("(\\d{1,2})day").matcher(msg.toLowerCase());
+        if (m2.find()) {
+            int day = Integer.parseInt(m2.group(1));
+            try {
+                return LocalDate.of(today.getYear(), today.getMonthValue(), day);
+            } catch (DateTimeException e) {
+                return today;
+            }
+        }
+
+        // 3. ISO 날짜 형식 (예: 2025-08-30)
+        var m3 = java.util.regex.Pattern.compile("(\\d{4}-\\d{2}-\\d{2})").matcher(msg);
+        if (m3.find()) {
+            return LocalDate.parse(m3.group(1));
+        }
+
+        // 기본: 오늘
         return today;
     }
+
 
     // ✅ 진료과 다국어 이름
     private String getDepartmentNameByLocale(Department dept, Locale locale) {
@@ -197,7 +225,11 @@ public class ChatController {
                 .append(availableMsg).append("\n")
                 .append(legend).append("\n────────────\n");
 
-        if (allSlots.isEmpty() || isHoliday) {
+        if (isHoliday) {
+            // ✅ 의사 휴가 메시지 출력 (다국어 지원)
+            String holidayMsg = messageSource.getMessage("chat.schedule.holiday", new Object[]{doctor.getName()}, locale);
+            reply.append("🚫 ").append(holidayMsg).append("\n");
+        } else if (allSlots.isEmpty()) {
             reply.append(noSlot).append("\n");
         } else {
             int col = 4;
