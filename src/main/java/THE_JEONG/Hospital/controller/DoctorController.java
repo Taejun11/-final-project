@@ -53,25 +53,31 @@ public class DoctorController {
     // ✅ 전체 or 진료과별 의료진 페이지
     @GetMapping
     public String listDoctors(@RequestParam(required = false) String department, Model model) {
+        List<Doctor> doctors;
 
-        List<Doctor> doctors = (department != null)
-                ? doctorRepository.findByDepartment_NameContainingOrDepartment_NameEnContaining(department, department)
-                : doctorRepository.findAll();
-
-        // ✅ 선택한 부서가 있을 경우 Department 객체 조회
-        Department selectedDeptEntity = null;
-        if (department != null) {
-            selectedDeptEntity = departmentRepository.findByName(department);
-            if (selectedDeptEntity == null) {
-                selectedDeptEntity = departmentRepository.findByNameEn(department);
+        if (department != null && !department.isEmpty()) {
+            Department deptEntity = departmentRepository.findByName(department);
+            if (deptEntity == null) {
+                deptEntity = departmentRepository.findByNameEn(department);
             }
+
+            if (deptEntity != null) {
+                doctors = doctorRepository.findByDepartment(deptEntity);  // 정확히 일치하는 진료과만 조회
+                model.addAttribute("selectedDept", deptEntity);
+            } else {
+                doctors = List.of();  // 존재하지 않는 부서 → 빈 리스트
+                model.addAttribute("selectedDept", null);
+            }
+        } else {
+            doctors = doctorRepository.findAll();
+            model.addAttribute("selectedDept", null);
         }
 
         model.addAttribute("doctors", doctors);
-        model.addAttribute("selectedDept", selectedDeptEntity); // 이제 Department 객체!
         model.addAttribute("departmentList", departmentRepository.findAll());
         return "doctors/list";
     }
+
 
 
     // ✅ 개별 프로필 보기
