@@ -399,8 +399,9 @@
     <div class="nav-item prev-item" th:if="${prevNotice != null}">
       <i class="bi bi-chevron-up me-1"></i>
       <span class="nav-label" th:text="#{notice.list.prev}">이전글</span>
-      <a th:href="@{'/board/notice_view/' + ${prevNotice.id}}" class="nav-title" th:text="${prevNotice.title}">
-        이전글 제목
+      <a th:href="@{'/board/notice_view/' + ${prevNotice.id}}"
+         class="nav-title"
+         th:text="${#locale.language == 'en' ? prevNotice.titleEn : prevNotice.title}">이전글 제목
       </a>
     </div>
     <div class="nav-item prev-item disabled" th:unless="${prevNotice != null}">
@@ -413,8 +414,9 @@
     <div class="nav-item next-item" th:if="${nextNotice != null}">
       <i class="bi bi-chevron-down me-1"></i>
       <span class="nav-label" th:text="#{notice.list.next}">다음글</span>
-      <a th:href="@{'/board/notice_view/' + ${nextNotice.id}}" class="nav-title" th:text="${nextNotice.title}">
-        다음글 제목
+      <a th:href="@{'/board/notice_view/' + ${nextNotice.id}}"
+         class="nav-title"
+         th:text="${#locale.language == 'en'} ? ${nextNotice.titleEn} : ${nextNotice.title}"> 다음글 제목
       </a>
     </div>
     <div class="nav-item next-item disabled" th:unless="${nextNotice != null}">
