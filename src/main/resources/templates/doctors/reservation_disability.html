@@ -30,7 +30,7 @@
 
             <!-- 제출 -->
             <div class="d-grid">
-              <button type="submit" class="btn btn-danger" th:text="#{doctors.reservation_disability.button.save}">저장하기</button>
+              <button id="submitBtn" type="submit" class="btn btn-danger" th:text="#{doctors.reservation_disability.button.save}">저장하기</button>
             </div>
             <div id="dateContainer"></div>
             <input type="hidden" name="doctorEmail" th:value="${doctor.email}">
@@ -108,6 +108,11 @@
       alert(msgAlreadyDisabled.replace('{0}', conflict));
       return false;
     }
+
+    const submitBtn = document.getElementById("submitBtn");
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Ongoing...";
+    document.getElementById("datePicker").disabled = true;
 
     return true;
   }
