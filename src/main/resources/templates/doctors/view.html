@@ -152,8 +152,7 @@
 
     </ul>
 
-    <!-- ✅ 예약 링크: Locale 따라 dept도 영문/한글 선택 -->
-    <a th:if="${currentUser == null or currentUser.email != doctor.email}"
+    <a th:if="${currentUser == null or (!currentUser.email.equals(doctor.email) and !currentUser.role.toString().equals('A'))}"
        th:href="@{/reservation(
         dept=${#locale.language == 'en' ? doctor.department.nameEn : doctor.department.name},
         doctorId=${doctor.id},
@@ -164,6 +163,7 @@
       <i class="fas fa-calendar-check me-1"></i>
       <span th:text="#{doctors.view.reserve}">예약하기</span>
     </a>
+
 
 
 
