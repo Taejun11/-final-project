@@ -211,21 +211,21 @@ public class ReservationService {
         // 4. 이미 예약된 시간 조회
         List<String> reservedTimes = reservationRepository.findTimeByDoctorIdAndDate(doctorId, date);
 
-        // 5. 오늘 날짜면 3시간 전 마감
+        // 5. 오늘 날짜면 2시간 전 마감
         ZoneId seoulZone = ZoneId.of("Asia/Seoul");
         ZonedDateTime nowKST = ZonedDateTime.now(seoulZone);
         boolean isToday = date.equals(nowKST.toLocalDate());
-        LocalTime cutoffTime = nowKST.toLocalTime().plusHours(3);
+        LocalTime cutoffTime = nowKST.toLocalTime().plusHours(2);
 
         List<String> availableTimes = new ArrayList<>();
 
         for (Schedule s : schedules) {
             LocalTime start = s.getStartTime();
             LocalTime end = s.getEndTime();
-            for (LocalTime t = start; t.isBefore(end); t = t.plusMinutes(30)) {
+            for (LocalTime t = start; t.isBefore(end); t = t.plusMinutes(30)){
                 String timeStr = t.toString().substring(0, 5);
 
-                // 오늘은 3시간 이후만 가능
+                // 오늘은 2시간 이후만 가능
                 if (isToday && t.isBefore(cutoffTime)) {
                     continue;
                 }

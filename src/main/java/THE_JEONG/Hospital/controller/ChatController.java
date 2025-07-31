@@ -24,6 +24,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
+import java.util.regex.Pattern;
 
 @RestController
 @RequiredArgsConstructor
@@ -153,6 +154,19 @@ public class ChatController {
     }
 
     private LocalDate parseDate(String msg, LocalDate today) {
+
+
+        // 5. "8월5일", "8월 5일", "08월05일", "08월 05일"
+        var m5 = java.util.regex.Pattern.compile("(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일").matcher(msg);
+        if (m5.find()) {
+            int month = Integer.parseInt(m5.group(1));
+            int day = Integer.parseInt(m5.group(2));
+            try {
+                return LocalDate.of(today.getYear(), month, day);
+            } catch (DateTimeException e) {
+                return today;
+            }
+        }
         // 1. "30일" 한글 형식
         var m1 = java.util.regex.Pattern.compile("(\\d{1,2})일").matcher(msg);
         if (m1.find()) {
@@ -179,6 +193,50 @@ public class ChatController {
         var m3 = java.util.regex.Pattern.compile("(\\d{4}-\\d{2}-\\d{2})").matcher(msg);
         if (m3.find()) {
             return LocalDate.parse(m3.group(1));
+        }
+
+        // 4. "MM-DD" 또는 "MM/DD" 형식
+        var m4 = java.util.regex.Pattern.compile("(\\d{1,2})[/-](\\d{1,2})").matcher(msg);
+        if (m4.find()) {
+            int month = Integer.parseInt(m4.group(1));
+            int day = Integer.parseInt(m4.group(2));
+            try {
+                return LocalDate.of(today.getYear(), month, day);
+            } catch (DateTimeException e) {
+                return today;
+            }
+        }
+
+
+        // ✅ 6. "August 5", "Aug 5", etc. 영어 월 + 일 형식
+        var m6 = java.util.regex.Pattern.compile("(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s*(\\d{1,2})", Pattern.CASE_INSENSITIVE).matcher(msg);
+        if (m6.find()) {
+            String monthStr = m6.group(1).toLowerCase();
+            int day = Integer.parseInt(m6.group(2));
+
+            Map<String, Integer> monthMap = Map.ofEntries(
+                    Map.entry("jan", 1), Map.entry("january", 1),
+                    Map.entry("feb", 2), Map.entry("february", 2),
+                    Map.entry("mar", 3), Map.entry("march", 3),
+                    Map.entry("apr", 4), Map.entry("april", 4),
+                    Map.entry("may", 5),
+                    Map.entry("jun", 6), Map.entry("june", 6),
+                    Map.entry("jul", 7), Map.entry("july", 7),
+                    Map.entry("aug", 8), Map.entry("august", 8),
+                    Map.entry("sep", 9), Map.entry("sept", 9), Map.entry("september", 9),
+                    Map.entry("oct", 10), Map.entry("october", 10),
+                    Map.entry("nov", 11), Map.entry("november", 11),
+                    Map.entry("dec", 12), Map.entry("december", 12)
+            );
+
+            Integer month = monthMap.get(monthStr);
+            if (month != null) {
+                try {
+                    return LocalDate.of(today.getYear(), month, day);
+                } catch (DateTimeException e) {
+                    return today;
+                }
+            }
         }
 
         // 기본: 오늘
@@ -226,24 +284,30 @@ public class ChatController {
                 .append(legend).append("\n────────────\n");
 
         if (isHoliday) {
-            // ✅ 의사 휴가 메시지 출력 (다국어 지원)
+            // ✅ 휴가일
             String holidayMsg = messageSource.getMessage("chat.schedule.holiday", new Object[]{doctor.getName()}, locale);
             reply.append("🚫 ").append(holidayMsg).append("\n");
-        } else if (allSlots.isEmpty()) {
-            reply.append(noSlot).append("\n");
-        } else {
-            int col = 4;
-            for (int i = 0; i < allSlots.size(); i++) {
-                String slot = allSlots.get(i);
-                int hour = Integer.parseInt(slot.substring(0, 2));
-                boolean isLunch = (hour == 12 || hour == 13);
-                reply.append(isLunch ? "🔵 " : available.contains(slot) ? "🟢 " : "🔴 ");
-                reply.append(slot).append(" ");
-                if ((i + 1) % col == 0) reply.append("\n");
-            }
+            return simpleText(reply.toString());
         }
 
-        // ✅ URL 인코딩 (한글 깨짐 방지)
+        if (allSlots.isEmpty() || available.isEmpty()) {
+            // ✅ 진료시간 없음 or 예약 가능 시간 없음
+            reply.append("🚫 ").append(noSlot).append("\n");
+            return simpleText(reply.toString());  // 예약 버튼 없이 조기 반환
+        }
+
+        // ✅ 시간별 슬롯 출력
+        int col = 4;
+        for (int i = 0; i < allSlots.size(); i++) {
+            String slot = allSlots.get(i);
+            int hour = Integer.parseInt(slot.substring(0, 2));
+            boolean isLunch = (hour == 12 || hour == 13);
+            reply.append(isLunch ? "🔵 " : available.contains(slot) ? "🟢 " : "🔴 ");
+            reply.append(slot).append(" ");
+            if ((i + 1) % col == 0) reply.append("\n");
+        }
+
+        // ✅ 예약 링크 정보
         String deptEncoded = URLEncoder.encode(doctor.getDepartment().getName(), StandardCharsets.UTF_8);
         String doctorNameEncoded = URLEncoder.encode(doctor.getName(), StandardCharsets.UTF_8);
         String doctorImageEncoded = URLEncoder.encode(
@@ -251,7 +315,6 @@ public class ChatController {
                 StandardCharsets.UTF_8
         );
 
-        // ✅ 직접 URL 생성
         String url = String.format(
                 "/reservation?dept=%s&doctorId=%d&doctorName=%s&doctorImage=%s&date=%s",
                 deptEncoded,
@@ -261,10 +324,8 @@ public class ChatController {
                 date != null ? date.toString() : ""
         );
 
-        // ✅ 버튼 문구만 다국어 처리
         String reserveText = messageSource.getMessage("chat.schedule.reserve", new Object[]{doctor.getName()}, locale);
 
-        // 본인 예약 버튼 차단 로직 추가
         String currentUserEmail = null;
         try {
             org.springframework.security.core.Authentication authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
@@ -279,11 +340,10 @@ public class ChatController {
         } catch (Exception e) {
             // ignore
         }
-        // 예약 버튼 노출 조건 분기
+
         boolean showReserveButton = currentUserEmail == null || !currentUserEmail.equals(doctor.getEmail());
 
         reply.append("\n────────────\n");
-        // 예약 버튼 부분만 조건부로 출력
         if (showReserveButton) {
             reply.append("👉 <a href='").append(url).append("'>").append(reserveText).append("</a>");
         } else {
