@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <title>카드뉴스 상세보기</title>
@@ -230,6 +230,7 @@
                                 <i class="bi bi-person-circle"></i> 프로필 보기
                             </a>
                             <a th:if="${author.email != #authentication.name}"
+                               sec:authorize="!hasRole('A')"
                                th:href="@{/reservation(
                                 dept=${author.department.name},
                                 doctorId=${author.id},
@@ -237,8 +238,10 @@
                                 doctorImage=${author.profileImage != null ? author.profileImage : '/images/default-doctor.jpg'}
                                 )}"
                                class="btn btn-primary btn-sm">
-                                <i class="bi bi-calendar-check"></i> <span th:text="#{news.author.book}">예약하기</span>
+                                <i class="bi bi-calendar-check"></i>
+                                <span th:text="#{news.author.book}">예약하기</span>
                             </a>
+
 
                         </div>
                     </div>
