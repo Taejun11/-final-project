@@ -308,7 +308,7 @@
             <!-- 관리자 버튼들 -->
             <div sec:authorize="hasRole('A')" class="action-buttons">
                 <!-- 수정 버튼 -->
-                <form th:if="${volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED}"
+                <form id="updateForm" th:if="${volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED}"
                         th:action="@{/volunteer/volunteerUpdate/{id}(id=${volunteer.volunteerId})}" method="get">
                     <button type="submit" class="btn btn-custom btn-update">
                         <i class="bi bi-pencil me-2"></i>
