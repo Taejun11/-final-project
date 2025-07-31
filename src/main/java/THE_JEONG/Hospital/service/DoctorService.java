@@ -58,7 +58,7 @@ public class DoctorService {
     @Autowired
     private ScheduleRepository scheduleRepository;
 
-    private final String uploadDir = "./upload/profile/";
+    private final String uploadDir = "C:/upload/profile/";
 
     public void registerDoctor(DoctorDto dto) throws IOException {
         Department dept = departmentRepository.findByName(dto.getDepartment());
