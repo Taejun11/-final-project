@@ -58,7 +58,7 @@ public class DoctorService {
     @Autowired
     private ScheduleRepository scheduleRepository;
 
-    private final String uploadDir = "C:/upload/profile/";
+    private final String uploadDir = "./upload/profile/";
 
     public void registerDoctor(DoctorDto dto) throws IOException {
         Department dept = departmentRepository.findByName(dto.getDepartment());
@@ -235,7 +235,7 @@ public class DoctorService {
             s.setDoctor(doctor);
             s.setDayOfWeek(day);
             s.setStartTime(LocalTime.of(10, 0));
-            s.setEndTime(LocalTime.of(16, 0));
+            s.setEndTime(LocalTime.of(16, 30));
             scheduleRepository.save(s);
         }
     }

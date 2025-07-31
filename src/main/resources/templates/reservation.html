@@ -650,28 +650,21 @@ function renderDateTime() {
 
 
 
-
-  function generateTimeSlots() {
+function generateTimeSlots() {
   const slots = [];
   const selectedDate = new Date(selected.date);
   const dayOfWeek = selectedDate.getDay(); // 0:일요일, 6:토요일
 
   const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
 
-  // ✅ 시작시간 / 종료시간을 주말/평일 구분
-  const startHour = isWeekend ? 10 : 9;   // 주말은 10시부터
-  const endHour   = isWeekend ? 16 : 18;  // 주말은 16시까지
+  const startHour = isWeekend ? 10 : 9;
+  const endHour   = isWeekend ? 16 : 18;
 
   for (let hour = startHour; hour <= endHour; hour++) {
     for (let minute = 0; minute < 60; minute += 30) {
-      // 점심시간(12:00~13:59) 제외
       if (hour === 12 || hour === 13) continue;
-
-      // 주말 마감 시간 (16:30까지만 허용)
-      if (isWeekend && hour === 16 && minute > 0) continue;
-
-      // 평일 마감 시간 (18:30까지만 허용)
-      if (!isWeekend && hour === 18 && minute > 30) continue;
+      if (isWeekend && hour === 16 && minute >= 30) continue;
+      if (!isWeekend && hour === 18 && minute >= 30) continue;  // 🔧 수정 포인트
 
       const hh = String(hour).padStart(2, '0');
       const mm = String(minute).padStart(2, '0');
