@@ -7,6 +7,7 @@ import THE_JEONG.Hospital.entity.*;
 import THE_JEONG.Hospital.service.FaQService;
 import THE_JEONG.Hospital.service.QnAAnswerService;
 import THE_JEONG.Hospital.service.QnAService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -127,7 +128,7 @@ public class QnAController {
 
     //    QnA 문의 작성
     @PostMapping("/guide/qnaWrite")
-    public String qnaPost(@Valid @ModelAttribute QnADto qnaDto){
+    public String qnaPost(@Valid @ModelAttribute QnADto qnaDto, HttpServletRequest request){
 //        파일 첨부 기능
         List<MultipartFile> files = qnaDto.getFiles();
         List<String > storedFilenames = new ArrayList<>();
@@ -161,7 +162,14 @@ public class QnAController {
                 qnaDto.setFilenames(storedFilenames);
         }
         qnaService.save(qnaDto);
-        return "redirect:/guide/myQnA";
+        
+        // Mixed Content 에러 방지를 위해 현재 프로토콜에 맞는 URL 생성
+        String protocol = request.getHeader("X-Forwarded-Proto");
+        if (protocol == null) {
+            protocol = request.isSecure() ? "https" : "http";
+        }
+        String redirectUrl = protocol + "://" + request.getServerName() + "/guide/myQnA";
+        return "redirect:" + redirectUrl;
     }
 
 //    내가 작성한 QnA 목록 페이지 이동
@@ -242,6 +250,8 @@ public class QnAController {
         if (!resource.exists()) {
             throw new FileNotFoundException("파일이 존재하지 않습니다: " + filename);
         }
+
+
 
         String encodedFilename = URLEncoder.encode(resource.getFilename(), StandardCharsets.UTF_8)
                 .replaceAll("\\+", "%20");

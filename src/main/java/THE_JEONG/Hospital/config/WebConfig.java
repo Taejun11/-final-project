@@ -84,6 +84,21 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                     "/social_signup/**", "/logout", "/login", "/css/**", "/js/**", "/images/**", "/error"
                 );
+        registry.addInterceptor(new HttpsRedirectInterceptor())
+                .addPathPatterns("/**");
+    }
+
+    // HTTPS 리다이렉트 Interceptor
+    public static class HttpsRedirectInterceptor implements HandlerInterceptor {
+        @Override
+        public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+            String forwardedProto = request.getHeader("X-Forwarded-Proto");
+            if (forwardedProto != null && "https".equals(forwardedProto)) {
+                // HTTPS로 접근한 경우, 모든 리다이렉트를 HTTPS로 유지
+                request.setAttribute("https", true);
+            }
+            return true;
+        }
     }
 
     // 소셜 로그인 추가 정보 미입력 사용자 리다이렉트 Interceptor
