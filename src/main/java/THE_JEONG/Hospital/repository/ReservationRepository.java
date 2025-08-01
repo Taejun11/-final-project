@@ -66,4 +66,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("date") LocalDate date,
             @Param("time") String time
     );
+
+    List<Reservation> findByState(ReservationState state);
 }
