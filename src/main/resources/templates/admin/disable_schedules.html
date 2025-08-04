@@ -332,12 +332,6 @@
         return lang; // 서버에서 설정된 locale 사용
     }
 
-    // 언어 변경 감지 (페이지 로드 시)
-    function watchLanguageChanges() {
-        // 페이지 로드 시 현재 쿠키의 locale을 사용하여 flatpickr 초기화
-        console.log('Current locale from cookie:', getLocaleFromCookie());
-    }
-
     // 모든 flatpickr 재초기화
     function reinitializeAllFlatpickrs() {
         document.querySelectorAll('.flatpickr').forEach(input => {
@@ -350,9 +344,6 @@
         // 페이지 로드 시 각 의사의 진료 불가능일 로드
         loadAllDoctorDisableDates();
 
-        // 언어 변경 이벤트 감지 시작
-        watchLanguageChanges();
-
         // 날짜 추가 버튼 이벤트
         document.querySelectorAll('.add-date-btn').forEach(btn => {
             btn.addEventListener('click', function () {
@@ -364,7 +355,6 @@
                     alert(messages.selectDate);
                     return;
                 }
-
                 showLoadingSpinner(doctorId); // 로딩 표시
                 addDisableDate(doctorId, [date]);
                 dateInput.value = '';
@@ -375,7 +365,11 @@
         document.querySelectorAll('.clear-all-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 const doctorId = this.getAttribute('data-doctor-id');
+                const dateInput = document.querySelector(`input[data-doctor-id="${doctorId}"]`);
                 if (confirm(messages.confirmClearAll)) {
+                    if (dateInput) {
+                        dateInput.disabled = true;
+                    }
                     removeAllDisableDates(doctorId);
                 }
             });
@@ -467,6 +461,13 @@
 
     // 진료 불가능일 추가
     function addDisableDate(doctorId, dates) {
+        const input = document.querySelector(`input[data-doctor-id="${doctorId}"]`);
+        const button = document.querySelector(`.add-date-btn[data-doctor-id="${doctorId}"]`);
+        const clearButton = document.querySelector(`.clear-all-btn[data-doctor-id="${doctorId}"]`);
+        if (input) input.disabled = true;
+        if (button) button.disabled = true;
+        if (clearButton) clearButton.disabled = true;
+
         fetch(`/admin/doctor/${doctorId}/disable-dates`, {
             method: 'POST',
             headers: {
@@ -486,12 +487,22 @@
         .catch(error => {
             console.error('Error adding disable date:', error);
             showAlert(messages.errorAdd, 'danger');
+        })
+        .finally(() => {
+            if (input) input.disabled = false;
+            if (button) button.disabled = false;
+            if (clearButton) clearButton.disabled = false;
         });
     }
 
     // 진료 불가능일 삭제
     function removeDisableDate(doctorId, date) {
         if (confirm(messages.confirmRemove)) {
+            const input = document.querySelector(`input[data-doctor-id="${doctorId}"]`);
+            const button = document.querySelector(`.add-date-btn[data-doctor-id="${doctorId}"]`);
+            if (input) input.disabled = true;
+            if (button) button.disabled = true;
+
             fetch(`/admin/doctor/${doctorId}/disable-dates`, {
                 method: 'DELETE',
                 headers: {
@@ -511,12 +522,23 @@
             .catch(error => {
                 console.error('Error removing disable date:', error);
                 showAlert(messages.errorRemove, 'danger');
+            })
+            .finally(() => {
+                if (input) input.disabled = false;
+                if (button) button.disabled = false;
             });
         }
     }
 
     // 모든 진료 불가능일 삭제
     function removeAllDisableDates(doctorId) {
+        const input = document.querySelector(`input[data-doctor-id="${doctorId}"]`);
+        const addButton = document.querySelector(`.add-date-btn[data-doctor-id="${doctorId}"]`);
+        const clearButton = document.querySelector(`.clear-all-btn[data-doctor-id="${doctorId}"]`);
+        if (input) input.disabled = true;
+        if (addButton) addButton.disabled = true;
+        if (clearButton) clearButton.disabled = true;
+
         fetch(`/admin/doctor/${doctorId}/disable-dates/all`, {
             method: 'DELETE'
         })
@@ -532,6 +554,11 @@
         .catch(error => {
             console.error('Error removing all disable dates:', error);
             showAlert(messages.errorRemove, 'danger');
+        })
+        .finally(() => {
+            if (input) input.disabled = false;
+            if (addButton) addButton.disabled = false;
+            if (clearButton) clearButton.disabled = false;
         });
     }
 
