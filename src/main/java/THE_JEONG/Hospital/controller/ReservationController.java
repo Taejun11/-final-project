@@ -143,14 +143,14 @@ public class ReservationController {
         User user = userRepository.findByEmail(email);
 
         List<Reservation> reservations;
-
         if (user.getRole().name().equals("A")) {
             // 관리자: 전체 예약
             reservations = reservationService.getAllReservations();
         } else {
-            // 일반 유저: 본인 예약 + R 상태만
-            reservations = reservationService.getReservationsByUser(user);
+            // 일반 사용자: 본인 예약 전체 (상태 관계없이)
+            reservations = reservationService.getAllReservationsByUser(user);
         }
+
 
         List<Map<String, Object>> result = new ArrayList<>();
         for (Reservation r : reservations) {

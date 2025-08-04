@@ -386,8 +386,7 @@ public class ChatController {
         String url = "/reservation?dept=" + deptEncoded +
                 "&doctorId=" + doctor.getId() +
                 "&doctorName=" + doctorNameEncoded +
-                "&doctorImage=" + doctorImageEncoded +
-                (date != null ? "&date=" + date : "");
+                "&doctorImage=" + doctorImageEncoded;
 
         String reply = messageSource.getMessage(
                 "chat.doctor.link",
@@ -419,6 +418,7 @@ public class ChatController {
         }
         return carousel(cards);
     }
+
     private ResponseEntity<?> buildDoctorCarouselReply(Department dept, Locale locale) {
         List<Doctor> doctors = doctorService.findByDepartment(dept);
         String currentUserEmail = getCurrentUserEmail();
@@ -467,6 +467,7 @@ public class ChatController {
         List<Map<String, Object>> cards = new ArrayList<>();
         String labelSchedule = messageSource.getMessage("chatbot.button.schedule", null, locale);
         String labelReservation = messageSource.getMessage("chatbot.button.reserve", null, locale);
+        String labelReservation1 = messageSource.getMessage("chatbot.button.reserve1", null, locale);
 
         for (Doctor doctor : doctorService.findAll()) {
             // 로그인한 유저 본인은 건너뜀
@@ -475,15 +476,15 @@ public class ChatController {
             String img = doctor.getProfileImage() != null ? doctor.getProfileImage() : "https://via.placeholder.com/80";
             String deptName = getDepartmentNameByLocale(doctor.getDepartment(), locale);
 
-            cards.add(Map.of(
-                    "title", doctor.getName(),
-                    "dept", deptName,
-                    "thumbnail", Map.of("imageUrl", img),
-                    "buttons", List.of(
-                            Map.of("action", "message", "label", "⏰ " + labelSchedule, "messageText", doctor.getName() + " " + labelSchedule),
-                            Map.of("action", "message", "label", "📅 " + labelReservation, "messageText", doctor.getName() + " " + labelReservation)
-                    )
-            ));
+                cards.add(Map.of(
+                        "title", doctor.getName(),
+                        "dept", deptName,
+                        "thumbnail", Map.of("imageUrl", img),
+                        "buttons", List.of(
+                                Map.of("action", "message", "label", "⏰ " + labelSchedule, "messageText", doctor.getName() + " " + labelSchedule),
+                                Map.of("action", "message", "label", "📅 " + labelReservation, "messageText", doctor.getName() + " " + labelReservation1)
+                        )
+                ));
         }
 
         return carousel(cards);
