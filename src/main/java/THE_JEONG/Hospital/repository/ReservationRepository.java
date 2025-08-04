@@ -68,4 +68,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     );
 
     List<Reservation> findByState(ReservationState state);
+
+    List<Reservation> findByUserOrderByDateDesc(User user);
 }

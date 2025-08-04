@@ -247,4 +247,9 @@ public class ReservationService {
                                 r.getState() == ReservationState.R
                 );
     }
+
+    public List<Reservation> getAllReservationsByUser(User user) {
+        return reservationRepository.findByUserOrderByDateDesc(user);
+    }
+
 }
