@@ -93,7 +93,7 @@ public class NoticeController {
 
     @GetMapping("/notice/download/{fileName:.+}")
     public ResponseEntity<Resource> downloadFile(@PathVariable String fileName) throws IOException {
-        File file = new File("src/main/resources/static/images/notice", fileName);
+        File file = new File("C:/upload/notice/", fileName);
         if (!file.exists()) return ResponseEntity.notFound().build();
 
         Resource resource = new InputStreamResource(new FileInputStream(file));
