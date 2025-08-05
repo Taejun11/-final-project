@@ -284,7 +284,8 @@
 
             <!-- 신청 버튼 -->
             <form th:if="${isLoggedIn and !isApplied and volunteer.applyCount < volunteer.maxApplyCount and volunteer.status != 'CLOSED'
-            and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).CLOSED and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED}"
+            and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).CLOSED and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).COMPLETED
+            and volunteer.status != T(THE_JEONG.Hospital.constant.VolunteerStatus).ONGOING}"
                   th:action="@{/volunteer/apply/{id}(id=${volunteer.volunteerId})}" method="post"
                   sec:authorize="!hasRole('A')" class="text-center">
                 <button type="submit" class="btn btn-custom btn-apply">
