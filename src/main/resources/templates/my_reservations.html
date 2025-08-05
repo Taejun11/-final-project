@@ -279,6 +279,7 @@
     var cancelFailText = /*[[#{reservation.cancel.fail}]]*/ '';
     var cancelErrorText = /*[[#{reservation.cancel.error}]]*/ '';
     var doneText = /*[[#{reservation.status.done}]]*/ '진료 완료';
+    var inprogressText = /*[[#{reservation.status.inprogress}]]*/ '진료 진행중';
 </script>
 
 <input type="hidden" id="sessionUserRole" th:value="${currentUser?.role}"/>
@@ -410,6 +411,11 @@
             icon: 'fa-times-circle'
           },
           I: {
+            text: inprogressText,
+            class: 'status-done',
+            icon: 'fa-rotate'
+          },
+          D: {
             text: doneText,
             class: 'status-done',
             icon: 'fa-rotate'
