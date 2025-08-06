@@ -1,16 +1,17 @@
 package THE_JEONG.Hospital.service;
 
+import THE_JEONG.Hospital.constant.ReservationState;
+import THE_JEONG.Hospital.entity.Diagnosis;
 import THE_JEONG.Hospital.entity.DisableSchedule;
 import THE_JEONG.Hospital.entity.Doctor;
+import THE_JEONG.Hospital.repository.DiagnosisRepository;
 import THE_JEONG.Hospital.repository.DisableScheduleRepository;
 import THE_JEONG.Hospital.repository.DoctorRepository;
 import THE_JEONG.Hospital.repository.ReservationRepository;
 import THE_JEONG.Hospital.entity.Reservation;
-import THE_JEONG.Hospital.service.EmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +32,7 @@ public class AdminService {
     private final ReservationRepository reservationRepository;
     private final EmailService emailService;
     private final MessageSource messageSource;
+    private final DiagnosisRepository diagnosisRepository;
 
     // 페이징된 의사 목록 조회 (이름순 정렬, 검색 기능 포함)
     public Page<Doctor> getDoctorsWithPaging(String searchName, Pageable pageable) {
@@ -102,11 +104,24 @@ public class AdminService {
             // 해당 날짜의 예약 모두 조회 및 삭제 + 메일 발송
             List<Reservation> reservations = reservationRepository.findByDoctorIdAndDate(doctor.getId(), date);
             for (Reservation reservation : reservations) {
+                // 1. 예약 상태가 D(완료)면 스킵
+                if (ReservationState.D.equals(reservation.getState())) {
+                    continue;
+                }
+
+                // 2. 이 예약에 연결된 진단서가 있다면 스킵
+                Diagnosis diagnosis = diagnosisRepository.findByReservationId(reservation.getId());
+                if (diagnosis != null) {
+                    continue;
+                }
+
+                // 3. 진단서 없고, 예약 상태도 D가 아니면 삭제 진행
                 String patientEmail = reservation.getUser().getEmail();
                 String patientName = reservation.getUser().getName();
                 String subject = messageSource.getMessage("reservation.cancel.mail.subject", null, locale);
                 String message = messageSource.getMessage("reservation.cancel.mail.body", new Object[]{patientName, date}, locale);
                 emailService.sendSimpleMail(patientEmail, subject, message);
+
                 reservationRepository.delete(reservation);
             }
         }

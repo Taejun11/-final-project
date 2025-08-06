@@ -26,4 +26,6 @@ public interface DiagnosisRepository extends JpaRepository<Diagnosis,Long> {
 
     void deleteByUser(User user);
     void deleteByReservation(Reservation reservation);
+
+    Diagnosis findByReservationId(Long id);
 }

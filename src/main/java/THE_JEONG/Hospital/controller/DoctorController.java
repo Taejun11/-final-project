@@ -335,11 +335,24 @@ public class DoctorController {
             // 해당 날짜의 예약 모두 조회 및 삭제 + 메일 발송
             List<Reservation> reservations = reservationRepository.findByDoctorIdAndDate(doctor.getId(), date);
             for (Reservation reservation : reservations) {
+                // 1. 예약 상태가 D(완료)면 스킵
+                if (ReservationState.D.equals(reservation.getState())) {
+                    continue;
+                }
+
+                // 2. 이 예약에 연결된 진단서가 있다면 스킵
+                Diagnosis diagnosis = diagnosisRepository.findByReservationId(reservation.getId());
+                if (diagnosis != null) {
+                    continue;
+                }
+
+                // 3. 진단서 없고, 예약 상태도 D가 아니면 삭제 진행
                 String patientEmail = reservation.getUser().getEmail();
                 String patientName = reservation.getUser().getName();
                 String subject = messageSource.getMessage("reservation.cancel.mail.subject", null, locale);
                 String message = messageSource.getMessage("reservation.cancel.mail.body", new Object[]{patientName, date}, locale);
                 emailService.sendSimpleMail(patientEmail, subject, message);
+
                 reservationRepository.delete(reservation);
             }
         }
