@@ -115,10 +115,15 @@ public class ChatController {
         for (Department dept : departmentService.findAll()) {
             String deptNameKo = dept.getName();
             String deptNameEn = dept.getNameEn();
-            if (userMessage.contains(deptNameKo) || userMessage.equalsIgnoreCase(deptNameEn)) {
+
+            boolean matchKo = Pattern.compile("\\b" + Pattern.quote(deptNameKo) + "\\b").matcher(userMessage).find();
+            boolean matchEn = userMessage.equalsIgnoreCase(deptNameEn);
+
+            if (matchKo || matchEn) {
                 return buildDoctorCarouselReply(dept, locale);
             }
         }
+
 
         // ✅ 진료과 못 찾음
         if (userMessage.matches(".*과.*")) {
