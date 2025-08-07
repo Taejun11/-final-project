@@ -119,7 +119,8 @@ public class ChatController {
             String message = userMessage.toLowerCase(); // 메시지도 소문자로 변환
 
             boolean matchKo = Pattern.compile("\\b" + Pattern.quote(deptNameKo) + "\\b").matcher(userMessage).find();
-            boolean matchEn = message.contains(deptNameEn); // 부분 포함 검사
+            boolean matchEn = Arrays.stream(deptNameEn.split(" "))
+                    .anyMatch(word -> message.contains(word)); // ✅ internal, medicine 둘 중 하나만 포함해도 매칭
 
             if (matchKo || matchEn) {
                 return buildDoctorCarouselReply(dept, locale);
