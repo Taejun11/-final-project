@@ -61,10 +61,10 @@
         </td>
         <td>
           <!-- 상태에 맞는 텍스트 출력 -->
-          <span th:if="${res.state.name() == 'R'}" class="badge bg-warning text-dark px-3 py-2" th:text="#{doctors.reservation_list.status.R}">예약중</span>
-          <span th:if="${res.state.name() == 'I'}" class="badge bg-primary text-dark px-3 py-2" th:text="#{doctors.reservation_list.status.I}">진료중</span>
-          <span th:if="${res.state.name() == 'D'}" class="badge bg-success text-dark px-3 py-2" th:text="#{doctors.reservation_list.status.D}">완료</span>
-          <span th:if="${res.state.name() == 'C'}" class="badge bg-danger text-dark px-3 py-2" th:text="#{doctors.reservation_list.status.C}">취소</span>
+          <span th:if="${res.state.name() == 'R'}" class="badge bg-warning text-white px-3 py-2" th:text="#{doctors.reservation_list.status.R}">예약중</span>
+          <span th:if="${res.state.name() == 'I'}" class="badge bg-primary text-white px-3 py-2" th:text="#{doctors.reservation_list.status.I}">진료중</span>
+          <span th:if="${res.state.name() == 'D'}" class="badge bg-success text-white px-3 py-2" th:text="#{doctors.reservation_list.status.D}">완료</span>
+          <span th:if="${res.state.name() == 'C'}" class="badge bg-danger text-white px-3 py-2" th:text="#{doctors.reservation_list.status.C}">취소</span>
         </td>
       </tr>
       </tbody>
