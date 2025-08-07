@@ -47,28 +47,28 @@ public class ChatController {
         Locale locale = LocaleContextHolder.getLocale();
 
         // ✅ 예약 안내
-        if (normalizedMsg.contains("예약") || userMessage.equalsIgnoreCase("How to make a reservation")) {
+        if (normalizedMsg.contains("예약") || userMessage.contains("reservation")) {
             String url = "/reservation";
             String reply = messageSource.getMessage("chat.reservation", new Object[]{url}, locale);
             return simpleText(reply);
         }
 
         // ✅ 주차 안내
-        if (normalizedMsg.contains("주차") || userMessage.equalsIgnoreCase("Parking Info")) {
+        if (normalizedMsg.contains("주차") || userMessage.contains("Parking Info")) {
             String url = "/guide/parking";
             String reply = messageSource.getMessage("chat.parking", new Object[]{url}, locale);
             return simpleText(reply);
         }
 
         // ✅ 약국 안내
-        if (normalizedMsg.contains("약국") || userMessage.equalsIgnoreCase("Nearby Pharmacies")) {
+        if (normalizedMsg.contains("약국") || userMessage.contains("Nearby Pharmacies")) {
             String url = "/guide/pharmacy_map";
             String reply = messageSource.getMessage("chat.pharmacy", new Object[]{url}, locale);
             return simpleText(reply);
         }
 
         // ✅ 진료시간 안내
-        if (normalizedMsg.contains("진료시간") || userMessage.equalsIgnoreCase("Clinic Hours")) {
+        if (normalizedMsg.contains("진료시간") || userMessage.contains("Clinic Hours")) {
             String reply = messageSource.getMessage("chat.timetable", null, locale);
             return simpleText(reply);
         }
@@ -89,7 +89,7 @@ public class ChatController {
         }
 
         // ✅ “진료 가능 시간” 버튼
-        if (userMessage.contains("진료 가능 시간")) {
+        if (userMessage.contains("진료 시간")) {
             String doctorName = findDoctorName(userMessage);
             if (doctorName != null) {
                 Optional<Doctor> doctorOpt = doctorService.findByContainedName(doctorName);
@@ -107,17 +107,19 @@ public class ChatController {
         }
 
         // ✅ 진료과 전체 목록
-        if (userMessage.contains("진료과") || userMessage.equalsIgnoreCase("Departments") || userMessage.toLowerCase().contains("department list")) {
+        if (userMessage.contains("진료과") || userMessage.contains("department") || userMessage.toLowerCase().contains("department list")) {
             return buildDepartmentCarouselReply(locale);
         }
 
         // ✅ 특정 진료과 입력 → 해당 의사 출력
         for (Department dept : departmentService.findAll()) {
             String deptNameKo = dept.getName();
-            String deptNameEn = dept.getNameEn();
+            String deptNameEn = dept.getNameEn().toLowerCase();  // 소문자로 변환
+
+            String message = userMessage.toLowerCase(); // 메시지도 소문자로 변환
 
             boolean matchKo = Pattern.compile("\\b" + Pattern.quote(deptNameKo) + "\\b").matcher(userMessage).find();
-            boolean matchEn = userMessage.equalsIgnoreCase(deptNameEn);
+            boolean matchEn = message.contains(deptNameEn); // 부분 포함 검사
 
             if (matchKo || matchEn) {
                 return buildDoctorCarouselReply(dept, locale);
@@ -132,7 +134,7 @@ public class ChatController {
         }
 
         // ✅ 전체 의사 목록
-        if (userMessage.contains("의사 목록") || userMessage.equalsIgnoreCase("doctors") || userMessage.toLowerCase().contains("doctor list")) {
+        if (userMessage.contains("의사") || userMessage.contains("doctors") || userMessage.toLowerCase().contains("doctor list")) {
             return buildAllDoctorsCarouselReply(locale);
         }
 
@@ -481,15 +483,15 @@ public class ChatController {
             String img = doctor.getProfileImage() != null ? doctor.getProfileImage() : "https://via.placeholder.com/80";
             String deptName = getDepartmentNameByLocale(doctor.getDepartment(), locale);
 
-                cards.add(Map.of(
-                        "title", doctor.getName(),
-                        "dept", deptName,
-                        "thumbnail", Map.of("imageUrl", img),
-                        "buttons", List.of(
-                                Map.of("action", "message", "label", "⏰ " + labelSchedule, "messageText", doctor.getName() + " " + labelSchedule),
-                                Map.of("action", "message", "label", "📅 " + labelReservation, "messageText", doctor.getName() + " " + labelReservation1)
-                        )
-                ));
+            cards.add(Map.of(
+                    "title", doctor.getName(),
+                    "dept", deptName,
+                    "thumbnail", Map.of("imageUrl", img),
+                    "buttons", List.of(
+                            Map.of("action", "message", "label", "⏰ " + labelSchedule, "messageText", doctor.getName() + " " + labelSchedule),
+                            Map.of("action", "message", "label", "📅 " + labelReservation, "messageText", doctor.getName() + " " + labelReservation1)
+                    )
+            ));
         }
 
         return carousel(cards);
