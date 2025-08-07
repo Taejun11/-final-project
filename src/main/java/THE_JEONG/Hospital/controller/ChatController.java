@@ -113,19 +113,24 @@ public class ChatController {
 
         // ✅ 특정 진료과 입력 → 해당 의사 출력
         for (Department dept : departmentService.findAll()) {
-            String deptNameKo = dept.getName();
-            String deptNameEn = dept.getNameEn().toLowerCase();  // 소문자로 변환
+            String deptNameKo = dept.getName();                                // 예: 내과
+            String deptNameEn = dept.getNameEn().toLowerCase();                // 예: internal medicine
+            String deptNameEnNoSpace = deptNameEn.replaceAll("\\s+", "");      // 예: internalmedicine
 
-            String message = userMessage.toLowerCase(); // 메시지도 소문자로 변환
+            String message = userMessage.toLowerCase().replaceAll("\\s+", ""); // 사용자 메시지 소문자 + 공백 제거
 
-            boolean matchKo = Pattern.compile("\\b" + Pattern.quote(deptNameKo) + "\\b").matcher(userMessage).find();
-            boolean matchEn = Arrays.stream(deptNameEn.split(" "))
-                    .anyMatch(word -> message.contains(word)); // ✅ internal, medicine 둘 중 하나만 포함해도 매칭
+            boolean matchKo = Pattern.compile("\\b" + Pattern.quote(deptNameKo) + "\\b")
+                    .matcher(userMessage).find();
+
+            boolean matchEn = Arrays.stream(deptNameEn.split("\\s+"))
+                    .anyMatch(word -> message.contains(word))         // 단어 단위 포함
+                    || message.contains(deptNameEnNoSpace);                 // 공백 없는 형태 포함
 
             if (matchKo || matchEn) {
                 return buildDoctorCarouselReply(dept, locale);
             }
         }
+
 
 
         // ✅ 진료과 못 찾음
