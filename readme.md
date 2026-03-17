@@ -22,11 +22,6 @@
 ---
 2025-06-30 ~ 2025-08-07
 
-
-
-
-
-
 ---
 작동환경 설정방법
 ---
@@ -42,8 +37,6 @@ application.properties = 각 구글과 카카오 api 콜백 주소를 ngork로 �
 
 room.html = link.href 로컬주소로 된 부분 ngork로 생성된 주소 입력
 
-개발 환경은 인텔리제이
-
 https://cordcat.tistory.com/105
 위 방법 따라서 토큰 배정 받고 파일 다운로드 후
 
@@ -56,3 +49,5 @@ https://developers.kakao.com/
 
 https://www.tiny.cloud/
 콜백 주소를 변경 해 줄 것
+
+main > java > THE_JEONG > Hospital > HospitalApplication.java 실행
